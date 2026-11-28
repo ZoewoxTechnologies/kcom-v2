@@ -8,6 +8,9 @@ COPY . .
 # The browser calls this API for search and the contact form, so it is baked into the build.
 ARG PUBLIC_API_URL
 ENV PUBLIC_API_URL=$PUBLIC_API_URL
+# Turnstile site key for the signup and contact forms (public, build-time).
+ARG PUBLIC_TURNSTILE_SITE_KEY
+ENV PUBLIC_TURNSTILE_SITE_KEY=$PUBLIC_TURNSTILE_SITE_KEY
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 RUN pnpm --filter @kcom/web... build
 RUN pnpm --filter @kcom/web deploy --prod /out && cp -r apps/web/dist /out/dist

@@ -75,7 +75,61 @@ Repo → Settings → Secrets and variables → Actions.
 
 Or: `gh variable set GCP_PROJECT_ID --repo $GH_REPO` / `gh secret set ... --repo $GH_REPO`.
 
-Runtime config (database URL, etc.) is not set by the workflow yet. Add it with `gcloud run services update ... --set-secrets` (Secret Manager) once the database is wired.
+Also set these repository variables (plain values, not secret). Suggested staging values assume the first `*.run.app` URLs; update them when the custom subdomains exist.
+
+| Variable                      | Used by         | Suggested value / note                                                             |
+| ----------------------------- | --------------- | ---------------------------------------------------------------------------------- |
+| `PUBLIC_SITE_URL`             | web, api, admin | web service URL, e.g. `https://kcom-web-staging-<hash>.europe-west1.run.app`       |
+| `PUBLIC_API_URL`              | web, api, admin | api service URL (also used as `BETTER_AUTH_URL`)                                   |
+| `CORS_ORIGINS`                | api             | comma-separated web and admin URLs                                                 |
+| `COOKIE_DOMAIN`               | api             | empty on run.app; `.staging.kingdomcapstone.org` once on custom subdomains         |
+| `EMAIL_FROM`                  | api             | `Kingdom Capstone Outreach Ministries <noreply@kingdomcapstone.org>`               |
+| `CONTACT_NOTIFICATION_EMAIL`  | api             | inbox that receives contact alerts                                                 |
+| `PUBLIC_TURNSTILE_SITE_KEY`   | web (build)     | `0x4AAAAAAGXL-OwcfZHq4XWw`                                                         |
+| `CLOUDINARY_CLOUD_NAME`       | api             | Cloudinary cloud name                                                              |
+| `CLOUDINARY_API_KEY`          | api             | Cloudinary API key (the secret is in Secret Manager)                               |
+| `CLOUDINARY_UPLOAD_PRESET`    | api             | optional                                                                           |
+
+`PUBLIC_API_URL` and `PUBLIC_SITE_URL` are baked into the web and admin images, and the run.app URLs are only known after the first deploy. Deploy once, read the URLs from `gcloud run services list`, set the variables, then run "Deploy staging" again.
+
+## Runtime secrets (Secret Manager)
+
+The API reads these secrets; web and admin need none. Create each secret once, typing the value yourself (it is read from stdin, never put in shell history or a file):
+
+```bash
+for name in database-url better-auth-secret resend-api-key turnstile-secret-key internal-job-token cloudinary-api-secret; do
+  gcloud secrets create $name --replication-policy=automatic --project=$PROJECT_ID
+done
+
+# Add a value (paste, then Ctrl-D). Repeat per secret.
+gcloud secrets versions add database-url          --data-file=- --project=$PROJECT_ID  # Neon staging connection string (pooled, sslmode=require)
+gcloud secrets versions add better-auth-secret    --data-file=- --project=$PROJECT_ID  # openssl rand -base64 32
+gcloud secrets versions add resend-api-key        --data-file=- --project=$PROJECT_ID  # Resend API key
+gcloud secrets versions add turnstile-secret-key  --data-file=- --project=$PROJECT_ID  # Turnstile secret for the site key above
+gcloud secrets versions add internal-job-token    --data-file=- --project=$PROJECT_ID  # openssl rand -base64 32
+gcloud secrets versions add cloudinary-api-secret --data-file=- --project=$PROJECT_ID  # Cloudinary API secret
+```
+
+Grant access. The runtime service account reads all of them; the deployer reads only `database-url`, to run migrations from CI:
+
+```bash
+for name in database-url better-auth-secret resend-api-key turnstile-secret-key internal-job-token cloudinary-api-secret; do
+  gcloud secrets add-iam-policy-binding $name --project=$PROJECT_ID \
+    --member=serviceAccount:kcom-run@kcom-staging.iam.gserviceaccount.com \
+    --role=roles/secretmanager.secretAccessor
+done
+gcloud secrets add-iam-policy-binding database-url --project=$PROJECT_ID \
+  --member=serviceAccount:github-deployer@kcom-staging.iam.gserviceaccount.com \
+  --role=roles/secretmanager.secretAccessor
+```
+
+Services are mapped with `--set-secrets` using `latest`; rotate by adding a new version and redeploying.
+
+## Migrations
+
+The `migrate` job in `deploy.yml` runs `pnpm --filter @kcom/db db:migrate` on the runner against `database-url` before any service deploys, so a failed migration stops the deploy and leaves running revisions untouched. Keep migrations backwards compatible with the previous revision (add first, remove in a later deploy). The Neon database must accept connections from GitHub-hosted runners.
+
+Services are labelled `ministry=kcom`.
 
 ## First deploy
 

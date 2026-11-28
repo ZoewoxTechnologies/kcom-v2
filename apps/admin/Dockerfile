@@ -5,6 +5,10 @@ ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH
 RUN corepack enable
 WORKDIR /repo
 COPY . .
+# Vite bakes these into the static bundle.
+ARG VITE_API_URL
+ARG VITE_SITE_URL
+ENV VITE_API_URL=$VITE_API_URL VITE_SITE_URL=$VITE_SITE_URL
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 RUN pnpm --filter @kcom/admin... build
 FROM nginxinc/nginx-unprivileged:1.27-alpine
