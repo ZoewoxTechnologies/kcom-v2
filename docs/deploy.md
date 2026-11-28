@@ -21,7 +21,8 @@ gcloud billing projects link $PROJECT_ID --billing-account=<BILLING_ACCOUNT_ID>
 gcloud config set project $PROJECT_ID
 
 gcloud services enable run.googleapis.com artifactregistry.googleapis.com \
-  iamcredentials.googleapis.com sts.googleapis.com cloudresourcemanager.googleapis.com
+  iamcredentials.googleapis.com sts.googleapis.com cloudresourcemanager.googleapis.com \
+  secretmanager.googleapis.com
 
 gcloud artifacts repositories create $REPO --repository-format=docker --location=$REGION
 
@@ -89,6 +90,20 @@ Also set these repository variables (plain values, not secret). Suggested stagin
 | `CLOUDINARY_CLOUD_NAME`       | api             | Cloudinary cloud name                                                              |
 | `CLOUDINARY_API_KEY`          | api             | Cloudinary API key (the secret is in Secret Manager)                               |
 | `CLOUDINARY_UPLOAD_PRESET`    | api             | optional                                                                           |
+| `PUBLIC_POSTHOG_KEY`, `PUBLIC_POSTHOG_HOST` | web (build) | optional; empty disables analytics                                           |
+| `SENTRY_DSN`                  | api, web        | optional; empty is a no-op                                                         |
+| `PUBLIC_SENTRY_DSN`, `PUBLIC_SENTRY_ENVIRONMENT` | web (build) | optional browser error reporting                                      |
+| `VITE_SENTRY_DSN`, `VITE_SENTRY_ENVIRONMENT` | admin (build) | optional                                                               |
+
+Intentionally unset on staging:
+
+| Variable                                   | Why                                                                      |
+| ------------------------------------------ | ------------------------------------------------------------------------ |
+| `COOKIE_SECURE`                            | defaults to true; only set false for local http development              |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `EDITOR_EMAIL`, `EDITOR_PASSWORD` | used only by the `seed:users` script, run by hand         |
+| `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT` | source map upload is not set on staging yet (needs a build secret, not a build arg) |
+| `SENTRY_RELEASE`, `PUBLIC_SENTRY_RELEASE`, `VITE_SENTRY_RELEASE`, `SENTRY_TRACES_SAMPLE_RATE` | not set on staging yet |
+| `DEV_PORT`, `PORT`                          | local dev only; Cloud Run sets `PORT`                                     |
 
 `PUBLIC_API_URL` and `PUBLIC_SITE_URL` are baked into the web and admin images, and the run.app URLs are only known after the first deploy. Deploy once, read the URLs from `gcloud run services list`, set the variables, then run "Deploy staging" again.
 
@@ -115,11 +130,11 @@ Grant access. The runtime service account reads all of them; the deployer reads 
 ```bash
 for name in database-url better-auth-secret resend-api-key turnstile-secret-key internal-job-token cloudinary-api-secret; do
   gcloud secrets add-iam-policy-binding $name --project=$PROJECT_ID \
-    --member=serviceAccount:kcom-run@kcom-staging.iam.gserviceaccount.com \
+    --member=serviceAccount:kcom-run@$PROJECT_ID.iam.gserviceaccount.com \
     --role=roles/secretmanager.secretAccessor
 done
 gcloud secrets add-iam-policy-binding database-url --project=$PROJECT_ID \
-  --member=serviceAccount:github-deployer@kcom-staging.iam.gserviceaccount.com \
+  --member=serviceAccount:$SA@$PROJECT_ID.iam.gserviceaccount.com \
   --role=roles/secretmanager.secretAccessor
 ```
 

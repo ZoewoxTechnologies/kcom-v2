@@ -19,7 +19,7 @@ jobs:
   migrate:
     name: migrate
     # Skip cleanly until cloud setup exists (see docs/deploy.md) and only after green CI.
-    if: ${{ vars.GCP_PROJECT_ID != '' && vars.GCP_REGION != '' && vars.GCP_ARTIFACT_REPO != '' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success') }}
+    if: ${{ vars.GCP_PROJECT_ID != '' && vars.GCP_REGION != '' && vars.GCP_ARTIFACT_REPO != '' && ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || github.event.workflow_run.conclusion == 'success') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -58,7 +58,7 @@ jobs:
   deploy:
     name: ${{ matrix.app }}
     needs: migrate
-    if: ${{ vars.GCP_PROJECT_ID != '' && vars.GCP_REGION != '' && vars.GCP_ARTIFACT_REPO != '' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success') }}
+    if: ${{ vars.GCP_PROJECT_ID != '' && vars.GCP_REGION != '' && vars.GCP_ARTIFACT_REPO != '' && ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || github.event.workflow_run.conclusion == 'success') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -96,6 +96,12 @@ jobs:
             PUBLIC_TURNSTILE_SITE_KEY=${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
             VITE_API_URL=${{ vars.PUBLIC_API_URL }}
             VITE_SITE_URL=${{ vars.PUBLIC_SITE_URL }}
+            PUBLIC_POSTHOG_KEY=${{ vars.PUBLIC_POSTHOG_KEY }}
+            PUBLIC_POSTHOG_HOST=${{ vars.PUBLIC_POSTHOG_HOST }}
+            PUBLIC_SENTRY_DSN=${{ vars.PUBLIC_SENTRY_DSN }}
+            PUBLIC_SENTRY_ENVIRONMENT=${{ vars.PUBLIC_SENTRY_ENVIRONMENT }}
+            VITE_SENTRY_DSN=${{ vars.VITE_SENTRY_DSN }}
+            VITE_SENTRY_ENVIRONMENT=${{ vars.VITE_SENTRY_ENVIRONMENT }}
           cache-from: type=gha,scope=${{ matrix.app }}
           cache-to: type=gha,mode=max,scope=${{ matrix.app }}
 
@@ -106,6 +112,7 @@ jobs:
           IMAGE_TAG: ${{ github.event.workflow_run.head_sha || github.sha }}
           SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
           API_URL: ${{ vars.PUBLIC_API_URL }}
+          SENTRY_DSN: ${{ vars.SENTRY_DSN }}
           CORS_ORIGINS: ${{ vars.CORS_ORIGINS }}
           COOKIE_DOMAIN: ${{ vars.COOKIE_DOMAIN }}
           EMAIL_FROM: ${{ vars.EMAIL_FROM }}
@@ -117,11 +124,11 @@ jobs:
           # Values are set with the ^@^ delimiter because CORS_ORIGINS and EMAIL_FROM contain commas and spaces.
           case "$APP" in
             web)
-              ENV_VARS="NODE_ENV=production@PUBLIC_SITE_URL=$SITE_URL@PUBLIC_API_URL=$API_URL@DATA_SOURCE=api"
+              ENV_VARS="NODE_ENV=production@PUBLIC_SITE_URL=$SITE_URL@PUBLIC_API_URL=$API_URL@DATA_SOURCE=api@SENTRY_DSN=$SENTRY_DSN@SENTRY_ENVIRONMENT=staging"
               SECRETS=""
               ;;
             api)
-              ENV_VARS="NODE_ENV=production@SITE_URL=$SITE_URL@BETTER_AUTH_URL=$API_URL@CORS_ORIGINS=$CORS_ORIGINS@COOKIE_DOMAIN=$COOKIE_DOMAIN@TRUSTED_PROXY_HOPS=1@SENTRY_ENVIRONMENT=staging@EMAIL_FROM=$EMAIL_FROM@CONTACT_NOTIFICATION_EMAIL=$CONTACT_NOTIFICATION_EMAIL@CLOUDINARY_CLOUD_NAME=$CLOUDINARY_CLOUD_NAME@CLOUDINARY_API_KEY=$CLOUDINARY_API_KEY@CLOUDINARY_UPLOAD_PRESET=$CLOUDINARY_UPLOAD_PRESET"
+              ENV_VARS="NODE_ENV=production@SITE_URL=$SITE_URL@BETTER_AUTH_URL=$API_URL@CORS_ORIGINS=$CORS_ORIGINS@COOKIE_DOMAIN=$COOKIE_DOMAIN@TRUSTED_PROXY_HOPS=1@SENTRY_DSN=$SENTRY_DSN@SENTRY_ENVIRONMENT=staging@EMAIL_FROM=$EMAIL_FROM@CONTACT_NOTIFICATION_EMAIL=$CONTACT_NOTIFICATION_EMAIL@CLOUDINARY_CLOUD_NAME=$CLOUDINARY_CLOUD_NAME@CLOUDINARY_API_KEY=$CLOUDINARY_API_KEY@CLOUDINARY_UPLOAD_PRESET=$CLOUDINARY_UPLOAD_PRESET"
               SECRETS="DATABASE_URL=database-url:latest,BETTER_AUTH_SECRET=better-auth-secret:latest,RESEND_API_KEY=resend-api-key:latest,TURNSTILE_SECRET_KEY=turnstile-secret-key:latest,INTERNAL_JOB_TOKEN=internal-job-token:latest,CLOUDINARY_API_SECRET=cloudinary-api-secret:latest"
               ;;
             admin)
