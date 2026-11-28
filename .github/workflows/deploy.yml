@@ -16,10 +16,49 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  migrate:
+    name: migrate
+    # Skip cleanly until cloud setup exists (see docs/deploy.md) and only after green CI.
+    if: ${{ vars.GCP_PROJECT_ID != '' && vars.GCP_REGION != '' && vars.GCP_ARTIFACT_REPO != '' && ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || github.event.workflow_run.conclusion == 'success') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # Workload Identity Federation
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+
+      - uses: google-github-actions/setup-gcloud@v3
+
+      - uses: pnpm/action-setup@v6 # version from packageManager
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile --filter @kcom/db...
+
+      # Runs before any service updates, so a failed migration leaves the running revisions untouched.
+      # Migrations must stay backwards compatible with the previous revision (expand, then contract).
+      - name: Apply database migrations
+        run: |
+          DATABASE_URL="$(gcloud secrets versions access latest --secret=database-url --project="$PROJECT_ID")"
+          echo "::add-mask::$DATABASE_URL"
+          export DATABASE_URL
+          pnpm --filter @kcom/db db:migrate
+        env:
+          PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+
   deploy:
     name: ${{ matrix.app }}
-    # Skip cleanly until cloud setup exists (see docs/deploy.md) and only after green CI.
-    if: ${{ vars.GCP_PROJECT_ID != '' && vars.GCP_REGION != '' && vars.GCP_ARTIFACT_REPO != '' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success') }}
+    needs: migrate
+    if: ${{ vars.GCP_PROJECT_ID != '' && vars.GCP_REGION != '' && vars.GCP_ARTIFACT_REPO != '' && ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || github.event.workflow_run.conclusion == 'success') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -51,16 +90,59 @@ jobs:
           file: apps/${{ matrix.app }}/Dockerfile
           push: true
           tags: ${{ env.REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/${{ matrix.app }}:${{ github.event.workflow_run.head_sha || github.sha }}
+          # Each Dockerfile declares only the args it uses; the rest are ignored.
           build-args: |
             PUBLIC_API_URL=${{ vars.PUBLIC_API_URL }}
+            PUBLIC_TURNSTILE_SITE_KEY=${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
+            VITE_API_URL=${{ vars.PUBLIC_API_URL }}
+            VITE_SITE_URL=${{ vars.PUBLIC_SITE_URL }}
+            PUBLIC_POSTHOG_KEY=${{ vars.PUBLIC_POSTHOG_KEY }}
+            PUBLIC_POSTHOG_HOST=${{ vars.PUBLIC_POSTHOG_HOST }}
+            PUBLIC_SENTRY_DSN=${{ vars.PUBLIC_SENTRY_DSN }}
+            PUBLIC_SENTRY_ENVIRONMENT=${{ vars.PUBLIC_SENTRY_ENVIRONMENT }}
+            VITE_SENTRY_DSN=${{ vars.VITE_SENTRY_DSN }}
+            VITE_SENTRY_ENVIRONMENT=${{ vars.VITE_SENTRY_ENVIRONMENT }}
           cache-from: type=gha,scope=${{ matrix.app }}
           cache-to: type=gha,mode=max,scope=${{ matrix.app }}
 
       - name: Deploy to Cloud Run
+        env:
+          APP: ${{ matrix.app }}
+          PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+          IMAGE_TAG: ${{ github.event.workflow_run.head_sha || github.sha }}
+          SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
+          API_URL: ${{ vars.PUBLIC_API_URL }}
+          SENTRY_DSN: ${{ vars.SENTRY_DSN }}
+          CORS_ORIGINS: ${{ vars.CORS_ORIGINS }}
+          COOKIE_DOMAIN: ${{ vars.COOKIE_DOMAIN }}
+          EMAIL_FROM: ${{ vars.EMAIL_FROM }}
+          CONTACT_NOTIFICATION_EMAIL: ${{ vars.CONTACT_NOTIFICATION_EMAIL }}
+          CLOUDINARY_CLOUD_NAME: ${{ vars.CLOUDINARY_CLOUD_NAME }}
+          CLOUDINARY_API_KEY: ${{ vars.CLOUDINARY_API_KEY }}
+          CLOUDINARY_UPLOAD_PRESET: ${{ vars.CLOUDINARY_UPLOAD_PRESET }}
         run: |
-          gcloud run deploy "kcom-${{ matrix.app }}-staging" \
-            --project="${{ vars.GCP_PROJECT_ID }}" \
-            --image="$REGION-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/$ARTIFACT_REPO/${{ matrix.app }}:${{ github.event.workflow_run.head_sha || github.sha }}" \
+          # Values are set with the ^@^ delimiter because CORS_ORIGINS and EMAIL_FROM contain commas and spaces.
+          case "$APP" in
+            web)
+              ENV_VARS="NODE_ENV=production@PUBLIC_SITE_URL=$SITE_URL@PUBLIC_API_URL=$API_URL@DATA_SOURCE=api@SENTRY_DSN=$SENTRY_DSN@SENTRY_ENVIRONMENT=staging"
+              SECRETS=""
+              ;;
+            api)
+              ENV_VARS="NODE_ENV=production@SITE_URL=$SITE_URL@BETTER_AUTH_URL=$API_URL@CORS_ORIGINS=$CORS_ORIGINS@COOKIE_DOMAIN=$COOKIE_DOMAIN@TRUSTED_PROXY_HOPS=1@SENTRY_DSN=$SENTRY_DSN@SENTRY_ENVIRONMENT=staging@EMAIL_FROM=$EMAIL_FROM@CONTACT_NOTIFICATION_EMAIL=$CONTACT_NOTIFICATION_EMAIL@CLOUDINARY_CLOUD_NAME=$CLOUDINARY_CLOUD_NAME@CLOUDINARY_API_KEY=$CLOUDINARY_API_KEY@CLOUDINARY_UPLOAD_PRESET=$CLOUDINARY_UPLOAD_PRESET"
+              SECRETS="DATABASE_URL=database-url:latest,BETTER_AUTH_SECRET=better-auth-secret:latest,RESEND_API_KEY=resend-api-key:latest,TURNSTILE_SECRET_KEY=turnstile-secret-key:latest,INTERNAL_JOB_TOKEN=internal-job-token:latest,CLOUDINARY_API_SECRET=cloudinary-api-secret:latest"
+              ;;
+            admin)
+              # Static build: its config (VITE_*) is baked in at image build time.
+              ENV_VARS=""
+              SECRETS=""
+              ;;
+          esac
+          ARGS=()
+          [ -n "$ENV_VARS" ] && ARGS+=(--set-env-vars="^@^$ENV_VARS")
+          [ -n "$SECRETS" ] && ARGS+=(--set-secrets="$SECRETS")
+          gcloud run deploy "kcom-$APP-staging" \
+            --project="$PROJECT_ID" \
+            --image="$REGION-docker.pkg.dev/$PROJECT_ID/$ARTIFACT_REPO/$APP:$IMAGE_TAG" \
             --region="$REGION" \
             --platform=managed \
             --allow-unauthenticated \
@@ -68,9 +150,10 @@ jobs:
             --max-instances=3 \
             --cpu-throttling \
             --memory=512Mi \
-            --service-account="kcom-run@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com" \
-            --set-env-vars="NODE_ENV=production,PUBLIC_SITE_URL=${{ vars.PUBLIC_SITE_URL }}"
+            --service-account="kcom-run@$PROJECT_ID.iam.gserviceaccount.com" \
+            --labels="ministry=kcom,app=$APP,env=staging" \
+            "${ARGS[@]}"
           # Re-assert public access (domain-restricted orgs skip the binding).
-          gcloud run services add-iam-policy-binding "kcom-${{ matrix.app }}-staging" \
-            --project="${{ vars.GCP_PROJECT_ID }}" --region="$REGION" \
+          gcloud run services add-iam-policy-binding "kcom-$APP-staging" \
+            --project="$PROJECT_ID" --region="$REGION" \
             --member=allUsers --role=roles/run.invoker
