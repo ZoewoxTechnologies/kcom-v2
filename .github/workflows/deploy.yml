@@ -121,14 +121,14 @@ jobs:
           CLOUDINARY_API_KEY: ${{ vars.CLOUDINARY_API_KEY }}
           CLOUDINARY_UPLOAD_PRESET: ${{ vars.CLOUDINARY_UPLOAD_PRESET }}
         run: |
-          # Values are set with the ^@^ delimiter because CORS_ORIGINS and EMAIL_FROM contain commas and spaces.
+          # Values are set with the ^|^ delimiter because CORS_ORIGINS and EMAIL_FROM contain commas and spaces, and email addresses contain @.
           case "$APP" in
             web)
-              ENV_VARS="NODE_ENV=production@PUBLIC_SITE_URL=$SITE_URL@PUBLIC_API_URL=$API_URL@DATA_SOURCE=api@SENTRY_DSN=$SENTRY_DSN@SENTRY_ENVIRONMENT=staging"
+              ENV_VARS="NODE_ENV=production|PUBLIC_SITE_URL=$SITE_URL|PUBLIC_API_URL=$API_URL|DATA_SOURCE=api|SENTRY_DSN=$SENTRY_DSN|SENTRY_ENVIRONMENT=staging"
               SECRETS=""
               ;;
             api)
-              ENV_VARS="NODE_ENV=production@SITE_URL=$SITE_URL@BETTER_AUTH_URL=$API_URL@CORS_ORIGINS=$CORS_ORIGINS@COOKIE_DOMAIN=$COOKIE_DOMAIN@TRUSTED_PROXY_HOPS=1@SENTRY_DSN=$SENTRY_DSN@SENTRY_ENVIRONMENT=staging@EMAIL_FROM=$EMAIL_FROM@CONTACT_NOTIFICATION_EMAIL=$CONTACT_NOTIFICATION_EMAIL@CLOUDINARY_CLOUD_NAME=$CLOUDINARY_CLOUD_NAME@CLOUDINARY_API_KEY=$CLOUDINARY_API_KEY@CLOUDINARY_UPLOAD_PRESET=$CLOUDINARY_UPLOAD_PRESET"
+              ENV_VARS="NODE_ENV=production|SITE_URL=$SITE_URL|BETTER_AUTH_URL=$API_URL|CORS_ORIGINS=$CORS_ORIGINS|COOKIE_DOMAIN=$COOKIE_DOMAIN|TRUSTED_PROXY_HOPS=1|SENTRY_DSN=$SENTRY_DSN|SENTRY_ENVIRONMENT=staging|EMAIL_FROM=$EMAIL_FROM|CONTACT_NOTIFICATION_EMAIL=$CONTACT_NOTIFICATION_EMAIL|CLOUDINARY_CLOUD_NAME=$CLOUDINARY_CLOUD_NAME|CLOUDINARY_API_KEY=$CLOUDINARY_API_KEY|CLOUDINARY_UPLOAD_PRESET=$CLOUDINARY_UPLOAD_PRESET"
               SECRETS="DATABASE_URL=database-url:latest,BETTER_AUTH_SECRET=better-auth-secret:latest,RESEND_API_KEY=resend-api-key:latest,TURNSTILE_SECRET_KEY=turnstile-secret-key:latest,INTERNAL_JOB_TOKEN=internal-job-token:latest,CLOUDINARY_API_SECRET=cloudinary-api-secret:latest"
               ;;
             admin)
@@ -138,7 +138,7 @@ jobs:
               ;;
           esac
           ARGS=()
-          [ -n "$ENV_VARS" ] && ARGS+=(--set-env-vars="^@^$ENV_VARS")
+          [ -n "$ENV_VARS" ] && ARGS+=(--set-env-vars="^|^$ENV_VARS")
           [ -n "$SECRETS" ] && ARGS+=(--set-secrets="$SECRETS")
           gcloud run deploy "kcom-$APP-staging" \
             --project="$PROJECT_ID" \
