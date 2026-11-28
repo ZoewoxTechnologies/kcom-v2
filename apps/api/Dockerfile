@@ -7,7 +7,8 @@ WORKDIR /repo
 COPY . .
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 RUN pnpm --filter @kcom/api... build
-RUN pnpm --filter @kcom/api deploy --prod /out && cp -r apps/api/dist /out/dist
+# The build bundles the API and its workspace packages into one file, so the image needs no node_modules.
+RUN mkdir /out && cp apps/api/dist/server.js /out/server.js && echo '{"type":"module"}' > /out/package.json
 
 FROM node:24-slim
 ENV NODE_ENV=production PORT=8080
@@ -15,4 +16,4 @@ WORKDIR /app
 COPY --from=build /out .
 USER node
 EXPOSE 8080
-CMD ["node", "dist/server.js"]
+CMD ["node", "server.js"]
