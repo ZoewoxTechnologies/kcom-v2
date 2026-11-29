@@ -49,7 +49,7 @@ const mandate = [
     Thy kingdom come. Thy will be done in earth, as it is in heaven.<cite>Matthew 6:10</cite>
   </blockquote>
   <!-- prettier-ignore -->
-  <p><strong>KCOM</strong> is a prophetic, teaching, and intercessory outreach with a mandate to <strong>encourage, equip, and motivate</strong> individuals and churches to operate in the realms of grace and glory, from the divine platforms of <strong>power, purity, and perfection</strong> in Christ. Inspired by Matthew 6:10, “<em>Thy kingdom come. Thy will be done in earth, as it is in heaven</em>,” <strong>KCOM</strong> seeks to <strong>touch and transform</strong> lives with the prophetic messages of <strong>revelation, restoration, and revival</strong>.</p>
+  <p><strong>KCOM</strong> is a prophetic, teaching, and intercessory outreach with a mandate to <strong>encourage, equip, and motivate</strong> individuals and churches to operate in the realms of grace and glory, from the divine platforms of <strong>power, purity, and perfection</strong> in Christ. Inspired by Matthew 6:10, “<em>Thy kingdom come. Thy will be done in earth, as it is in heaven</em>,” KCOM seeks to <strong>touch and transform</strong> lives with the prophetic messages of <strong>revelation, restoration, and revival</strong>.</p>
   <ul class="pillars">
     {pillars.map((p) => (
       <li>{p}</li>
@@ -59,15 +59,26 @@ const mandate = [
     <div class="verses">
       <span class="label">The vision</span>
       <div class="rule"></div>
+      <p class="lead-in">
+        The vision of <strong>KCOM</strong> is that “
+        <em>
+          the earth shall be filled with the knowledge of the Glory of the Lord as the waters cover
+          the seas
+        </em>
+        ” (Habakkuk 2:14).
+      </p>
       <!-- prettier-ignore -->
-      <p class="main-verse">For the earth shall be filled with the knowledge of the <span class="caps">Glory of the Lord</span> as the waters cover the seas.</p>
+      <p class="main-verse">“For the earth shall be filled with the knowledge of the <span class="caps">Glory of the Lord</span> as the waters cover the seas.”</p>
       <span class="ref">Habakkuk 2:14</span>
       <!-- prettier-ignore -->
-      <p class="verse">But we all, with open face beholding as in a glass the <span class="caps">Glory of the Lord</span>, are changed into the same image <span class="caps">from glory to glory</span> even as by the Spirit of the Lord.</p>
+      <p class="verse">“But we all, with open face beholding as in a glass the <span class="caps">Glory of the Lord</span>, are changed into the same image <span class="caps">from glory to glory</span> even as by the Spirit of the Lord.”</p>
       <span class="ref">2 Corinthians 3:18</span>
     </div>
     <div class="mission">
       <span class="label">The mission</span>
+      <p class="lead-in">
+        The <strong>KCOM</strong> mission is two-fold:
+      </p>
       <ul class="aims">
         <li>
           <p>To publish and proclaim the prophetic Word of God with power and proof.</p>
@@ -78,7 +89,10 @@ const mandate = [
           </ul>
         </li>
         <li>
-          <p>To prepare the saints for the Second Coming of the Lord Jesus Christ.</p>
+          <p>
+            To prepare the saints (believers in Christ) for the Second Coming of the Lord Jesus
+            Christ.
+          </p>
           <ul class="points">
             <li>
               KCOM is a ministry of <strong>RESTORATION</strong> of the fundamental pillars of the
@@ -129,7 +143,7 @@ const mandate = [
   <!-- prettier-ignore -->
   <p>For over 20 years now, we have been discovering more of our Heavenly Father’s love and the revelation of His eternal purpose. We have seen diverse lives changed by the power of God at work through His Word and His Spirit. As we have sought to know God, He has revealed Himself and His Will to be our merciful Father and loving Lord. As we have taken time to dwell in His presence, He has refreshed us and poured out more of His power and grace. You too can experience the fullness of God’s love, the power of His Holy Spirit and his revelation, restoration, and revival in your life through the multi-faceted mandate of <strong>KCOM</strong>.</p>
   <!-- prettier-ignore -->
-  <p><strong>Kingdom Capstone Outreach Ministry</strong> exists to further revival in the Church. True revival is experienced when the Spirit of God is allowed to do His work in the hearts and lives of the people of God. Our aim is to advance the saints toward maturity through grace. Through <strong>KCOM</strong>, the Lord Jesus Christ will enlighten and equip you to become the best He ordained you to be. We are partners in the end-time harvest, with Christian denominations and local churches, through programmes such as: <em>Prophetic Power Outreaches (PPO)</em>, <em>Believers’ Enrichment Seminar Times (BEST)</em>, <a href={arms}><em>Faith-Intercession Revival Force (FIRE Force)</em></a> ,<em>Salt and Light Training Institute (SALTI)</em>, and much more.</p>
+  <p><strong>Kingdom Capstone Outreach Ministry</strong> exists to further revival in the Church. True revival is experienced when the Spirit of God is allowed to do His work in the hearts and lives of the people of God. Our aim is to advance the saints toward maturity through grace. Through <strong>KCOM</strong>, the Lord Jesus Christ will enlighten and equip you to become the best He ordained you to be. We are partners in the end-time harvest, with Christian denominations and local churches, through programmes such as: <em>Prophetic Power Outreaches (PPO)</em>, <em>Believers’ Enrichment Seminar Times (BEST)</em>, <a href={arms}><em>Faith-Intercession Revival Force (FIRE Force)</em></a>, <em>Salt and Light Training Institute (SALTI)</em>, and much more.</p>
   <LinkCard large dir="next" href="/about/team" label="Next in About" title="Ministry Team" />
 </AboutLayout>
 <style>
@@ -148,6 +162,26 @@ const mandate = [
     display: flex;
     flex-direction: column;
     gap: 4px;
+  }
+  .lead-in {
+    max-inline-size: none;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  .mission .lead-in {
+    font-family: var(--font-body);
+    font-size: 1rem;
+  }
+  :root[data-theme="dark"] .mission {
+    border: 1px solid color-mix(in srgb, var(--color-bar-gold) 45%, transparent);
+    background: color-mix(in srgb, var(--color-bar) 60%, #1d3a46);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .mission {
+      border: 1px solid color-mix(in srgb, var(--color-bar-gold) 45%, transparent);
+      background: color-mix(in srgb, var(--color-bar) 60%, #1d3a46);
+    }
   }
   .caps {
     font-variant: small-caps;
