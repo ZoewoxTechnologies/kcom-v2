@@ -219,6 +219,10 @@ describe("settings", () => {
       await call(`/admin/settings/team/${b!.id}`, admin, "PATCH", { role: "Deacon" }),
     );
     expect(patched.role).toBe("Deacon");
+    const blanked = await json<Item>(
+      await call(`/admin/settings/team/${b!.id}`, admin, "PATCH", { role: "  " }),
+    );
+    expect(blanked.role).toBeNull();
   });
 
   it("PATCH leaves unspecified optional fields alone", async () => {
