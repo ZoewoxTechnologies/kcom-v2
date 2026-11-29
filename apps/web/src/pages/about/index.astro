@@ -3,23 +3,38 @@
 import AboutLayout from "../../components/AboutLayout.astro";
 import LinkCard from "../../components/LinkCard.astro";
 const pillars = ["Revelation", "Restoration", "Revival"];
+// The ministry arms (SALTI, FIRE Force) are described on the team page.
+const arms = "/about/team";
 const mandate = [
   {
-    title: "Publishing",
+    title: "Publishing / Scripting",
     items: [
-      "Heart-to-Heart (Champions’ Choice), a quarterly prophetic script",
-      "Kingdom Capstone Publications: books, mini-books, e-books, scripts and tracts",
-      "Articles and columns in the Christian and secular press",
-      "Counselling by post and online",
+      { text: "Heart-to-Heart (Champions’ Choice) – Quarterly Prophetic Script" },
+      { text: "Kingdom Capstone Publications – Books, Mini-books, e-books, scripts, and tracts" },
+      { text: "Articles and Columns in Christian and secular press" },
+      { text: "Counselling-by-post and Internet counselling services" },
     ],
   },
   {
-    title: "Proclaiming",
+    title: "Proclaiming / Speaking",
     items: [
-      "The annual Kingdom Capstone Conference (KCC)",
-      "Kingdom Capstone seminars, symposia and workshops",
-      "More items to come",
+      { text: "Annual Kingdom Capstone Conference (KCC)" },
+      { text: "Kingdom Capstone Seminars, Symposia, and Workshops" },
+      { text: "Kingdom Capstone Leadership Summit (KCLS)" },
+      { text: "KCOM Salt and Light Training Institute (KCOM-SALTI)", href: arms },
+      { text: "KCOM Prophetic Power Outreaches (KCOM-PPO)" },
+      { text: "KCOM Weekend of the Word, Worship, Warfare & Wonders (KCOM-W4)" },
+      { text: "Monthly Believers’ Enrichment Seminar Time (BEST)" },
+      { text: "Maximized Family Enrichment Seminar Time (MAXIFEST)" },
+      {
+        text: "KCOM Success Sessions (for Youth and Students of Secondary & Tertiary Institutions)",
+      },
+      { text: "Speaking Engagements & Leadership Training by Invitation (KCOM Mobile Ministry)" },
     ],
+  },
+  {
+    title: "Prayer / Intercessory",
+    items: [{ text: "Faith Intercessory Revival FORCE (F.I.R.E-FORCE)", href: arms }],
   },
 ];
 ---
@@ -33,15 +48,8 @@ const mandate = [
   <blockquote slot="band">
     Thy kingdom come. Thy will be done in earth, as it is in heaven.<cite>Matthew 6:10</cite>
   </blockquote>
-  <p>
-    Kingdom Capstone Outreach Ministries is a prophetic, teaching and intercessory outreach with a
-    mandate to encourage, equip and motivate individuals and churches to operate in the realms of
-    grace and glory, from the divine platforms of power, purity and perfection in Christ.
-  </p>
-  <p>
-    Inspired by Matthew 6:10, we seek to touch and transform lives with the prophetic messages of
-    revelation, restoration and revival.
-  </p>
+  <!-- prettier-ignore -->
+  <p><strong>KCOM</strong> is a prophetic, teaching, and intercessory outreach with a mandate to <strong>encourage, equip, and motivate</strong> individuals and churches to operate in the realms of grace and glory, from the divine platforms of <strong>power, purity, and perfection</strong> in Christ. Inspired by Matthew 6:10, “<em>Thy kingdom come. Thy will be done in earth, as it is in heaven</em>,” <strong>KCOM</strong> seeks to <strong>touch and transform</strong> lives with the prophetic messages of <strong>revelation, restoration, and revival</strong>.</p>
   <ul class="pillars">
     {pillars.map((p) => (
       <li>{p}</li>
@@ -51,34 +59,48 @@ const mandate = [
     <div class="verses">
       <span class="label">The vision</span>
       <div class="rule"></div>
-      <p class="main-verse">
-        For the earth shall be filled with the knowledge of the glory of the Lord, as the waters
-        cover the sea.
-      </p>
+      <!-- prettier-ignore -->
+      <p class="main-verse">For the earth shall be filled with the knowledge of the <span class="caps">Glory of the Lord</span> as the waters cover the seas.</p>
       <span class="ref">Habakkuk 2:14</span>
-      <p class="verse">
-        But we all, with open face beholding as in a glass the glory of the Lord, are changed into
-        the same image from glory to glory, even as by the Spirit of the Lord.
-      </p>
+      <!-- prettier-ignore -->
+      <p class="verse">But we all, with open face beholding as in a glass the <span class="caps">Glory of the Lord</span>, are changed into the same image <span class="caps">from glory to glory</span> even as by the Spirit of the Lord.</p>
       <span class="ref">2 Corinthians 3:18</span>
     </div>
     <div class="mission">
       <span class="label">The mission</span>
-      <p>
-        To publish and proclaim the prophetic Word of God with power and proof, and to prepare the
-        saints for the Second Coming of the Lord Jesus Christ.
-      </p>
+      <ul class="aims">
+        <li>
+          <p>To publish and proclaim the prophetic Word of God with power and proof.</p>
+          <ul class="points">
+            <li>
+              KCOM is a ministry of <strong>REVELATION</strong> of the power in the Word of God.
+            </li>
+          </ul>
+        </li>
+        <li>
+          <p>To prepare the saints for the Second Coming of the Lord Jesus Christ.</p>
+          <ul class="points">
+            <li>
+              KCOM is a ministry of <strong>RESTORATION</strong> of the fundamental pillars of the
+              Christian faith, from Pentecost to the Present.
+            </li>
+            <li>
+              KCOM is a ministry of <strong>REVIVAL</strong> of the Latter-Day Glory of God.
+            </li>
+          </ul>
+        </li>
+      </ul>
     </div>
   </section>
   <h2>Our mandate</h2>
-  <p class="sub">Prophetic, teaching and intercessory ministries</p>
+  <p class="sub">Prophetic, Teaching &amp; Intercessory Ministries</p>
   <div class="lists">
     {mandate.map((m) => (
       <div class="card">
         <h2>{m.title}</h2>
         <ul>
           {m.items.map((i) => (
-            <li>{i}</li>
+            <li>{i.href ? <a href={i.href}>{i.text}</a> : i.text}</li>
           ))}
         </ul>
       </div>
@@ -104,13 +126,35 @@ const mandate = [
       decoding="async"
     />
   </picture>
-  <p>
-    For over 20 years we have been discovering more of our Heavenly Father’s love and the revelation
-    of His eternal purpose, and we have seen diverse lives changed by the power of His Word.
-  </p>
+  <!-- prettier-ignore -->
+  <p>For over 20 years now, we have been discovering more of our Heavenly Father’s love and the revelation of His eternal purpose. We have seen diverse lives changed by the power of God at work through His Word and His Spirit. As we have sought to know God, He has revealed Himself and His Will to be our merciful Father and loving Lord. As we have taken time to dwell in His presence, He has refreshed us and poured out more of His power and grace. You too can experience the fullness of God’s love, the power of His Holy Spirit and his revelation, restoration, and revival in your life through the multi-faceted mandate of <strong>KCOM</strong>.</p>
+  <!-- prettier-ignore -->
+  <p><strong>Kingdom Capstone Outreach Ministry</strong> exists to further revival in the Church. True revival is experienced when the Spirit of God is allowed to do His work in the hearts and lives of the people of God. Our aim is to advance the saints toward maturity through grace. Through <strong>KCOM</strong>, the Lord Jesus Christ will enlighten and equip you to become the best He ordained you to be. We are partners in the end-time harvest, with Christian denominations and local churches, through programmes such as: <em>Prophetic Power Outreaches (PPO)</em>, <em>Believers’ Enrichment Seminar Times (BEST)</em>, <a href={arms}><em>Faith-Intercession Revival Force (FIRE Force)</em></a> ,<em>Salt and Light Training Institute (SALTI)</em>, and much more.</p>
   <LinkCard large dir="next" href="/about/team" label="Next in About" title="Ministry Team" />
 </AboutLayout>
 <style>
+  .aims {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .points {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .caps {
+    font-variant: small-caps;
+  }
+  .card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
   p {
     margin: 0;
     max-inline-size: 720px;
