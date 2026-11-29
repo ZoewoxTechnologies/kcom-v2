@@ -3,8 +3,6 @@
 import AboutLayout from "../../components/AboutLayout.astro";
 import LinkCard from "../../components/LinkCard.astro";
 const pillars = ["Revelation", "Restoration", "Revival"];
-// The ministry arms (SALTI, FIRE Force) are described on the team page.
-const arms = "/about/team";
 const mandate = [
   {
     title: "Publishing / Scripting",
@@ -21,7 +19,7 @@ const mandate = [
       { text: "Annual Kingdom Capstone Conference (KCC)" },
       { text: "Kingdom Capstone Seminars, Symposia, and Workshops" },
       { text: "Kingdom Capstone Leadership Summit (KCLS)" },
-      { text: "KCOM Salt and Light Training Institute (KCOM-SALTI)", href: arms },
+      { text: "KCOM Salt and Light Training Institute (KCOM-SALTI)" },
       { text: "KCOM Prophetic Power Outreaches (KCOM-PPO)" },
       { text: "KCOM Weekend of the Word, Worship, Warfare & Wonders (KCOM-W4)" },
       { text: "Monthly Believers’ Enrichment Seminar Time (BEST)" },
@@ -34,7 +32,7 @@ const mandate = [
   },
   {
     title: "Prayer / Intercessory",
-    items: [{ text: "Faith Intercessory Revival FORCE (F.I.R.E-FORCE)", href: arms }],
+    items: [{ text: "Faith Intercessory Revival FORCE (F.I.R.E-FORCE)" }],
   },
 ];
 ---
@@ -114,7 +112,7 @@ const mandate = [
         <h2>{m.title}</h2>
         <ul>
           {m.items.map((i) => (
-            <li>{i.href ? <a href={i.href}>{i.text}</a> : i.text}</li>
+            <li>{i.text}</li>
           ))}
         </ul>
       </div>
@@ -143,8 +141,14 @@ const mandate = [
   <!-- prettier-ignore -->
   <p>For over 20 years now, we have been discovering more of our Heavenly Father’s love and the revelation of His eternal purpose. We have seen diverse lives changed by the power of God at work through His Word and His Spirit. As we have sought to know God, He has revealed Himself and His Will to be our merciful Father and loving Lord. As we have taken time to dwell in His presence, He has refreshed us and poured out more of His power and grace. You too can experience the fullness of God’s love, the power of His Holy Spirit and his revelation, restoration, and revival in your life through the multi-faceted mandate of <strong>KCOM</strong>.</p>
   <!-- prettier-ignore -->
-  <p><strong>Kingdom Capstone Outreach Ministry</strong> exists to further revival in the Church. True revival is experienced when the Spirit of God is allowed to do His work in the hearts and lives of the people of God. Our aim is to advance the saints toward maturity through grace. Through <strong>KCOM</strong>, the Lord Jesus Christ will enlighten and equip you to become the best He ordained you to be. We are partners in the end-time harvest, with Christian denominations and local churches, through programmes such as: <em>Prophetic Power Outreaches (PPO)</em>, <em>Believers’ Enrichment Seminar Times (BEST)</em>, <a href={arms}><em>Faith-Intercession Revival Force (FIRE Force)</em></a>, <em>Salt and Light Training Institute (SALTI)</em>, and much more.</p>
-  <LinkCard large dir="next" href="/about/team" label="Next in About" title="Ministry Team" />
+  <p><strong>Kingdom Capstone Outreach Ministry</strong> exists to further revival in the Church. True revival is experienced when the Spirit of God is allowed to do His work in the hearts and lives of the people of God. Our aim is to advance the saints toward maturity through grace. Through <strong>KCOM</strong>, the Lord Jesus Christ will enlighten and equip you to become the best He ordained you to be. We are partners in the end-time harvest, with Christian denominations and local churches, through programmes such as: <em>Prophetic Power Outreaches (PPO)</em>, <em>Believers’ Enrichment Seminar Times (BEST)</em>, <em>Faith-Intercession Revival Force (FIRE Force)</em>, <em>Salt and Light Training Institute (SALTI)</em>, and much more.</p>
+  <LinkCard
+    large
+    dir="next"
+    href="/about/team"
+    label="Next in About"
+    title="Ministry Team & Arms"
+  />
 </AboutLayout>
 <style>
   .aims {
