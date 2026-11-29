@@ -28,7 +28,7 @@ const quote = z.strictObject({ text: text(1000), cite: text(200).optional() });
 
 /**
  * Each section kind has its own strict props shape; unknown kinds are rejected.
- * The set covers the About, Team and Arms, and Partnership designs:
+ * The set covers the About, Ministry Team & Arms, and Partnership designs:
  * title band (hero), prose, pull quote, photo, card grids (team members, arms,
  * ways to partner), headed bullet lists, and the bank-details block.
  */

@@ -152,8 +152,9 @@ const initials = (n: string) =>
     color: var(--color-gold-text);
   }
   .info p {
-    font-size: 0.9375rem;
-    color: var(--color-muted);
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--color-text);
   }
   .arm {
     padding: 28px;
@@ -187,10 +188,21 @@ const initials = (n: string) =>
   }
   @media (min-width: 40rem) {
     .team {
-      grid-template-columns: repeat(auto-fill, minmax(max(200px, calc((100% - 72px) / 4)), 1fr));
+      grid-template-columns: 1fr;
+    }
+    .person {
+      flex-direction: row;
+      align-items: flex-start;
+    }
+    .photo {
+      flex: none;
+      inline-size: 220px;
+    }
+    .info {
+      padding: 24px 28px;
     }
     .arms {
-      grid-template-columns: repeat(auto-fill, minmax(max(260px, calc((100% - 48px) / 3)), 1fr));
+      grid-template-columns: repeat(2, 1fr);
     }
   }
 </style>

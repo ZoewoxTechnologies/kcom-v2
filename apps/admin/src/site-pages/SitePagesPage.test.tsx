@@ -87,7 +87,7 @@ describe("SitePagesPage", () => {
     setup("/pages");
     for (const name of [
       "About: Who We Are",
-      "About: Team and Arms",
+      "About: Ministry Team & Arms",
       "Partnership",
       "Privacy policy",
     ])
