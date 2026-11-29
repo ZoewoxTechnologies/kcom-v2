@@ -1,6 +1,5 @@
 ---
 // Searchable text for this page is kept in apps/api/src/search-pages.ts; update it when this copy changes.
-import ResponsiveImage from "../../components/ResponsiveImage.astro";
 import AboutLayout from "../../components/AboutLayout.astro";
 import LinkCard from "../../components/LinkCard.astro";
 import { getAbout } from "../../lib/about";
@@ -15,7 +14,7 @@ const initials = (n: string) =>
 ---
 
 <AboutLayout
-  title="Team and Arms"
+  title="Ministry Team & Arms"
   description="The team and ministry arms of Kingdom Capstone Outreach Ministries."
 >
   <p class="lead">
@@ -26,13 +25,27 @@ const initials = (n: string) =>
     {team.map((p) => (
       <li class="person">
         <div class="photo">
-          {p.photoUrl ? (
-            <ResponsiveImage
-              src={p.photoUrl}
-              widths={[240, 360, 480, 720]}
-              ratio={4 / 5}
-              sizes="(min-width: 60rem) 18rem, 50vw"
-            />
+          {p.photo ? (
+            <picture>
+              <source
+                type="image/avif"
+                srcset={`${p.photo}-200.avif 200w, ${p.photo}-400.avif 400w`}
+                sizes="(min-width: 60rem) 18rem, 50vw"
+              />
+              <source
+                type="image/webp"
+                srcset={`${p.photo}-200.webp 200w, ${p.photo}-400.webp 400w`}
+                sizes="(min-width: 60rem) 18rem, 50vw"
+              />
+              <img
+                src={`${p.photo}-400.webp`}
+                alt={p.name}
+                width="400"
+                height="500"
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
           ) : (
             <span aria-hidden="true">{initials(p.name)}</span>
           )}
@@ -112,6 +125,9 @@ const initials = (n: string) =>
     font-family: var(--font-title);
     font-size: 3rem;
     color: var(--color-primary);
+  }
+  .photo picture {
+    display: contents;
   }
   .photo img {
     inline-size: 100%;
