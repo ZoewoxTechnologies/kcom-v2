@@ -2,20 +2,12 @@
 // The team and arms are edited in admin Settings. Searchable text for this page is kept in
 // apps/api/src/search-pages.ts; update it when the copy changes.
 import AboutLayout from "../../components/AboutLayout.astro";
+import Monogram from "../../components/Monogram.astro";
 import LinkCard from "../../components/LinkCard.astro";
 import ResponsiveImage from "../../components/ResponsiveImage.astro";
 import { data } from "../../lib/data";
 import { richTextToHtml } from "../../lib/rich-text";
 const [team, arms] = await Promise.all([data.listTeam(), data.listArms()]);
-// A fixed logo slot on every arm card keeps the headings level when only some arms have an image.
-const anyArmImage = arms.some((a) => a.imageUrl);
-const initials = (n: string) =>
-  n
-    .replace(/^(Dr|Brother|Sister|Pastor|Prophet)\.?\s+/i, "")
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join("");
 ---
 
 <AboutLayout
@@ -39,7 +31,7 @@ const initials = (n: string) =>
               sizes="(min-width: 40rem) 220px, 100vw"
             />
           ) : (
-            <span aria-hidden="true">{initials(p.name)}</span>
+            <Monogram name={p.name} />
           )}
         </div>
         <div class="info">
@@ -59,11 +51,13 @@ const initials = (n: string) =>
   <ul class="arms">
     {arms.map((a) => (
       <li class="arm">
-        {anyArmImage && (
-          <div class="logo">
-            {a.imageUrl && <ResponsiveImage src={a.imageUrl} widths={[64, 128]} sizes="64px" />}
-          </div>
-        )}
+        <div class="logo">
+          {a.imageUrl ? (
+            <ResponsiveImage src={a.imageUrl} widths={[64, 128]} sizes="64px" />
+          ) : (
+            <Monogram name={a.name} />
+          )}
+        </div>
         <h2>{a.name}</h2>
         {a.description && <div class="rich" set:html={richTextToHtml(a.description)} />}
       </li>
@@ -116,13 +110,6 @@ const initials = (n: string) =>
   .photo {
     aspect-ratio: 4 / 5;
     overflow: hidden;
-    background: linear-gradient(170deg, var(--color-wash), #9fbcc6);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--font-title);
-    font-size: 3rem;
-    color: var(--color-primary);
   }
   .photo :global(img) {
     inline-size: 100%;
@@ -166,7 +153,10 @@ const initials = (n: string) =>
     color: color-mix(in srgb, var(--color-text) 52%, var(--color-muted));
   }
   .logo {
+    inline-size: 64px;
     block-size: 64px;
+    border-radius: var(--radius);
+    overflow: hidden;
   }
   .logo :global(img) {
     inline-size: 64px;
