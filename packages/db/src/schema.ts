@@ -424,8 +424,9 @@ export const contactMessages = pgTable(
 export const teamMembers = pgTable("team_members", {
   id: id(),
   name: text("name").notNull(),
-  role: text("role").notNull(),
-  bio: text("bio"),
+  /** Null when the member has no title. */
+  role: text("role"),
+  bio: jsonb("bio").$type<RichText>(),
   /** Cloudinary image URL. */
   portraitUrl: text("portrait_url"),
   position: integer("position").notNull(),
@@ -436,7 +437,7 @@ export const teamMembers = pgTable("team_members", {
 export const ministryArms = pgTable("ministry_arms", {
   id: id(),
   name: text("name").notNull(),
-  description: text("description"),
+  description: jsonb("description").$type<RichText>(),
   /** Cloudinary image URL. */
   imageUrl: text("image_url"),
   position: integer("position").notNull(),

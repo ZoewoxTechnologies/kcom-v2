@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { ministryArms, teamMembers } from "@kcom/db";
 import { createTestDb } from "@kcom/db/test-db";
 import { createApp } from "./app.js";
 import { seedUser } from "./seed-users.js";
@@ -7,6 +8,10 @@ const PASSWORD = "correct horse battery";
 const ORIGIN = "http://admin.test";
 const authOpts = { secret: "x".repeat(40), baseURL: "http://api.test" };
 const PORTRAIT = "https://res.cloudinary.com/demo/image/upload/v1/kcom/a.png";
+const doc = (text: string) => ({
+  type: "doc",
+  content: [{ type: "paragraph", content: [{ type: "text", text }] }],
+});
 
 type Item = { id: string; name: string; [k: string]: unknown };
 type Settings = Record<string, Record<string, unknown>> & { team: Item[]; arms: Item[] };
@@ -39,8 +44,15 @@ const call = (path: string, cookie: string | null, method = "GET", body?: unknow
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 
+let seeded: Settings;
+
 beforeEach(async () => {
   const db = await createTestDb();
+  // Migrations seed the old site's team and arms; most tests start from empty lists.
+  const before = createApp(db, { corsOrigins: [ORIGIN], auth: authOpts });
+  seeded = await json(await before.request("/settings"));
+  await db.delete(teamMembers);
+  await db.delete(ministryArms);
   await seedUser(db, { email: "admin@example.test", password: PASSWORD, role: "admin" });
   await seedUser(db, { email: "editor@example.test", password: PASSWORD, role: "editor" });
   app = createApp(db, { corsOrigins: [ORIGIN], auth: authOpts });
@@ -49,6 +61,27 @@ beforeEach(async () => {
 });
 
 describe("settings", () => {
+  it("migrations seed the old site's team and arms as rich text", () => {
+    expect(seeded.team.map((m) => [m.name, m.role])).toEqual([
+      ["Dr. Adetokunbo O. Ilesanmi", "President"],
+      ["Dr. Oluwatoyin O. Ilesanmi", "Vice President"],
+      ["Dr. Faith I. Ilesanmi", null],
+    ]);
+    expect(
+      seeded.team.every((m) => String(m.portraitUrl).startsWith("https://res.cloudinary.com/")),
+    ).toBe(true);
+    const faith = seeded.team[2]!.bio as { content: { content: Record<string, unknown>[] }[] };
+    expect(faith.content[0]!.content).toContainEqual({
+      type: "text",
+      text: "Faith-Feast",
+      marks: [{ type: "bold" }, { type: "italic" }],
+    });
+    expect(seeded.arms.map((a) => a.name)).toEqual([
+      "KCOM Salt and Light Training Institute",
+      "Faith-Intercession Revival Force (F-I-R-E Force)",
+    ]);
+  });
+
   it("public GET works without sign-in and starts empty", async () => {
     const res = await call("/settings", null);
     expect(res.status).toBe(200);
@@ -153,7 +186,7 @@ describe("settings", () => {
       call("/admin/settings/team", admin, "POST", { name, role: "Elder", ...extra });
     expect((await add("Bad", { portraitUrl: "https://example.org/a.png" })).status).toBe(400);
     const [a, b, c] = [
-      await json<Item>(await add("A", { portraitUrl: PORTRAIT, bio: "Hi" })),
+      await json<Item>(await add("A", { portraitUrl: PORTRAIT, bio: doc("Hi") })),
       await json<Item>(await add("B")),
       await json<Item>(await add("C")),
     ];
@@ -193,25 +226,25 @@ describe("settings", () => {
       await call("/admin/settings/team", admin, "POST", {
         name: "A",
         role: "R",
-        bio: "Hi",
+        bio: doc("Hi"),
         portraitUrl: PORTRAIT,
       }),
     );
     const patched = await json<Item>(
       await call(`/admin/settings/team/${m.id}`, admin, "PATCH", { role: "Elder" }),
     );
-    expect(patched).toMatchObject({ role: "Elder", bio: "Hi", portraitUrl: PORTRAIT });
+    expect(patched).toMatchObject({ role: "Elder", bio: doc("Hi"), portraitUrl: PORTRAIT });
     const arm = await json<Item>(
       await call("/admin/settings/arms", admin, "POST", {
         name: "X",
-        description: "D",
+        description: doc("D"),
         imageUrl: PORTRAIT,
       }),
     );
     const armPatched = await json<Item>(
       await call(`/admin/settings/arms/${arm.id}`, admin, "PATCH", { name: "Y" }),
     );
-    expect(armPatched).toMatchObject({ name: "Y", description: "D", imageUrl: PORTRAIT });
+    expect(armPatched).toMatchObject({ name: "Y", description: doc("D"), imageUrl: PORTRAIT });
     const cleared = await json<Item>(
       await call(`/admin/settings/arms/${arm.id}`, admin, "PATCH", { description: null }),
     );

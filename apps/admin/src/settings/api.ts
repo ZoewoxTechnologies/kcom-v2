@@ -20,11 +20,13 @@ export interface SettingsGroups {
 
 export type GroupName = keyof SettingsGroups;
 
+/** A field value: text, a rich-text document, or null when blank. */
+export type ListValue = string | Record<string, unknown> | null;
+
 export interface ListItem {
   id: string;
   name: string;
-  /** Team: role. Arms: description. Shown under the name. */
-  [key: string]: string | null;
+  [key: string]: ListValue;
 }
 
 export interface AllSettings extends SettingsGroups {
@@ -43,10 +45,10 @@ export const fetchSettings = () => call<AllSettings>("");
 export const saveGroup = <G extends GroupName>(group: G, values: Record<string, string>) =>
   call<AllSettings>("", { method: "PATCH", body: body({ [group]: values }) });
 
-export const createItem = (list: ListName, values: Record<string, string>) =>
+export const createItem = (list: ListName, values: Record<string, ListValue>) =>
   call<ListItem>(`/${list}`, { method: "POST", body: body(values) });
 
-export const updateItem = (list: ListName, id: string, values: Record<string, string>) =>
+export const updateItem = (list: ListName, id: string, values: Record<string, ListValue>) =>
   call<ListItem>(`/${list}/${id}`, { method: "PATCH", body: body(values) });
 
 export const deleteItem = (list: ListName, id: string) =>

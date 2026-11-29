@@ -1,9 +1,12 @@
 ---
-// Searchable text for this page is kept in apps/api/src/search-pages.ts; update it when this copy changes.
+// The team and arms are edited in admin Settings. Searchable text for this page is kept in
+// apps/api/src/search-pages.ts; update it when the copy changes.
 import AboutLayout from "../../components/AboutLayout.astro";
 import LinkCard from "../../components/LinkCard.astro";
-import { getAbout } from "../../lib/about";
-const { team, arms } = await getAbout();
+import ResponsiveImage from "../../components/ResponsiveImage.astro";
+import { data } from "../../lib/data";
+import { richTextToHtml } from "../../lib/rich-text";
+const [team, arms] = await Promise.all([data.listTeam(), data.listArms()]);
 const initials = (n: string) =>
   n
     .replace(/^(Dr|Brother|Sister|Pastor|Prophet)\.?\s+/i, "")
@@ -25,27 +28,14 @@ const initials = (n: string) =>
     {team.map((p) => (
       <li class="person">
         <div class="photo">
-          {p.photo ? (
-            <picture>
-              <source
-                type="image/avif"
-                srcset={`${p.photo}-200.avif 200w, ${p.photo}-400.avif 400w`}
-                sizes="(min-width: 60rem) 18rem, 50vw"
-              />
-              <source
-                type="image/webp"
-                srcset={`${p.photo}-200.webp 200w, ${p.photo}-400.webp 400w`}
-                sizes="(min-width: 60rem) 18rem, 50vw"
-              />
-              <img
-                src={`${p.photo}-400.webp`}
-                alt={p.name}
-                width="400"
-                height="500"
-                loading="lazy"
-                decoding="async"
-              />
-            </picture>
+          {p.portraitUrl ? (
+            <ResponsiveImage
+              src={p.portraitUrl}
+              alt={p.name}
+              widths={[220, 330, 440]}
+              ratio={4 / 5}
+              sizes="(min-width: 40rem) 220px, 100vw"
+            />
           ) : (
             <span aria-hidden="true">{initials(p.name)}</span>
           )}
@@ -53,9 +43,7 @@ const initials = (n: string) =>
         <div class="info">
           <h3>{p.name}</h3>
           {p.role && <span class="role">{p.role}</span>}
-          {p.bio.map((b) => (
-            <p set:html={b} />
-          ))}
+          {p.bio && <div class="rich" set:html={richTextToHtml(p.bio)} />}
         </div>
       </li>
     ))}
@@ -69,11 +57,11 @@ const initials = (n: string) =>
   <ul class="arms">
     {arms.map((a) => (
       <li class="arm">
-        <span class="abbr">{a.abbr}</span>
+        {a.imageUrl && (
+          <ResponsiveImage class="logo" src={a.imageUrl} widths={[64, 128]} sizes="64px" />
+        )}
         <h2>{a.name}</h2>
-        {a.text.map((t) => (
-          <p set:html={t} />
-        ))}
+        {a.description && <div class="rich" set:html={richTextToHtml(a.description)} />}
       </li>
     ))}
   </ul>
@@ -88,8 +76,14 @@ const initials = (n: string) =>
     gap: 24px;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
   }
-  p {
+  p,
+  .rich :global(p) {
     margin: 0;
+  }
+  .rich {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
   }
   h2 {
     margin: 16px 0 0;
@@ -126,10 +120,7 @@ const initials = (n: string) =>
     font-size: 3rem;
     color: var(--color-primary);
   }
-  .photo picture {
-    display: contents;
-  }
-  .photo img {
+  .photo :global(img) {
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
@@ -151,7 +142,7 @@ const initials = (n: string) =>
     font-weight: 700;
     color: var(--color-gold-text);
   }
-  .info p {
+  .info .rich {
     font-size: 1rem;
     line-height: 1.6;
     color: var(--color-text);
@@ -165,26 +156,14 @@ const initials = (n: string) =>
     font-size: 1.625rem;
     line-height: 1.15;
   }
-  .arm p {
+  .arm .rich {
     font-size: 1rem;
     line-height: 1.7;
     color: color-mix(in srgb, var(--color-text) 52%, var(--color-muted));
   }
-  .abbr {
-    min-inline-size: 48px;
-    inline-size: fit-content;
-    padding-inline: 10px;
-    box-sizing: border-box;
-    block-size: 48px;
-    border-radius: 12px;
-    background: var(--color-wash);
-    color: var(--color-primary);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--font-title);
-    font-weight: 600;
-    font-size: 1.25rem;
+  .arm :global(.logo) {
+    inline-size: 64px;
+    block-size: auto;
   }
   @media (min-width: 40rem) {
     .team {
