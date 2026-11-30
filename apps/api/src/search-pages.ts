@@ -11,6 +11,6 @@ export const aboutPages = [
     url: "/about/team",
     title: "Ministry Team & Arms",
     content:
-      "The KCOM team and ministry arms. Dr. Adetokunbo O. Ilesanmi, President. Dr. Oluwatoyin O. Ilesanmi, Vice President. Dr. Faith I. Ilesanmi, Ministry Secretary and Director of Youth Ministry. KCOM Salt and Light Training Institute (KCOM SALTI). Faith-Intercession Revival Force (F-I-R-E Force).",
+      "The KCOM team and ministry arms. Dr. Adetokunbo O. Ilesanmi, President. Dr. Oluwatoyin O. Ilesanmi, Vice President. Dr. Faith I. Ilesanmi, Ministry Secretary and Director of Youth Ministry. KCOM Salt and Light Training Institute (KCOM SALTI). Faith-Intercession Revival Force (F-I-R-E Force, FIRE Force).",
   },
 ];

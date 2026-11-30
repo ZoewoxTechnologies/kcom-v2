@@ -183,6 +183,8 @@ describe("GET /search", () => {
     });
     expect((await search("Romans 12")).hits.map((h) => h.url)).toEqual(["/capsules/r"]);
     expect((await search("intercession")).hits.map((h) => h.url)).toContain("/about/team");
+    expect((await search("fire")).hits.map((h) => h.url)).toContain("/about/team");
+    expect((await search("ibadan")).hits.map((h) => h.url)).not.toContain("/about/team");
     expect((await search("mandate")).hits[0]).toMatchObject({ type: "Page", url: "/about" });
   });
 
