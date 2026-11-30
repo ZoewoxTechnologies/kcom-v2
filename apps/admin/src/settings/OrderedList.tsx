@@ -1,14 +1,12 @@
 import { useState } from "react";
-import {
-  Avatar,
-  Button,
-  ConfirmDialog,
-  IconButton,
-  TextField,
-  TextareaField,
-  useToast,
-} from "@kcom/ui";
+import { Avatar, Button, ConfirmDialog, Field, IconButton, TextField, useToast } from "@kcom/ui";
 import { EditorContainer, ImageUploadField, useDirtyState } from "../editor";
+import {
+  emptyRichText,
+  isEmptyRichText,
+  RichTextEditor,
+  type RichTextDoc,
+} from "../richtext/RichTextEditor";
 import {
   createItem,
   deleteItem,
@@ -16,15 +14,16 @@ import {
   updateItem,
   type ListItem,
   type ListName,
+  type ListValue,
 } from "./api";
 
 export interface ListConfig {
   list: ListName;
   /** "team member", "arm". */
   singular: string;
-  /** Field shown under the name in the list. */
-  subtitleKey: string;
-  fields: readonly { key: string; label: string; required?: boolean; textarea?: boolean }[];
+  /** Text field shown under the name in the list, if any. */
+  subtitleKey?: string;
+  fields: readonly { key: string; label: string; required?: boolean; richText?: boolean }[];
   imageKey: string;
   imageLabel: string;
   /** Preview shape of the image, width over height. */
@@ -133,10 +132,15 @@ export function OrderedList({ config, items, onChange }: Props) {
         <ul className="kc-settings__items" aria-label={config.list}>
           {items.map((item, index) => (
             <li key={item.id} className="kc-settings__item">
-              <Avatar name={item.name} src={item[config.imageKey] ?? undefined} />
+              <Avatar
+                name={item.name}
+                src={(item[config.imageKey] as string | null) ?? undefined}
+              />
               <div className="kc-settings__itemtext">
                 <span>{item.name}</span>
-                <span>{item[config.subtitleKey]}</span>
+                {config.subtitleKey && typeof item[config.subtitleKey] === "string" && (
+                  <span>{item[config.subtitleKey] as string}</span>
+                )}
               </div>
               <div className="kc-settings__itemtools">
                 <IconButton
@@ -195,26 +199,36 @@ interface EditorProps {
 
 function ItemEditor({ config, item, onClose, onSaved }: EditorProps) {
   const { toast } = useToast();
-  const keys = [...config.fields.map((f) => f.key), config.imageKey];
-  const form = useDirtyState<Record<string, string>>(
-    Object.fromEntries(keys.map((k) => [k, item?.[k] ?? ""])),
-  );
+  const initial: Record<string, ListValue> = Object.fromEntries([
+    ...config.fields.map((f) => [f.key, item?.[f.key] ?? (f.richText ? emptyRichText : "")]),
+    [config.imageKey, item?.[config.imageKey] ?? ""],
+  ]);
+  const form = useDirtyState<Record<string, ListValue>>(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const v = form.value;
-  const set = (patch: Record<string, string>) => form.setValue({ ...v, ...patch });
+  const set = (patch: Record<string, ListValue>) => form.setValue({ ...v, ...patch });
+  const str = (key: string) => (typeof v[key] === "string" ? (v[key] as string) : "");
 
   const save = async () => {
     const next: Record<string, string> = {};
     for (const f of config.fields)
-      if (f.required && !v[f.key]?.trim()) next[f.key] = `Enter a ${f.label.toLowerCase()}.`;
+      if (f.required && !str(f.key).trim()) next[f.key] = `Enter a ${f.label.toLowerCase()}.`;
     setErrors(next);
     if (Object.keys(next).length) return;
     setSaving(true);
     try {
+      // An empty rich-text document is saved as null, like a blank text field.
+      const values = Object.fromEntries(
+        config.fields.map((f) => {
+          const value = v[f.key] ?? null;
+          return [f.key, f.richText && isEmptyRichText(value as RichTextDoc) ? null : value];
+        }),
+      );
+      values[config.imageKey] = v[config.imageKey] ?? "";
       const saved = item
-        ? await updateItem(config.list, item.id, v)
-        : await createItem(config.list, v);
+        ? await updateItem(config.list, item.id, values)
+        : await createItem(config.list, values);
       form.markSaved();
       onSaved(saved);
       toast({ variant: "success", title: `Saved ${config.singular}` });
@@ -234,7 +248,7 @@ function ItemEditor({ config, item, onClose, onSaved }: EditorProps) {
     <EditorContainer
       variant="inline"
       title={item ? "Editing" : `New ${config.singular}`}
-      subject={v.name || undefined}
+      subject={str("name") || undefined}
       dirty={form.dirty}
       onClose={onClose}
       actions={
@@ -246,24 +260,33 @@ function ItemEditor({ config, item, onClose, onSaved }: EditorProps) {
       <ImageUploadField
         aspectRatio={config.imageAspectRatio}
         label={config.imageLabel[0]!.toUpperCase() + config.imageLabel.slice(1)}
-        value={v[config.imageKey] || null}
+        value={str(config.imageKey) || null}
         onChange={(url) => set({ [config.imageKey]: url ?? "" })}
       />
-      {config.fields.map((f) => {
-        const common = {
-          label: f.label,
-          required: f.required,
-          optional: !f.required,
-          error: errors[f.key],
-          value: v[f.key] ?? "",
-          onChange: (e: { target: { value: string } }) => set({ [f.key]: e.target.value }),
-        };
-        return f.textarea ? (
-          <TextareaField key={f.key} rows={4} {...common} />
+      {config.fields.map((f) =>
+        f.richText ? (
+          <Field key={f.key} label={f.label} optional={!f.required}>
+            {(c) => (
+              <RichTextEditor
+                value={(v[f.key] as RichTextDoc | null) ?? emptyRichText}
+                onChange={(doc) => set({ [f.key]: doc })}
+                aria-label={f.label}
+                aria-describedby={c["aria-describedby"]}
+              />
+            )}
+          </Field>
         ) : (
-          <TextField key={f.key} {...common} />
-        );
-      })}
+          <TextField
+            key={f.key}
+            label={f.label}
+            required={f.required}
+            optional={!f.required}
+            error={errors[f.key]}
+            value={str(f.key)}
+            onChange={(e) => set({ [f.key]: e.target.value })}
+          />
+        ),
+      )}
     </EditorContainer>
   );
 }

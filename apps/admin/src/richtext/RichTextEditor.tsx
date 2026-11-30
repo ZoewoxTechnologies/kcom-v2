@@ -15,6 +15,12 @@ export type RichTextDoc = Record<string, unknown>;
 
 export const emptyRichText: RichTextDoc = { type: "doc", content: [{ type: "paragraph" }] };
 
+/** True when a document holds only empty paragraphs, so it can be saved as null. */
+export const isEmptyRichText = (doc: RichTextDoc): boolean => {
+  const blocks = (doc.content ?? []) as { type?: string; content?: unknown[] }[];
+  return blocks.every((n) => n.type === "paragraph" && !n.content?.length);
+};
+
 export interface RichTextEditorProps {
   value: RichTextDoc;
   /** Called with the stored document on every user edit. Use with `useDirtyState`. */

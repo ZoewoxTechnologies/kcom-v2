@@ -1,46 +1,185 @@
 ---
-// Searchable text for this page is kept in apps/api/src/search-pages.ts; update it when this copy changes.
-import ResponsiveImage from "../../components/ResponsiveImage.astro";
+// The team and arms are edited in admin Settings. Search indexes the names, roles and arm
+// names from apps/api/src/search-pages.ts; update it when those change.
 import AboutLayout from "../../components/AboutLayout.astro";
+import Monogram from "../../components/Monogram.astro";
 import LinkCard from "../../components/LinkCard.astro";
-import { getAbout } from "../../lib/about";
-const { team, arms } = await getAbout();
-const initials = (n: string) => n.replace(/^(Dr|Brother|Sister|Pastor|Prophet)\.?\s+/i, "").split(/\s+/).slice(0, 2).map((w) => w[0]).join("");
+import ResponsiveImage from "../../components/ResponsiveImage.astro";
+import { data } from "../../lib/data";
+import { richTextToHtml } from "../../lib/rich-text";
+const [team, arms] = await Promise.all([data.listTeam(), data.listArms()]);
 ---
-<AboutLayout title="Team and Arms" description="The team and ministry arms of Kingdom Capstone Outreach Ministries." intro="Kingdom Capstone Outreach Ministries is served by a vibrant team. Here are some of its members.">
+
+<AboutLayout
+  title="Ministry Team & Arms"
+  description="The team and ministry arms of Kingdom Capstone Outreach Ministries."
+>
+  <p class="lead">
+    <strong>Kingdom Capstone Outreach Ministry</strong> is composed of a vibrant team. Below is a
+    list of some members of the KCOM team.
+  </p>
   <ul class="team">
     {team.map((p) => (
       <li class="person">
-        <div class="photo">{p.photoUrl ? <ResponsiveImage src={p.photoUrl} widths={[240, 360, 480, 720]} ratio={4 / 5} sizes="(min-width: 60rem) 18rem, 50vw" /> : <span aria-hidden="true">{initials(p.name)}</span>}</div>
-        <div class="info"><h3>{p.name}</h3><span class="role">{p.role}</span><p>{p.bio}</p></div>
+        <div class="photo">
+          {p.portraitUrl ? (
+            <ResponsiveImage
+              src={p.portraitUrl}
+              alt={p.name}
+              widths={[220, 330, 440]}
+              ratio={4 / 5}
+              sizes="(min-width: 40rem) 220px, 100vw"
+            />
+          ) : (
+            <Monogram name={p.name} />
+          )}
+        </div>
+        <div class="info">
+          <h3>{p.name}</h3>
+          {p.role && <span class="role">{p.role}</span>}
+          {p.bio && <div class="rich" set:html={richTextToHtml(p.bio)} />}
+        </div>
       </li>
     ))}
   </ul>
   <h2>Ministry Arms</h2>
-  <p class="lead">Kingdom Capstone Outreach Ministries is made up of several arms, each carrying out a part of the work: the perfecting of the church and the equipping of the saints for the work of the ministry.</p>
+  <p class="lead">
+    <strong>Kingdom Capstone Outreach Ministry</strong> is composed of a number of arms carrying out
+    various functions. This is aimed at the perfection of the church and equipping the saints for
+    the work of the ministry.
+  </p>
   <ul class="arms">
     {arms.map((a) => (
-      <li class="arm"><span class="abbr">{a.abbr}</span><h2>{a.name}</h2><p>{a.text}</p></li>
+      <li class="arm">
+        <div class="logo">
+          {a.imageUrl ? (
+            <ResponsiveImage src={a.imageUrl} widths={[64, 128]} sizes="64px" />
+          ) : (
+            <Monogram name={a.name} />
+          )}
+        </div>
+        <h2>{a.name}</h2>
+        {a.description && <div class="rich" set:html={richTextToHtml(a.description)} />}
+      </li>
     ))}
   </ul>
   <LinkCard large dir="prev" href="/about" label="Back to About" title="Who We Are" />
 </AboutLayout>
 <style>
-  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 24px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
-  p { margin: 0; }
-  h2 { margin: 16px 0 0; font-family: var(--font-title); font-weight: 600; font-size: 2.5rem; line-height: 1.7; }
-  h3 { margin: 0; font-family: var(--font-title); font-weight: 600; }
-  .lead { max-inline-size: 720px; }
-  .person, .arm { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
-  .photo { aspect-ratio: 4 / 5; overflow: hidden; background: linear-gradient(170deg, var(--color-wash), #9fbcc6); display: flex; align-items: center; justify-content: center; font-family: var(--font-title); font-size: 3rem; color: var(--color-primary); }
-  .photo img { inline-size: 100%; block-size: 100%; object-fit: cover; }
-  .info { padding: 18px 20px; display: flex; flex-direction: column; gap: 4px; line-height: 1.4; }
-  .person h3 { font-size: 1.5rem; }
-  .role { font-size: 0.8125rem; letter-spacing: 0.1em; font-variant: small-caps; font-weight: 700; color: var(--color-gold-text); }
-  .info p { font-size: 0.9375rem; color: var(--color-muted); }
-  .arm { padding: 28px; gap: 10px; }
-  .arm h2 { margin: 0; font-size: 1.625rem; line-height: 1.15; }
-  .arm p { font-size: 1rem; line-height: 1.7; color: color-mix(in srgb, var(--color-text) 52%, var(--color-muted)); }
-  .abbr { min-inline-size: 48px; inline-size: fit-content; padding-inline: 10px; box-sizing: border-box; block-size: 48px; border-radius: 12px; background: var(--color-wash); color: var(--color-primary); display: flex; align-items: center; justify-content: center; font-family: var(--font-title); font-weight: 600; font-size: 1.25rem; }
-  @media (min-width: 40rem) { .team { grid-template-columns: repeat(auto-fill, minmax(max(200px, calc((100% - 72px) / 4)), 1fr)); } .arms { grid-template-columns: repeat(auto-fill, minmax(max(260px, calc((100% - 48px) / 3)), 1fr)); } }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 24px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  }
+  p,
+  .rich :global(p) {
+    margin: 0;
+  }
+  .rich {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  h2 {
+    margin: 16px 0 0;
+    font-family: var(--font-title);
+    font-weight: 600;
+    font-size: 2.5rem;
+    line-height: 1.7;
+  }
+  h3 {
+    margin: 0;
+    font-family: var(--font-title);
+    font-weight: 600;
+  }
+  .lead {
+    max-inline-size: 720px;
+  }
+  .person,
+  .arm {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .photo {
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+  }
+  .photo :global(img) {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  .info {
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    line-height: 1.4;
+  }
+  .person h3 {
+    font-size: 1.5rem;
+  }
+  .role {
+    font-size: 0.8125rem;
+    letter-spacing: 0.1em;
+    font-variant: small-caps;
+    font-weight: 700;
+    color: var(--color-gold-text);
+  }
+  .info .rich {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--color-text);
+  }
+  .arm {
+    padding: 28px;
+    gap: 10px;
+  }
+  .arm h2 {
+    margin: 0;
+    font-size: 1.625rem;
+    line-height: 1.15;
+  }
+  .arm .rich {
+    font-size: 1rem;
+    line-height: 1.7;
+    color: color-mix(in srgb, var(--color-text) 52%, var(--color-muted));
+  }
+  .logo {
+    inline-size: 64px;
+    block-size: 64px;
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .logo :global(img) {
+    inline-size: 64px;
+    block-size: 64px;
+    object-fit: contain;
+  }
+  @media (min-width: 40rem) {
+    .team {
+      grid-template-columns: 1fr;
+    }
+    .person {
+      flex-direction: row;
+      align-items: flex-start;
+    }
+    .photo {
+      flex: none;
+      inline-size: 220px;
+    }
+    .info {
+      padding: 24px 28px;
+    }
+    .arms {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
 </style>

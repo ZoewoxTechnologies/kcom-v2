@@ -13,7 +13,7 @@ export const navItems: readonly NavItem[] = [
     href: "/about",
     children: [
       { label: "Who We Are", href: "/about" },
-      { label: "Team and Arms", href: "/about/team" },
+      { label: "Ministry Team & Arms", href: "/about/team" },
     ],
   },
   {

@@ -52,23 +52,22 @@ const LISTS: Record<"team" | "arms", ListConfig> = {
     subtitleKey: "role",
     imageKey: "portraitUrl",
     imageLabel: "portrait",
-    imageAspectRatio: 1,
+    imageAspectRatio: 4 / 5,
     fields: [
       { key: "name", label: "Name", required: true },
-      { key: "role", label: "Role", required: true },
-      { key: "bio", label: "Bio", textarea: true },
+      { key: "role", label: "Role" },
+      { key: "bio", label: "Bio", richText: true },
     ],
   },
   arms: {
     list: "arms",
     singular: "arm",
-    subtitleKey: "description",
     imageKey: "imageUrl",
     imageLabel: "image",
     imageAspectRatio: 16 / 9,
     fields: [
       { key: "name", label: "Name", required: true },
-      { key: "description", label: "Description", textarea: true },
+      { key: "description", label: "Description", richText: true },
     ],
   },
 };
