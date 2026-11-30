@@ -1,24 +1,6 @@
+import type { BankDetails } from "./data/types";
 import { partnerTypes, type PartnerType } from "@kcom/db/contact-topics";
 import { RATE_LIMITED, SEND_FAILED, VERIFY_FAILED, type SpamFields } from "./contact";
-
-/** Shaped like the future settings API; replace `sampleSettings` with that fetch when it lands. */
-export interface PartnershipSettings {
-  bank: {
-    bankName: string | null;
-    accountName: string | null;
-    accountNumber: string | null;
-    sortOrSwift: string | null;
-  };
-}
-
-export const sampleSettings: PartnershipSettings = {
-  bank: {
-    bankName: "Sample Bank",
-    accountName: "Kingdom Capstone Outreach Ministries",
-    accountNumber: "0123456789",
-    sortOrSwift: null,
-  },
-};
 
 export interface Row {
   label: string;
@@ -29,12 +11,12 @@ const rows = (pairs: [string, string | null][]): Row[] =>
   pairs.flatMap(([label, v]) => (v?.trim() ? [{ label, value: v.trim() }] : []));
 
 /** Bank rows with a value; empty list means the block is hidden. */
-export const bankRows = (s: PartnershipSettings): Row[] =>
+export const bankRows = (b: BankDetails | null): Row[] =>
   rows([
-    ["Bank", s.bank.bankName],
-    ["Account name", s.bank.accountName],
-    ["Account number", s.bank.accountNumber],
-    ["Sort / SWIFT code", s.bank.sortOrSwift],
+    ["Bank", b?.bankName ?? null],
+    ["Account name", b?.accountName ?? null],
+    ["Account number", b?.accountNumber ?? null],
+    ["Sort / SWIFT code", b?.sortOrSwift ?? null],
   ]);
 
 /** The three cards; `html` is the legacy sentence word for word, with its bold kept. */

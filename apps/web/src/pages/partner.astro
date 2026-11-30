@@ -2,9 +2,11 @@
 import PageBanner from "../components/PageBanner.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import "@kcom/ui/tooltip.css";
-import { bankRows, partnerTypes, sampleSettings, ways } from "../lib/partnership";
+import { data } from "../lib/data";
+import { bankRows, partnerTypes, ways } from "../lib/partnership";
 
-const bank = bankRows(sampleSettings);
+// Bank details are edited in admin Settings; with none set the block is hidden.
+const bank = bankRows(await data.bankDetails());
 const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 ---
 

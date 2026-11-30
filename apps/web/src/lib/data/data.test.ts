@@ -24,6 +24,18 @@ describe("api source", () => {
     expect(await api.listArms()).toEqual([{ name: "B", description: null, imageUrl: null }]);
     expect(String(f.mock.calls[0]![0])).toBe("http://api/settings");
   });
+  it("reads the bank details from /settings, blank fields as null", async () => {
+    const f = fetchOf(() => json({ bank: { bankName: "B", accountNumber: "1" } }));
+    expect(await createApiSource("http://api", f).bankDetails()).toEqual({
+      bankName: "B",
+      accountName: null,
+      accountNumber: "1",
+      sortOrSwift: null,
+    });
+  });
+  it("never serves sample bank details", async () => {
+    expect(await sampleSource.bankDetails()).toBeNull();
+  });
   it("picks the summary from the latest capsule response", async () => {
     const f = fetchOf(() =>
       json({

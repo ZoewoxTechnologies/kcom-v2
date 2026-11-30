@@ -1,24 +1,21 @@
 import { describe, expect, it, vi } from "vitest";
-import {
-  bankRows,
-  sampleSettings,
-  submitPartnership,
-  TYPE_REQUIRED,
-  validatePartnership,
-} from "./partnership";
+import { bankRows, submitPartnership, TYPE_REQUIRED, validatePartnership } from "./partnership";
 
 describe("partnership rows", () => {
-  it("drops empty and blank values", () => {
-    expect(bankRows(sampleSettings).map((r) => r.label)).toEqual([
-      "Bank",
-      "Account name",
-      "Account number",
-    ]);
+  it("lists the filled bank fields in order", () => {
     expect(
-      bankRows({
-        bank: { bankName: " ", accountName: null, accountNumber: null, sortOrSwift: null },
-      }),
+      bankRows({ bankName: "B", accountName: " N ", accountNumber: "1", sortOrSwift: null }),
+    ).toEqual([
+      { label: "Bank", value: "B" },
+      { label: "Account name", value: "N" },
+      { label: "Account number", value: "1" },
+    ]);
+  });
+  it("is empty, hiding the block, when settings are blank or unknown", () => {
+    expect(
+      bankRows({ bankName: " ", accountName: null, accountNumber: null, sortOrSwift: null }),
     ).toEqual([]);
+    expect(bankRows(null)).toEqual([]);
   });
 });
 
