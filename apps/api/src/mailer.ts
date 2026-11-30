@@ -19,7 +19,11 @@ export type Mailer = {
   sendSubscriberConfirmation(email: string, confirmUrl: string): Promise<void>;
   /** Tells the team a contact message arrived. Does nothing without a notification address. */
   sendContactAlert(message: ContactAlert): Promise<void>;
+  /** Tells the partnerships team a partner signed up. Does nothing without a notification address. */
+  sendPartnershipAlert(message: PartnershipAlert): Promise<void>;
 };
+
+export type PartnershipAlert = { name: string; email: string; partnerTypes: string[] };
 
 /** Drops the message: links are bearer tokens and must not land in logs. */
 export const noopMailer: Mailer = {
@@ -35,6 +39,9 @@ export const noopMailer: Mailer = {
   async sendContactAlert() {
     console.warn("contact message received but no mailer is configured");
   },
+  async sendPartnershipAlert() {
+    console.warn("partnership request received but no mailer is configured");
+  },
 };
 
 const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
@@ -45,12 +52,15 @@ export type ResendMailerOptions = {
   from: string;
   /** Where contact message alerts go. Unset disables them. */
   contactNotificationEmail?: string;
+  /** Where partnership request alerts go. Unset disables them. */
+  partnershipNotificationEmail?: string;
 };
 
 export function createResendMailer({
   apiKey,
   from,
   contactNotificationEmail,
+  partnershipNotificationEmail,
 }: ResendMailerOptions): Mailer {
   const resend = new Resend(apiKey);
   async function send(msg: {
@@ -104,6 +114,17 @@ export function createResendMailer({
         html: `<p><strong>Topic:</strong> ${escapeHtml(m.topic)}<br><strong>From:</strong> ${escapeHtml(m.name)} &lt;${escapeHtml(m.email)}&gt;</p><p style="white-space:pre-wrap">${escapeHtml(m.message)}</p>`,
       });
     },
+    async sendPartnershipAlert(m) {
+      if (!partnershipNotificationEmail) return;
+      const types = m.partnerTypes.join(", ");
+      await send({
+        to: partnershipNotificationEmail,
+        replyTo: m.email,
+        subject: `New partnership request from ${m.name}`,
+        text: `From: ${m.name} <${m.email}>\nWould like to be: ${types}`,
+        html: `<p><strong>From:</strong> ${escapeHtml(m.name)} &lt;${escapeHtml(m.email)}&gt;<br><strong>Would like to be:</strong> ${escapeHtml(types)}</p>`,
+      });
+    },
   };
 }
 
@@ -116,5 +137,6 @@ export function mailerFromEnv(env: NodeJS.ProcessEnv = process.env): Mailer {
     apiKey: env.RESEND_API_KEY,
     from: env.EMAIL_FROM,
     contactNotificationEmail: env.CONTACT_NOTIFICATION_EMAIL || undefined,
+    partnershipNotificationEmail: env.PARTNERSHIP_NOTIFICATION_EMAIL || undefined,
   });
 }
