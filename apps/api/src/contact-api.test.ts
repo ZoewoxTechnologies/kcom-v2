@@ -79,6 +79,12 @@ describe("POST /contact bot check", () => {
 });
 
 describe("POST /contact", () => {
+  it("rejects the partnership topic, which only the partner form may use", async () => {
+    const res = await post({ ...ok, topic: "partnership" });
+    expect(res.status).toBe(400);
+    expect(await db.select().from(contactMessages)).toHaveLength(0);
+  });
+
   it("stores the message and returns 201 with its id", async () => {
     const res = await post({ ...ok, name: "  Grace  ", keepPrivate: true });
     expect(res.status).toBe(201);

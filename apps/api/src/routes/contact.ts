@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { z } from "zod";
 import { contactMessages, type CapsuleDb } from "@kcom/db";
-import { contactTopics } from "@kcom/db/contact-topics";
+import { contactFormTopics } from "@kcom/db/contact-topics";
 import { validate } from "../validate.js";
 import { DEFAULT_TRUSTED_PROXY_HOPS, requestClientIp } from "../client-ip.js";
 import type { Mailer } from "../mailer.js";
@@ -9,7 +9,7 @@ import { overRateLimit } from "../contact-spam.js";
 
 // Mirrors the web form's rules (apps/web/src/lib/contact.ts), plus length caps.
 const body = z.strictObject({
-  topic: z.enum(contactTopics),
+  topic: z.enum(contactFormTopics),
   name: z
     .string()
     .trim()
