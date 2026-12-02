@@ -186,6 +186,7 @@ describe("GET /search", () => {
     expect((await search("fire")).hits.map((h) => h.url)).toContain("/about/team");
     expect((await search("ibadan")).hits.map((h) => h.url)).not.toContain("/about/team");
     expect((await search("mandate")).hits[0]).toMatchObject({ type: "Page", url: "/about" });
+    expect((await search("partnership")).hits.map((h) => h.url)).toContain("/partner");
   });
 
   it("returns excerpts as plain-text segments with the matches flagged", async () => {

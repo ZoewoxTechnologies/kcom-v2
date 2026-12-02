@@ -303,6 +303,25 @@ export function createApiSource(
         ].flatMap((l) => (l.href ? [{ label: l.label, href: l.href }] : [])),
       };
     },
+    async bankDetails() {
+      const res = await client.settings.$get(undefined, signal());
+      if (!res.ok) throw new Error(`API /settings responded ${res.status}`);
+      // The route's inferred type drops the grouped settings, so the shape is stated here.
+      const { bank } = (await res.json()) as {
+        bank?: {
+          bankName?: string | null;
+          accountName?: string | null;
+          accountNumber?: string | null;
+          sortOrSwift?: string | null;
+        };
+      };
+      return {
+        bankName: bank?.bankName ?? null,
+        accountName: bank?.accountName ?? null,
+        accountNumber: bank?.accountNumber ?? null,
+        sortOrSwift: bank?.sortOrSwift ?? null,
+      };
+    },
     async listBooks() {
       const res = await client.books.$get({ query: { limit: "100", offset: "0" } }, signal());
       if (!res.ok) throw new Error(`API /books responded ${res.status}`);

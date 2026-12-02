@@ -292,6 +292,10 @@ export function createSampleSource(now: () => Date = () => new Date()): DataSour
     async contactDetails() {
       return null;
     },
+    // A public page must never show made-up bank details.
+    async bankDetails() {
+      return null;
+    },
     async listHomepageSections() {
       return [];
     },

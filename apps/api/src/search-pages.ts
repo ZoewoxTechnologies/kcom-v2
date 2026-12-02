@@ -1,4 +1,4 @@
-/** The About pages. Their copy lives in the site's page templates, so the searchable text is kept here. */
+/** Static site pages (About, Partner). Their copy lives in the site's page templates, so the searchable text is kept here. */
 export const aboutPages = [
   {
     url: "/about",
@@ -12,5 +12,11 @@ export const aboutPages = [
     title: "Ministry Team & Arms",
     content:
       "The KCOM team and ministry arms. Dr. Adetokunbo O. Ilesanmi, President. Dr. Oluwatoyin O. Ilesanmi, Vice President. Dr. Faith I. Ilesanmi, Ministry Secretary and Director of Youth Ministry. KCOM Salt and Light Training Institute (KCOM SALTI). Faith-Intercession Revival Force (F-I-R-E Force, FIRE Force).",
+  },
+  {
+    url: "/partner",
+    title: "Partner With Us",
+    content:
+      "Networking visions to reach generations. The Power of Partnership. Nothing is more life changing than the partnership of people who share the same vision, draw from the same inspiration, agree on the same goals, and have the passion to see them accomplished. Partnership is a relationship of the heart that transpires when people share a common vision. Kingdom Capstone Outreach Ministry (KCOM) is open to every born-again Christian who is willing to serve the Lord and is committed to the Word of God, irrespective of age, gender, colour, or country. Prayer Partners, Prosperity Partners, Project Partners: prayer support, financial and material support, technical or advisory supports for special events or projects. Positioned to Prosper. The Privileges of Partnership: Partners' meetings, annual Partners' Summit, discounts on KCOM courses and resources, international assignments. Making an Impact. Give by bank transfer. Become a partner.",
   },
 ];
