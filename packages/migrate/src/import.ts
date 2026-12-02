@@ -35,15 +35,20 @@ export interface ImportOptions {
 }
 
 const CHUNK = 200;
-const chunks = <T>(list: T[]) => Array.from({ length: Math.ceil(list.length / CHUNK) }, (_, i) => list.slice(i * CHUNK, (i + 1) * CHUNK));
+const chunks = <T>(list: T[]) =>
+  Array.from({ length: Math.ceil(list.length / CHUNK) }, (_, i) =>
+    list.slice(i * CHUNK, (i + 1) * CHUNK),
+  );
 const none = (): KindCounts => ({ inserted: 0, updated: 0, unchanged: 0 });
 
 /** Compares values the way they are stored: dates by instant, everything else as JSON. */
-const same = (a: unknown, b: unknown) => JSON.stringify(a, replacer) === JSON.stringify(b, replacer);
+const same = (a: unknown, b: unknown) =>
+  JSON.stringify(a, replacer) === JSON.stringify(b, replacer);
 /** Dates by instant; object keys sorted, because jsonb does not keep key order. */
 const replacer = (_: string, v: unknown) => {
   if (v instanceof Date) return v.toISOString();
-  if (v && typeof v === "object" && !Array.isArray(v)) return Object.fromEntries(Object.entries(v).sort(([x], [y]) => x.localeCompare(y)));
+  if (v && typeof v === "object" && !Array.isArray(v))
+    return Object.fromEntries(Object.entries(v).sort(([x], [y]) => x.localeCompare(y)));
   return v;
 };
 
@@ -52,22 +57,36 @@ const replacer = (_: string, v: unknown) => {
  * redirects on slug and old path), inserted when new and updated only when a field differs, so a
  * second run reports everything unchanged and touches nothing.
  */
-export async function importContent(db: CapsuleDb, input: ImportInput, options: ImportOptions = {}): Promise<ImportResult> {
+export async function importContent(
+  db: CapsuleDb,
+  input: ImportInput,
+  options: ImportOptions = {},
+): Promise<ImportResult> {
   const { since, dryRun = false } = options;
-  const changed = <T extends { updatedAt: Date }>(rows: T[]) => (since ? rows.filter((r) => r.updatedAt > since) : rows);
+  const changed = <T extends { updatedAt: Date }>(rows: T[]) =>
+    since ? rows.filter((r) => r.updatedAt > since) : rows;
 
   class DryRun extends Error {}
   let result: ImportResult | undefined;
   try {
     await db.transaction(async (tx) => {
-      const res: ImportResult = { series: none(), capsules: none(), posts: none(), redirects: none(), inDatabase: { series: 0, capsules: 0, posts: 0, redirects: 0 } };
+      const res: ImportResult = {
+        series: none(),
+        capsules: none(),
+        posts: none(),
+        redirects: none(),
+        inDatabase: { series: 0, capsules: 0, posts: 0, redirects: 0 },
+      };
 
       // Series first: capsules point at them. The transform's stand-in id is the slug.
       const existingSeries = new Map((await tx.select().from(series)).map((s) => [s.slug, s]));
       for (const s of input.series) {
         const row = existingSeries.get(s.slug);
         if (!row) {
-          const [made] = await tx.insert(series).values({ slug: s.slug, title: s.title }).returning();
+          const [made] = await tx
+            .insert(series)
+            .values({ slug: s.slug, title: s.title })
+            .returning();
           existingSeries.set(s.slug, made!);
           res.series.inserted++;
         } else if (row.title !== s.title) {
@@ -75,7 +94,8 @@ export async function importContent(db: CapsuleDb, input: ImportInput, options: 
           res.series.updated++;
         } else res.series.unchanged++;
       }
-      const seriesId = (stand: string | null) => (stand ? (existingSeries.get(stand)?.id ?? null) : null);
+      const seriesId = (stand: string | null) =>
+        stand ? (existingSeries.get(stand)?.id ?? null) : null;
 
       const capsuleRows = changed(input.capsules).map((c) => ({
         legacyNid: c.legacyNid!,
@@ -96,7 +116,9 @@ export async function importContent(db: CapsuleDb, input: ImportInput, options: 
         createdAt: c.createdAt,
         updatedAt: c.updatedAt,
       }));
-      res.capsules = await upsertByNid(tx, capsules, capsuleRows, (nids) => tx.select().from(capsules).where(inArray(capsules.legacyNid, nids)));
+      res.capsules = await upsertByNid(tx, capsules, capsuleRows, (nids) =>
+        tx.select().from(capsules).where(inArray(capsules.legacyNid, nids)),
+      );
 
       const postRows = changed(input.posts).map((p) => ({
         legacyNid: p.legacyNid,
@@ -111,33 +133,55 @@ export async function importContent(db: CapsuleDb, input: ImportInput, options: 
         createdAt: p.createdAt,
         updatedAt: p.updatedAt,
       }));
-      res.posts = await upsertByNid(tx, blogPosts, postRows, (nids) => tx.select().from(blogPosts).where(inArray(blogPosts.legacyNid, nids)));
+      res.posts = await upsertByNid(tx, blogPosts, postRows, (nids) =>
+        tx.select().from(blogPosts).where(inArray(blogPosts.legacyNid, nids)),
+      );
 
-      const existingRedirects = new Map((await tx.select().from(redirects)).map((r) => [r.fromPath, r]));
+      const existingRedirects = new Map(
+        (await tx.select().from(redirects)).map((r) => [r.fromPath, r]),
+      );
       const newRedirects = [];
       for (const r of input.redirects) {
         const row = existingRedirects.get(r.from);
         if (!row) newRedirects.push({ fromPath: r.from, toPath: r.to, status: 301 });
         else if (row.toPath !== r.to || row.status !== 301) {
-          await tx.update(redirects).set({ toPath: r.to, status: 301 }).where(eq(redirects.id, row.id));
+          await tx
+            .update(redirects)
+            .set({ toPath: r.to, status: 301 })
+            .where(eq(redirects.id, row.id));
           res.redirects.updated++;
         } else res.redirects.unchanged++;
       }
       for (const batch of chunks(newRedirects)) await tx.insert(redirects).values(batch);
       res.redirects.inserted = newRedirects.length;
 
-      const count = async (table: typeof capsules | typeof blogPosts) => (await tx.select({ n: table.legacyNid }).from(table).where(isNotNull(table.legacyNid))).length;
+      const count = async (table: typeof capsules | typeof blogPosts) =>
+        (await tx.select({ n: table.legacyNid }).from(table).where(isNotNull(table.legacyNid)))
+          .length;
       // Count only rows that came from the legacy site, so editors' own rows never fail the check.
-      const countIn = async (column: typeof series.slug | typeof redirects.fromPath, values: string[], table: typeof series | typeof redirects) => {
+      const countIn = async (
+        column: typeof series.slug | typeof redirects.fromPath,
+        values: string[],
+        table: typeof series | typeof redirects,
+      ) => {
         let n = 0;
-        for (const batch of chunks(values)) n += (await tx.select({ v: column }).from(table).where(inArray(column, batch))).length;
+        for (const batch of chunks(values))
+          n += (await tx.select({ v: column }).from(table).where(inArray(column, batch))).length;
         return n;
       };
       res.inDatabase = {
-        series: await countIn(series.slug, input.series.map((s) => s.slug), series),
+        series: await countIn(
+          series.slug,
+          input.series.map((s) => s.slug),
+          series,
+        ),
         capsules: await count(capsules),
         posts: await count(blogPosts),
-        redirects: await countIn(redirects.fromPath, input.redirects.map((r) => r.from), redirects),
+        redirects: await countIn(
+          redirects.fromPath,
+          input.redirects.map((r) => r.from),
+          redirects,
+        ),
       };
       result = res;
       if (dryRun) throw new DryRun();
@@ -162,17 +206,25 @@ async function assertSlugsFree(tx: CapsuleDb, table: Writable, rows: Row[]): Pro
   for (const row of rows) {
     const slug = row.slug as string;
     const other = seen.get(slug);
-    if (other !== undefined) clashes.push(`"${slug}" used by legacy nodes ${other} and ${row.legacyNid}`);
+    if (other !== undefined)
+      clashes.push(`"${slug}" used by legacy nodes ${other} and ${row.legacyNid}`);
     else seen.set(slug, row.legacyNid);
   }
   for (const batch of chunks([...seen.keys()])) {
-    const held = await tx.select({ slug: table.slug, legacyNid: table.legacyNid }).from(table).where(inArray(table.slug, batch));
+    const held = await tx
+      .select({ slug: table.slug, legacyNid: table.legacyNid })
+      .from(table)
+      .where(inArray(table.slug, batch));
     for (const h of held) {
       const nid = seen.get(h.slug);
-      if (nid !== undefined && h.legacyNid !== nid) clashes.push(`"${h.slug}" (legacy node ${nid}) is already held by ${h.legacyNid === null ? "a row with no legacy node id" : `legacy node ${h.legacyNid}`}`);
+      if (nid !== undefined && h.legacyNid !== nid)
+        clashes.push(
+          `"${h.slug}" (legacy node ${nid}) is already held by ${h.legacyNid === null ? "a row with no legacy node id" : `legacy node ${h.legacyNid}`}`,
+        );
     }
   }
-  if (clashes.length > 0) throw new Error(`Slug clash, nothing was imported: ${clashes.join("; ")}`);
+  if (clashes.length > 0)
+    throw new Error(`Slug clash, nothing was imported: ${clashes.join("; ")}`);
 }
 
 /** Inserts rows with a new legacy node id and updates those whose fields differ; counts each outcome. */
@@ -184,7 +236,9 @@ async function upsertByNid(
 ): Promise<KindCounts> {
   const counts = none();
   const existing = new Map<number, Record<string, unknown>>();
-  for (const batch of chunks(rows)) for (const r of await load(batch.map((b) => b.legacyNid))) existing.set(r.legacyNid as number, r);
+  for (const batch of chunks(rows))
+    for (const r of await load(batch.map((b) => b.legacyNid)))
+      existing.set(r.legacyNid as number, r);
 
   await assertSlugsFree(tx, table, rows);
 
@@ -192,8 +246,13 @@ async function upsertByNid(
   for (const row of rows) {
     const old = existing.get(row.legacyNid);
     if (!old) fresh.push(row);
-    else if (Object.keys(row).some((k) => k !== "createdAt" && k !== "updatedAt" && !same(row[k], old[k]))) {
-      await tx.update(table).set(row).where(and(eq(table.legacyNid, row.legacyNid)));
+    else if (
+      Object.keys(row).some((k) => k !== "createdAt" && k !== "updatedAt" && !same(row[k], old[k]))
+    ) {
+      await tx
+        .update(table)
+        .set(row)
+        .where(and(eq(table.legacyNid, row.legacyNid)));
       counts.updated++;
     } else counts.unchanged++;
   }

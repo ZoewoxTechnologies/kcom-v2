@@ -9,7 +9,8 @@
     "typecheck": "tsc",
     "test": "vitest run",
     "transform": "tsx src/transform-cli.ts",
-    "import": "tsx src/import-cli.ts"
+    "import": "tsx src/import-cli.ts",
+    "import:books": "tsx src/import-books-cli.ts"
   },
   "devDependencies": {
     "@kcom/config": "workspace:*",

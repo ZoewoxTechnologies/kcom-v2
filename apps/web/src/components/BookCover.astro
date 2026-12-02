@@ -1,13 +1,57 @@
 ---
 import ResponsiveImage from "./ResponsiveImage.astro";
-interface Props { title: string; coverUrl: string | null; tone?: number }
-const { title, coverUrl, tone = 0 } = Astro.props;
+interface Props {
+  coverUrl: string | null;
+}
+const { coverUrl } = Astro.props;
 ---
-<span class={`cover t${tone}`}>{coverUrl ? <ResponsiveImage src={coverUrl} widths={[160, 240, 320, 480]} ratio={2 / 3} sizes="(min-width: 40rem) 12rem, 40vw" /> : <span class="ph">{title}</span>}</span>
+
+<span class="cover">
+  {coverUrl ? (
+    <ResponsiveImage
+      src={coverUrl}
+      widths={[160, 240, 320, 480]}
+      ratio={2 / 3}
+      sizes="(min-width: 40rem) 12rem, 40vw"
+    />
+  ) : (
+    <span class="none" aria-hidden="true">
+      <svg
+        width="40%"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.25"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+      </svg>
+    </span>
+  )}
+</span>
 <style>
-  .cover { display: block; aspect-ratio: 2 / 3; border-radius: 8px; background: var(--d-cover-1); border: 1px solid var(--color-line); overflow: hidden; }
-  .t1 { background: var(--d-cover-2); }
-  .t2 { background: var(--d-cover-3); }
-  .cover img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
-  .ph { display: flex; align-items: center; justify-content: center; block-size: 100%; padding: var(--space-3); text-align: center; font: 600 1.125rem / 1.2 var(--font-title); }
+  .cover {
+    display: block;
+    aspect-ratio: 2 / 3;
+    border-radius: 8px;
+    background: var(--d-cover-empty);
+    border: 1px solid var(--color-line);
+    overflow: hidden;
+  }
+  .cover img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  .none {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    block-size: 100%;
+    color: var(--color-muted);
+  }
 </style>

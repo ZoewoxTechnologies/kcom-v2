@@ -15,13 +15,13 @@ count and date range. The dump is parsed directly, so no MySQL or Docker is need
 
 The scripts read these from the shell (no `.env` file is loaded):
 
-| Variable        | Used by            | Default                 | Purpose                                                          |
-| --------------- | ------------------ | ----------------------- | ---------------------------------------------------------------- |
-| `LEGACY_SQL`    | extract            | none (required)         | Path to the Drupal MySQL dump.                                   |
-| `EXTRACT_DIR`   | extract, transform | `data/legacy/extract`   | Where extract writes, and transform reads, node JSON.            |
-| `LEGACY_FILES`  | transform          | `data/legacy/files`     | Folder with the legacy public files, used to check images exist. |
+| Variable        | Used by            | Default                 | Purpose                                                                                                                |
+| --------------- | ------------------ | ----------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `LEGACY_SQL`    | extract            | none (required)         | Path to the Drupal MySQL dump.                                                                                         |
+| `EXTRACT_DIR`   | extract, transform | `data/legacy/extract`   | Where extract writes, and transform reads, node JSON.                                                                  |
+| `LEGACY_FILES`  | transform          | `data/legacy/files`     | Folder with the legacy public files, used to check images exist.                                                       |
 | `TRANSFORM_DIR` | transform, import  | `data/legacy/transform` | Where transform writes `capsules`, `series` and `report` JSON; import writes `redirects.json` and `import-state.json`. |
-| `DATABASE_URL`  | import             | none (required)         | Postgres connection string (the Neon dev branch).                |
+| `DATABASE_URL`  | import             | none (required)         | Postgres connection string (the Neon dev branch).                                                                      |
 
 ## Transform
 
@@ -68,3 +68,7 @@ Run `extract` first. Imports series, capsules and blog posts into the database a
   mappings. Nodes that are not imported (pages, events, books, gallery, skipped capsules) redirect to
   the closest listing. `/rss.xml` is already served at the same path, so it needs no redirect.
   The map is also written to `redirects.json`.
+
+## Books
+
+Books are imported by their own step: run `pnpm --filter @kcom/migrate import:books` after `import`. See [BOOKS.md](BOOKS.md).
