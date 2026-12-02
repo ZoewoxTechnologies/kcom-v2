@@ -1,6 +1,6 @@
 import { slugify } from "@kcom/content";
 import type { RawFile, RawNode } from "./extract.ts";
-import { decodeEntities, htmlToDoc, type RichDoc } from "./html.ts";
+import { decodeEntities, htmlToDoc, type RichDoc, type RichNode } from "./html.ts";
 import type { Issue } from "./transform.ts";
 
 export const BOOK_TYPE = "kcom_books";
@@ -14,11 +14,31 @@ export interface BookRecord {
   position: number;
   publishedYear: number;
   publishAt: Date;
+  createdAt: Date;
+  /** Drupal `changed`: compared with `--since` to decide whether a book is re-imported. */
+  updatedAt: Date;
   /** Cover as stored in Drupal; uploaded to Cloudinary by `uploadCovers`. */
   cover: RawFile | null;
 }
 
 const fromUnix = (s: number) => new Date(s * 1000);
+
+/** Drops the space the legacy HTML leaves at the start of a line after a `<br>`. */
+function trimAfterBreaks(node: RichNode): RichNode {
+  if (!node.content) return node;
+  const content = node.content.map((child, i) =>
+    child.type === "text" && node.content![i - 1]?.type === "hardBreak" && child.text
+      ? { ...child, text: child.text.trimStart() }
+      : trimAfterBreaks(child),
+  );
+  return { ...node, content };
+}
+
+/** The year the book is about: a year in the title ("2018 KCOM New Year Message"), else the node's year. */
+const yearOf = (title: string, created: Date) => {
+  const m = title.match(/\b(19|20)\d{2}\b/);
+  return m ? Number(m[0]) : created.getUTCFullYear();
+};
 
 /**
  * Maps legacy book nodes onto the books model. Slugs come from the Drupal alias. The legacy
@@ -43,7 +63,7 @@ export function transformBooks(nodes: RawNode[]): { books: BookRecord[]; issues:
           code === "image" ? `image dropped: ${detail}` : `link dropped, text kept: ${detail}`,
         ),
       );
-      if (doc.content.length > 0) description = doc;
+      if (doc.content.length > 0) description = trimAfterBreaks(doc) as RichDoc;
     }
     if (!description) issue("warning", "no-description", "legacy node has no body text");
 
@@ -79,8 +99,10 @@ export function transformBooks(nodes: RawNode[]): { books: BookRecord[]; issues:
       title,
       description,
       position: books.length,
-      publishedYear: created.getUTCFullYear(),
+      publishedYear: yearOf(title, created),
       publishAt: created,
+      createdAt: created,
+      updatedAt: fromUnix(node.changed || node.created),
       cover,
     });
   }

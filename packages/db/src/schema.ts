@@ -225,6 +225,8 @@ export const books = pgTable("books", {
   coverUrl: text("cover_url"),
   purchaseUrl: text("purchase_url"),
   publishedYear: integer("published_year"),
+  /** Drupal node id for books imported from the old site; null for books made in the admin. */
+  legacyNid: integer("legacy_nid").unique(),
   /** Display order, lowest first; titles break ties. */
   position: integer("position").notNull().default(0),
   authorId: uuid("author_id").references(() => people.id, { onDelete: "set null" }),

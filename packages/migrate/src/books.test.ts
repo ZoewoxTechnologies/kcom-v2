@@ -1,13 +1,14 @@
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { books as booksTable, redirects as redirectsTable } from "@kcom/db";
+import { eq } from "drizzle-orm";
+import { books as booksTable } from "@kcom/db";
 import { createTestDb } from "@kcom/db/test-db";
 import { describe, expect, it } from "vitest";
 import { transformBooks } from "./books.ts";
 import { coverUrl, findCoverFile, uploadCovers } from "./covers.ts";
 import type { RawNode } from "./extract.ts";
-import { importContent } from "./import.ts";
+import { importBooks } from "./import-books.ts";
 import { nodeText } from "./html.ts";
 import { buildRedirects } from "./redirects.ts";
 
@@ -70,6 +71,17 @@ describe("transformBooks", () => {
     ]);
   });
 
+  it("takes the year from the title and trims the space after a line break", () => {
+    const { books: b } = transformBooks([
+      book(1200, "2018 Message", "<p>Praise!<br />\r\nWelcome</p>", { created: 1514747660 }),
+    ]);
+    expect(b[0]!.publishedYear).toBe(2018);
+    expect(nodeText(b[0]!.description!.content[0]!)).not.toMatch(/\s{2,}|\n\s/);
+    expect(
+      b[0]!.description!.content[0]!.content?.find((n) => n.text?.startsWith("Welcome"))?.text,
+    ).toBe("Welcome");
+  });
+
   it("keeps emphasis in the description and reports a missing body", () => {
     const alone = books.find((b) => b.slug === "alone-with-god")!;
     expect(nodeText(alone.description!.content[0]!)).toBe("A quiet place");
@@ -92,6 +104,16 @@ describe("covers", () => {
   it("matches file names ignoring case", () => {
     expect(findCoverFile(dir, "Cover 29.PNG")).toBe(join(dir, "cover 29.png"));
     expect(findCoverFile(dir, "nope.png")).toBeNull();
+    expect(findCoverFile(["/nonexistent", dir], "cover 29.PNG")).toBe(join(dir, "cover 29.png"));
+  });
+
+  it("uploads nothing without credentials, only checking the files", async () => {
+    const fake = (async () => {
+      throw new Error("no network on a dry run");
+    }) as unknown as typeof fetch;
+    const r = await uploadCovers(books, dir, undefined, fake);
+    expect(r.urls.size).toBe(0);
+    expect(r.missing).toHaveLength(2);
   });
 
   it("uploads under kcom/books/<slug> with a stable URL and reports missing files", async () => {
@@ -126,46 +148,73 @@ describe("redirects", () => {
 });
 
 describe("book import", () => {
-  it("is idempotent, keeps an uploaded cover when a rerun has none, and updates changed text", async () => {
+  const { books } = transformBooks(nodes);
+  const urls = new Map([
+    ["alone-with-god", "https://res.cloudinary.com/z/image/upload/kcom/books/alone-with-god.png"],
+  ]);
+
+  it("is idempotent and leaves existing books alone without --since", async () => {
     const db = await createTestDb();
-    const { books } = transformBooks(nodes);
-    const input = (coverUrls?: Map<string, string>, b = books) => ({
-      series: [],
-      capsules: [],
-      posts: [],
-      redirects: [],
-      books: b,
-      coverUrls,
-    });
-    const urls = new Map([
-      ["alone-with-god", "https://res.cloudinary.com/z/image/upload/kcom/books/alone-with-god.png"],
-    ]);
-
-    const first = await importContent(db, input(urls));
-    expect(first.books).toEqual({ inserted: 3, updated: 0, unchanged: 0 });
-    expect(
-      (await db.select().from(booksTable)).filter((r) => r.status === "published"),
-    ).toHaveLength(3);
-
-    expect((await importContent(db, input(urls))).books).toEqual({
+    const first = await importBooks(db, { books, coverUrls: urls });
+    expect(first).toMatchObject({ inserted: 3, updated: 0, unchanged: 0, inDatabase: 3 });
+    expect(await importBooks(db, { books, coverUrls: urls })).toMatchObject({
       inserted: 0,
       updated: 0,
       unchanged: 3,
     });
-    // No covers this run: nothing changes and the stored cover survives.
-    expect((await importContent(db, input())).books.unchanged).toBe(3);
-    const [alone] = (await db.select().from(booksTable)).filter((r) => r.slug === "alone-with-god");
-    expect(alone!.coverUrl).toBe(urls.get("alone-with-god"));
     expect(await db.select().from(booksTable)).toHaveLength(3);
+  });
 
-    const edited = books.map((b) =>
-      b.slug === "thirty-quotes" ? { ...b, title: "30 Dominion Quotes" } : b,
-    );
-    expect((await importContent(db, input(urls, edited))).books).toEqual({
+  it("does not overwrite admin edits, but fills an empty cover and re-imports a changed node", async () => {
+    const db = await createTestDb();
+    await importBooks(db, { books });
+    await db
+      .update(booksTable)
+      .set({ title: "Edited by an editor" })
+      .where(eq(booksTable.slug, "alone-with-god"));
+
+    // Rerun with a cover: only the empty cover is filled; the edited title survives.
+    expect(await importBooks(db, { books, coverUrls: urls })).toMatchObject({
       inserted: 0,
       updated: 1,
       unchanged: 2,
     });
-    expect(await db.select().from(redirectsTable)).toHaveLength(0);
+    const [alone] = await db.select().from(booksTable).where(eq(booksTable.slug, "alone-with-god"));
+    expect(alone).toMatchObject({
+      title: "Edited by an editor",
+      coverUrl: urls.get("alone-with-god"),
+    });
+
+    // An editor's cover is never replaced.
+    await db
+      .update(booksTable)
+      .set({ coverUrl: "https://res.cloudinary.com/z/image/upload/mine.png" })
+      .where(eq(booksTable.slug, "alone-with-god"));
+    await importBooks(db, { books, coverUrls: urls });
+    expect(
+      (await db.select().from(booksTable).where(eq(booksTable.slug, "alone-with-god")))[0]!
+        .coverUrl,
+    ).toContain("mine.png");
+
+    // A node changed after --since is re-imported over the edit.
+    const since = new Date(books[1]!.updatedAt.getTime() - 1000);
+    expect(await importBooks(db, { books }, { since })).toMatchObject({ updated: 2 });
+    expect(
+      (await db.select().from(booksTable).where(eq(booksTable.slug, "alone-with-god")))[0]!.title,
+    ).toBe("Alone With God");
+  });
+
+  it("stops on a slug held by a book the import did not create, and writes nothing", async () => {
+    const db = await createTestDb();
+    await db.insert(booksTable).values({ slug: "alone-with-god", title: "Editor's own" });
+    await expect(importBooks(db, { books })).rejects.toThrow(/"alone-with-god".*no legacy node id/);
+    expect(await db.select().from(booksTable)).toHaveLength(1);
+    expect((await db.select().from(booksTable))[0]!.title).toBe("Editor's own");
+  });
+
+  it("writes nothing on a dry run", async () => {
+    const db = await createTestDb();
+    expect(await importBooks(db, { books }, { dryRun: true })).toMatchObject({ inserted: 3 });
+    expect(await db.select().from(booksTable)).toHaveLength(0);
   });
 });

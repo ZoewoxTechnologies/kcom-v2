@@ -27,11 +27,14 @@ export const coverUrl = (cloudName: string, slug: string, ext: string) =>
   `https://res.cloudinary.com/${cloudName}/image/upload/${COVER_FOLDER}/${slug}.${ext}`;
 
 /** Finds the legacy file by name, ignoring case (the dump and the disk disagree on `.PNG` vs `.png`). */
-export function findCoverFile(filesDir: string, filename: string): string | null {
-  if (!existsSync(filesDir)) return null;
+export function findCoverFile(filesDirs: string | string[], filename: string): string | null {
   const want = filename.toLowerCase();
-  const hit = readdirSync(filesDir).find((f) => f.toLowerCase() === want);
-  return hit ? join(filesDir, hit) : null;
+  for (const dir of [filesDirs].flat()) {
+    if (!existsSync(dir)) continue;
+    const hit = readdirSync(dir).find((f) => f.toLowerCase() === want);
+    if (hit) return join(dir, hit);
+  }
+  return null;
 }
 
 export interface CoverReport {
@@ -43,11 +46,11 @@ export interface CoverReport {
 
 /**
  * Uploads each book's cover to `kcom/books/<slug>` (overwrite, so a second run changes nothing).
- * With no `auth` nothing is uploaded and every cover that exists is only checked.
+ * With no `auth` nothing is uploaded (a dry run): covers are only looked up on disk.
  */
 export async function uploadCovers(
   books: BookRecord[],
-  filesDir: string,
+  filesDirs: string | string[],
   auth: CloudinaryAuth | undefined,
   fetchFn: typeof fetch = fetch,
 ): Promise<CoverReport> {
@@ -56,7 +59,7 @@ export async function uploadCovers(
   for (const book of books) {
     const name = book.cover?.filename;
     if (!name) continue;
-    const file = findCoverFile(filesDir, name);
+    const file = findCoverFile(filesDirs, name);
     if (!file) {
       missing.push({ slug: book.slug, filename: name });
       continue;

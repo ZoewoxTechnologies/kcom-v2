@@ -1,7 +1,6 @@
 import { and, eq, inArray, isNotNull } from "drizzle-orm";
 import type { Capsule } from "@kcom/content";
-import { blogPosts, books, capsules, redirects, series, type CapsuleDb } from "@kcom/db";
-import type { BookRecord } from "./books.ts";
+import { blogPosts, capsules, redirects, series, type CapsuleDb } from "@kcom/db";
 import type { BlogRecord } from "./blog.ts";
 import type { Redirect } from "./redirects.ts";
 import type { SeriesRecord } from "./transform.ts";
@@ -16,10 +15,9 @@ export interface ImportResult {
   series: KindCounts;
   capsules: KindCounts;
   posts: KindCounts;
-  books: KindCounts;
   redirects: KindCounts;
   /** Rows in the database that came from the legacy site, after the run. */
-  inDatabase: { series: number; capsules: number; posts: number; books: number; redirects: number };
+  inDatabase: { series: number; capsules: number; posts: number; redirects: number };
 }
 
 export interface ImportInput {
@@ -27,10 +25,6 @@ export interface ImportInput {
   capsules: Capsule[];
   posts: BlogRecord[];
   redirects: Redirect[];
-  /** Legacy books, matched on slug (the table has no legacy node id). */
-  books?: BookRecord[];
-  /** Uploaded cover URL by book slug; a book without one keeps whatever cover it has. */
-  coverUrls?: Map<string, string>;
 }
 
 export interface ImportOptions {
@@ -80,9 +74,8 @@ export async function importContent(
         series: none(),
         capsules: none(),
         posts: none(),
-        books: none(),
         redirects: none(),
-        inDatabase: { series: 0, capsules: 0, posts: 0, books: 0, redirects: 0 },
+        inDatabase: { series: 0, capsules: 0, posts: 0, redirects: 0 },
       };
 
       // Series first: capsules point at them. The transform's stand-in id is the slug.
@@ -144,29 +137,6 @@ export async function importContent(
         tx.select().from(blogPosts).where(inArray(blogPosts.legacyNid, nids)),
       );
 
-      const existingBooks = new Map((await tx.select().from(books)).map((b) => [b.slug, b]));
-      for (const b of input.books ?? []) {
-        const values = {
-          title: b.title,
-          description: b.description as (typeof books.$inferInsert)["description"],
-          position: b.position,
-          publishedYear: b.publishedYear,
-          status: "published" as const,
-          publishAt: b.publishAt,
-          ...(input.coverUrls?.has(b.slug) ? { coverUrl: input.coverUrls.get(b.slug)! } : {}),
-        };
-        const row = existingBooks.get(b.slug);
-        if (!row) {
-          await tx.insert(books).values({ slug: b.slug, ...values });
-          res.books.inserted++;
-        } else if (
-          Object.entries(values).some(([k, v]) => !same(v, (row as Record<string, unknown>)[k]))
-        ) {
-          await tx.update(books).set(values).where(eq(books.id, row.id));
-          res.books.updated++;
-        } else res.books.unchanged++;
-      }
-
       const existingRedirects = new Map(
         (await tx.select().from(redirects)).map((r) => [r.fromPath, r]),
       );
@@ -207,20 +177,6 @@ export async function importContent(
         ),
         capsules: await count(capsules),
         posts: await count(blogPosts),
-        books:
-          (input.books ?? []).length === 0
-            ? 0
-            : (
-                await tx
-                  .select({ s: books.slug })
-                  .from(books)
-                  .where(
-                    inArray(
-                      books.slug,
-                      input.books!.map((b) => b.slug),
-                    ),
-                  )
-              ).length,
         redirects: await countIn(
           redirects.fromPath,
           input.redirects.map((r) => r.from),
