@@ -23,26 +23,40 @@ export const bankRows = (b: BankDetails | null): Row[] =>
 export const ways = [
   {
     n: "One",
+    key: "prayer",
     title: "Prayer Partners",
     html: "Provide consistent prayer support and are active in <strong>KCOM</strong> activities and events.",
     cta: "Pray with us",
   },
   {
     n: "Two",
+    key: "prosperity",
     title: "Prosperity Partners",
     html: "Give financial and material support on regular basis &ndash; weekly, monthly, quarterly, or annually.",
     cta: "Give regularly",
   },
   {
     n: "Three",
+    key: "project",
     title: "Project Partners",
     html: "Offer financial, technical, or advisory supports for special events or projects.",
     cta: "Support a project",
   },
-] as const satisfies readonly { n: string; title: PartnerType; html: string; cta: string }[];
+] as const satisfies readonly {
+  n: string;
+  key: string;
+  title: PartnerType;
+  html: string;
+  cta: string;
+}[];
 
 /** Partner types offered by the join form; the same list the API accepts. */
 export { partnerTypes };
+
+/** Partner types named by the `type` query values on the card links (prayer, prosperity, project). */
+export function typesFromQuery(values: string[]): PartnerType[] {
+  return ways.filter((w) => values.includes(w.key)).map((w) => w.title);
+}
 
 export interface PartnershipInput {
   name: string;

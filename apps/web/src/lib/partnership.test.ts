@@ -1,5 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
-import { bankRows, submitPartnership, TYPE_REQUIRED, validatePartnership } from "./partnership";
+import {
+  bankRows,
+  submitPartnership,
+  TYPE_REQUIRED,
+  typesFromQuery,
+  validatePartnership,
+  ways,
+} from "./partnership";
 
 describe("partnership rows", () => {
   it("lists the filled bank fields in order", () => {
@@ -65,5 +72,22 @@ describe("submitPartnership", () => {
   it("is ok on 201", async () => {
     const fetcher = (async () => new Response("{}", { status: 201 })) as typeof fetch;
     expect(await submitPartnership("http://api.test", input, {}, fetcher)).toEqual({ ok: true });
+  });
+});
+
+describe("card links and the type query", () => {
+  it("each card links to ?type=<key>#join", () => {
+    expect(ways.map((w) => w.key)).toEqual(["prayer", "prosperity", "project"]);
+  });
+  it("maps type values to partner types, in card order, ignoring unknown ones", () => {
+    expect(typesFromQuery(["prosperity"])).toEqual(["Prosperity Partners"]);
+    expect(typesFromQuery(["project", "prayer", "bogus"])).toEqual([
+      "Prayer Partners",
+      "Project Partners",
+    ]);
+  });
+  it("checks nothing without a type", () => {
+    expect(typesFromQuery([])).toEqual([]);
+    expect(typesFromQuery(["Prayer Partners"])).toEqual([]);
   });
 });
