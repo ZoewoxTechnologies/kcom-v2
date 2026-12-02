@@ -29,7 +29,7 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
     {featured && (
       <section class="hero" aria-labelledby="featured">
         <div class="hero-cover">
-          <BookCover title={featured.title} coverUrl={featured.coverUrl} />
+          <BookCover coverUrl={featured.coverUrl} />
         </div>
         <div class="hero-text">
           <span class="kicker">Featured book</span>
@@ -84,12 +84,12 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
           <li>
             {b.purchaseUrl ? (
               <a class="book-link" href={b.purchaseUrl} rel="noopener">
-                <BookCover title={b.title} coverUrl={b.coverUrl} />
+                <BookCover coverUrl={b.coverUrl} />
                 <h3 class="book-title">{b.title}</h3>
               </a>
             ) : (
               <>
-                <BookCover title={b.title} coverUrl={b.coverUrl} />
+                <BookCover coverUrl={b.coverUrl} />
                 <h3>{b.title}</h3>
               </>
             )}
