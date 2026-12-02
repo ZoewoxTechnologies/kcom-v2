@@ -5,8 +5,7 @@
   --d-body: #3c4b4d;
   --d-input-text: #000;
   --d-field-line: #a9bab8;
-  --d-cover-1: #dde9ec;
-  --d-cover-2: #f6eedd;
+  --d-cover-empty: #eceeee;
   --d-cover-3: #e3ece6;
 }
 @media (prefers-color-scheme: dark) {
@@ -16,8 +15,7 @@
     --d-body: var(--color-muted);
     --d-input-text: var(--color-text);
     --d-field-line: var(--color-field);
-    --d-cover-1: var(--color-wash);
-    --d-cover-2: var(--color-sandstone);
+    --d-cover-empty: var(--color-surface);
     --d-cover-3: var(--color-surface);
   }
 }
@@ -27,8 +25,7 @@
   --d-body: var(--color-muted);
   --d-input-text: var(--color-text);
   --d-field-line: var(--color-field);
-  --d-cover-1: var(--color-wash);
-  --d-cover-2: var(--color-sandstone);
+  --d-cover-empty: var(--color-surface);
   --d-cover-3: var(--color-surface);
 }
 
