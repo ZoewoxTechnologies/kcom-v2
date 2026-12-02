@@ -164,6 +164,32 @@ export interface ContactDetails {
   social: { label: string; href: string }[];
 }
 
+/** Bank transfer details from site settings. Fields the admin left blank are null. */
+export interface BankDetails {
+  bankName: string | null;
+  accountName: string | null;
+  accountNumber: string | null;
+  sortOrSwift: string | null;
+}
+
+/** A ministry team member from site settings, in the order the admin set. */
+export interface TeamMember {
+  name: string;
+  /** Null when the member has no title. */
+  role: string | null;
+  bio: RichTextDoc | null;
+  /** Cloudinary image URL. */
+  portraitUrl: string | null;
+}
+
+/** A ministry arm from site settings, in the order the admin set. */
+export interface MinistryArm {
+  name: string;
+  description: RichTextDoc | null;
+  /** Cloudinary image URL, e.g. the arm's logo. */
+  imageUrl: string | null;
+}
+
 export interface DataSource {
   latestCapsule(): Promise<CapsuleSummary | null>;
   /** Lagos day (YYYY-MM-DD) of the oldest published capsule; null when there are none. */
@@ -192,10 +218,16 @@ export interface DataSource {
   listHomepageSections(): Promise<string[]>;
   /** Public contact details from site settings; null when unknown. Fields the admin left blank are null. */
   contactDetails(): Promise<ContactDetails | null>;
+  /** Public bank details from site settings; null when unknown. Never sample values. */
+  bankDetails(): Promise<BankDetails | null>;
   /** A published page from the pages API; null when it does not exist. */
   pageBySlug(slug: string): Promise<StaticPage | null>;
   /** Old-site paths and where they now live. Empty when unknown. */
   listRedirects(): Promise<RedirectRule[]>;
+  /** The ministry team from site settings. Empty when unknown. */
+  listTeam(): Promise<TeamMember[]>;
+  /** The ministry arms from site settings. Empty when unknown. */
+  listArms(): Promise<MinistryArm[]>;
 }
 
 /**
@@ -219,8 +251,11 @@ export const dataMethods = [
   "listEvents",
   "listHomepageSections",
   "contactDetails",
+  "bankDetails",
   "pageBySlug",
   "listRedirects",
+  "listTeam",
+  "listArms",
 ] as const satisfies readonly (keyof DataSource)[];
 
 type MissingMethods = Exclude<keyof DataSource, (typeof dataMethods)[number]>;

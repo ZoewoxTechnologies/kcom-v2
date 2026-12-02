@@ -1,6 +1,6 @@
 import type { ContactDetails } from "./data/types";
 import { formatPhone, phoneHref } from "./phone";
-import { contactTopicLabels, contactTopics, type ContactTopic } from "@kcom/db/contact-topics";
+import { contactFormTopics, contactTopicLabels } from "@kcom/db/contact-topics";
 
 export interface Row {
   label: string;
@@ -23,7 +23,9 @@ export function contactRows(d: ContactDetails | null): Row[] {
   ];
 }
 
-const topicMessage: Record<ContactTopic, string> = {
+type FormTopic = (typeof contactFormTopics)[number];
+
+const topicMessage: Record<FormTopic, string> = {
   question: "Your question",
   prayer: "Your prayer request",
   testimony: "Your testimony",
@@ -32,13 +34,13 @@ const topicMessage: Record<ContactTopic, string> = {
 };
 
 /** Topics in display order; values and labels come from the shared DB list. */
-export const topics = contactTopics.map((value) => ({
+export const topics = contactFormTopics.map((value) => ({
   value,
   label: contactTopicLabels[value],
   message: topicMessage[value],
 }));
 
-export type Topic = ContactTopic;
+export type Topic = FormTopic;
 
 export interface ContactInput {
   topic: string;

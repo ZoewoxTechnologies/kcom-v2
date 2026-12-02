@@ -20,7 +20,7 @@ export const EDITABLE_PAGES: readonly EditablePage[] = [
   },
   {
     slug: "about-team",
-    title: "About: Team and Arms",
+    title: "About: Ministry Team & Arms",
     path: "/about/team",
     summary: "The introduction above the team and arms lists.",
     allowed: ["hero", "richText"],

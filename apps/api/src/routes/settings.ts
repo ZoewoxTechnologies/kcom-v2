@@ -3,7 +3,13 @@ import { asc, eq, sql } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
 import { z } from "zod";
 import { ministryArms, siteSettings, teamMembers, type CapsuleDb } from "@kcom/db";
-import { cloudinaryImageUrl, idParam, notFound, publicCache } from "../content/index.js";
+import {
+  cloudinaryImageUrl,
+  idParam,
+  notFound,
+  publicCache,
+  richTextSchema,
+} from "../content/index.js";
 import { logActivity } from "../activity.js";
 import { HttpError } from "../errors.js";
 import { requireCan, type AuthEnv } from "../require-permission.js";
@@ -155,15 +161,19 @@ const teamSpec: ListSpec = {
   table: teamMembers,
   label: "team member",
   columns: ["id", "name", "role", "bio", "portraitUrl"],
-  required: { name: z.string().trim().min(1).max(200), role: z.string().trim().min(1).max(200) },
-  optional: { bio: text(4000), portraitUrl: image },
+  required: { name: z.string().trim().min(1).max(200) },
+  optional: {
+    role: text(200),
+    bio: richTextSchema.nullable(),
+    portraitUrl: image,
+  },
 };
 const armsSpec: ListSpec = {
   table: ministryArms,
   label: "arm",
   columns: ["id", "name", "description", "imageUrl"],
   required: { name: z.string().trim().min(1).max(200) },
-  optional: { description: text(4000), imageUrl: image },
+  optional: { description: richTextSchema.nullable(), imageUrl: image },
 };
 
 const project = (spec: ListSpec, row: Record<string, unknown>) =>

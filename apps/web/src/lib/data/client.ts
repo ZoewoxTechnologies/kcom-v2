@@ -8,6 +8,7 @@ import {
   type CapsuleListItem,
   type CapsuleSummary,
   type DataSource,
+  type RichTextDoc,
 } from "./types";
 
 const BLOCKS = new Set([
@@ -87,6 +88,22 @@ export function createApiSource(
 ): DataSource {
   const client = hc<App>(baseUrl.replace(/\/+$/, ""), { fetch: fetchImpl });
   const signal = () => ({ init: { signal: AbortSignal.timeout(10000) } });
+
+  /** Team and arms from /settings. The route's inferred type is loose, so the shape is stated here. */
+  const settingsLists = async () => {
+    const res = await client.settings.$get(undefined, signal());
+    if (!res.ok) throw new Error(`API /settings responded ${res.status}`);
+    const { team, arms } = (await res.json()) as {
+      team?: {
+        name: string;
+        role?: string | null;
+        bio?: RichTextDoc | null;
+        portraitUrl?: string | null;
+      }[];
+      arms?: { name: string; description?: RichTextDoc | null; imageUrl?: string | null }[];
+    };
+    return { team: team ?? [], arms: arms ?? [] };
+  };
 
   type Row = Awaited<ReturnType<Awaited<ReturnType<typeof client.capsules.$get>>["json"]>>[number];
   const toItem = (c: Row, titleOf: Map<string, string>): CapsuleListItem => ({
@@ -243,6 +260,21 @@ export function createApiSource(
       const p = await res.json();
       return { ...toBlogSummary(p), body: p.body };
     },
+    async listTeam() {
+      return (await settingsLists()).team.map((m) => ({
+        name: m.name,
+        role: m.role ?? null,
+        bio: m.bio ?? null,
+        portraitUrl: m.portraitUrl ?? null,
+      }));
+    },
+    async listArms() {
+      return (await settingsLists()).arms.map((a) => ({
+        name: a.name,
+        description: a.description ?? null,
+        imageUrl: a.imageUrl ?? null,
+      }));
+    },
     async listRedirects() {
       const res = await client.redirects.$get(undefined, signal());
       if (!res.ok) throw new Error(`API /redirects responded ${res.status}`);
@@ -269,6 +301,25 @@ export function createApiSource(
           { label: "Facebook", href: social?.facebook },
           { label: "YouTube", href: social?.youtube },
         ].flatMap((l) => (l.href ? [{ label: l.label, href: l.href }] : [])),
+      };
+    },
+    async bankDetails() {
+      const res = await client.settings.$get(undefined, signal());
+      if (!res.ok) throw new Error(`API /settings responded ${res.status}`);
+      // The route's inferred type drops the grouped settings, so the shape is stated here.
+      const { bank } = (await res.json()) as {
+        bank?: {
+          bankName?: string | null;
+          accountName?: string | null;
+          accountNumber?: string | null;
+          sortOrSwift?: string | null;
+        };
+      };
+      return {
+        bankName: bank?.bankName ?? null,
+        accountName: bank?.accountName ?? null,
+        accountNumber: bank?.accountNumber ?? null,
+        sortOrSwift: bank?.sortOrSwift ?? null,
       };
     },
     async listBooks() {

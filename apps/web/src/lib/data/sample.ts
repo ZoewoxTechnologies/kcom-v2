@@ -11,7 +11,14 @@ import type {
   DataSource,
   SeriesDetail,
   SeriesSummary,
+  RichTextDoc,
 } from "./types";
+
+/** One-paragraph rich text for sample entries. */
+const sampleDoc = (text: string): RichTextDoc => ({
+  type: "doc",
+  content: [{ type: "paragraph", content: [{ type: "text", text }] }],
+});
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const slugOf = (t: string) =>
@@ -256,7 +263,37 @@ export function createSampleSource(now: () => Date = () => new Date()): DataSour
     async listRedirects() {
       return [];
     },
+    // The real team and arms are seeded into the database; these only stand in without an API.
+    async listTeam() {
+      return [
+        {
+          name: "Sample Team Member",
+          role: "President",
+          bio: sampleDoc("A short sample bio."),
+          portraitUrl: null,
+        },
+        {
+          name: "Another Member",
+          role: null,
+          bio: sampleDoc("Another sample bio."),
+          portraitUrl: null,
+        },
+      ];
+    },
+    async listArms() {
+      return [
+        {
+          name: "Sample Ministry Arm",
+          description: sampleDoc("A sample arm description."),
+          imageUrl: null,
+        },
+      ];
+    },
     async contactDetails() {
+      return null;
+    },
+    // A public page must never show made-up bank details.
+    async bankDetails() {
       return null;
     },
     async listHomepageSections() {

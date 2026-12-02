@@ -17,7 +17,7 @@ import { slugify } from "@kcom/content";
 import { ApiError } from "../api/client";
 import { useAuth } from "../auth/AuthProvider";
 import { EditorContainer, ImageUploadField, PanelSwap, useDirtyState } from "../editor";
-import { emptyRichText, RichTextEditor } from "../richtext/RichTextEditor";
+import { emptyRichText, isEmptyRichText, RichTextEditor } from "../richtext/RichTextEditor";
 import type { RichTextDoc } from "../richtext/RichTextEditor";
 import {
   createBook,
@@ -46,10 +46,6 @@ const toForm = (b: BookRecord): Form => ({
 });
 
 /** A description with no text at all is stored as null. */
-const isEmptyDoc = (doc: RichTextDoc): boolean => {
-  const blocks = (doc.content ?? []) as { type?: string; content?: unknown[] }[];
-  return blocks.every((n) => n.type === "paragraph" && !n.content?.length);
-};
 
 const statusLabel: Record<BookStatus, string> = { draft: "Draft", published: "Published" };
 
@@ -321,7 +317,7 @@ function BookEditor({ book, nextPosition, guard, onClose, onSaved, onDelete }: E
       title: v.title.trim(),
       coverUrl: v.coverUrl,
       purchaseUrl: v.purchaseUrl.trim() || null,
-      description: isEmptyDoc(v.description) ? null : v.description,
+      description: isEmptyRichText(v.description) ? null : v.description,
       status,
     };
     setSaving(true);

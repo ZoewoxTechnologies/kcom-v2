@@ -97,14 +97,33 @@ describe("SettingsPage", () => {
     expect(names[0]).toHaveTextContent("Bola");
   });
 
-  it("requires a name and role for a new team member", async () => {
+  it("requires a name for a new team member", async () => {
     setup();
     await screen.findByLabelText(/Bank name/);
     await userEvent.click(screen.getByRole("radio", { name: "Team" }));
     await userEvent.click(await screen.findByRole("button", { name: "Add team member" }));
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(await screen.findByText("Enter a name.")).toBeInTheDocument();
+    expect(screen.queryByText("Enter a role.")).not.toBeInTheDocument();
     expect(calls.some((c) => c.method === "POST")).toBe(false);
+  });
+
+  it("edits a bio as rich text and saves an empty one as null", async () => {
+    setup();
+    await screen.findByLabelText(/Bank name/);
+    await userEvent.click(screen.getByRole("radio", { name: "Team" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Add team member" }));
+    expect(screen.getByRole("textbox", { name: "Bio" })).toHaveAttribute("contenteditable", "true");
+    await userEvent.type(screen.getByLabelText(/^Name/), "Chidi");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() =>
+      expect(calls.find((c) => c.method === "POST")?.body).toEqual({
+        name: "Chidi",
+        role: "",
+        bio: null,
+        portraitUrl: "",
+      }),
+    );
   });
 
   it("marks the field the API rejected", async () => {
