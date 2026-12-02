@@ -15,13 +15,14 @@ count and date range. The dump is parsed directly, so no MySQL or Docker is need
 
 The scripts read these from the shell (no `.env` file is loaded):
 
-| Variable        | Used by            | Default                 | Purpose                                                          |
-| --------------- | ------------------ | ----------------------- | ---------------------------------------------------------------- |
-| `LEGACY_SQL`    | extract            | none (required)         | Path to the Drupal MySQL dump.                                   |
-| `EXTRACT_DIR`   | extract, transform | `data/legacy/extract`   | Where extract writes, and transform reads, node JSON.            |
-| `LEGACY_FILES`  | transform          | `data/legacy/files`     | Folder with the legacy public files, used to check images exist. |
-| `TRANSFORM_DIR` | transform, import  | `data/legacy/transform` | Where transform writes `capsules`, `series` and `report` JSON; import writes `redirects.json` and `import-state.json`. |
-| `DATABASE_URL`  | import             | none (required)         | Postgres connection string (the Neon dev branch).                |
+| Variable                                                               | Used by            | Default                 | Purpose                                                                                                                 |
+| ---------------------------------------------------------------------- | ------------------ | ----------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `LEGACY_SQL`                                                           | extract            | none (required)         | Path to the Drupal MySQL dump.                                                                                          |
+| `EXTRACT_DIR`                                                          | extract, transform | `data/legacy/extract`   | Where extract writes, and transform reads, node JSON.                                                                   |
+| `LEGACY_FILES`                                                         | transform          | `data/legacy/files`     | Folder with the legacy public files, used to check images exist.                                                        |
+| `TRANSFORM_DIR`                                                        | transform, import  | `data/legacy/transform` | Where transform writes `capsules`, `series` and `report` JSON; import writes `redirects.json` and `import-state.json`.  |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | import             | none (optional)         | Book covers upload to `kcom/books/<slug>` when all three are set; otherwise nothing is uploaded and the report says so. |
+| `DATABASE_URL`                                                         | import             | none (required)         | Postgres connection string (the Neon dev branch).                                                                       |
 
 ## Transform
 
@@ -53,7 +54,7 @@ Capsule authorship (the Editor account) is assigned when loading, not here.
 DATABASE_URL=postgres://... pnpm --filter @kcom/migrate import
 ```
 
-Run `extract` first. Imports series, capsules and blog posts into the database and builds the
+Run `extract` first. Imports series, capsules, blog posts and books into the database and builds the
 301 redirect map, all in one transaction.
 
 - Rows are matched on the legacy node id (series on slug, redirects on old path) and written only
@@ -68,3 +69,13 @@ Run `extract` first. Imports series, capsules and blog posts into the database a
   mappings. Nodes that are not imported (pages, events, books, gallery, skipped capsules) redirect to
   the closest listing. `/rss.xml` is already served at the same path, so it needs no redirect.
   The map is also written to `redirects.json`.
+
+### Books
+
+`kcom_books` nodes become `books` rows, matched on slug (the table has no legacy node id), so a rerun
+reports `unchanged`. Slug and legacy order come from the node (oldest first); the body becomes the
+rich-text description; the year comes from the node date; rows are published. Covers are looked up by
+file name (case-insensitive) in `LEGACY_FILES` and uploaded to Cloudinary as `kcom/books/<slug>`
+(overwrite), so the URL is stable. A cover that is not on disk is listed under `covers.missing`, and an
+existing cover is never cleared. Legacy books have no author, price or buy link, and the PDF has no
+column; the import output lists each PDF. Old book URLs redirect to `/books`.
