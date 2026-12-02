@@ -68,3 +68,7 @@ Run `extract` first. Imports series, capsules and blog posts into the database a
   mappings. Nodes that are not imported (pages, events, books, gallery, skipped capsules) redirect to
   the closest listing. `/rss.xml` is already served at the same path, so it needs no redirect.
   The map is also written to `redirects.json`.
+
+## Books
+
+Books are imported by their own step: run `pnpm --filter @kcom/migrate import:books` after `import`. See [BOOKS.md](BOOKS.md).
