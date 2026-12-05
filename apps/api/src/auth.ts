@@ -4,7 +4,7 @@ import { APIError } from "better-auth/api";
 import { and, eq, isNotNull } from "drizzle-orm";
 import { CLIENT_IP_HEADER } from "./client-ip.js";
 import { noopMailer, type Mailer } from "./mailer.js";
-import { passwordBreachCheck } from "./password-breach.js";
+import { passwordBreachCheck, type BreachCheckOptions } from "./password-breach.js";
 import { accounts, rateLimits, sessions, users, verifications, type CapsuleDb } from "@kcom/db";
 
 export type { Mailer } from "./mailer.js";
@@ -19,9 +19,10 @@ export type AuthOptions = {
   mailer?: Mailer;
   /**
    * Rejects new passwords found in known data breaches (Have I Been Pwned).
-   * Defaults to on unless PASSWORD_BREACH_CHECK is "false".
+   * Defaults to on unless PASSWORD_BREACH_CHECK is "false". Pass options to
+   * change the HIBP timeout.
    */
-  breachCheck?: boolean;
+  breachCheck?: boolean | BreachCheckOptions;
   cookies?: {
     /** Marks cookies Secure. Keep true outside local http development. */
     secure?: boolean;
@@ -106,7 +107,7 @@ export function createAuth(db: CapsuleDb, opts: AuthOptions = {}) {
           : mailer.sendInvite(user, markInvite(url)));
       },
     },
-    plugins: breachCheck ? [passwordBreachCheck()] : [],
+    plugins: breachCheck ? [passwordBreachCheck(breachCheck === true ? {} : breachCheck)] : [],
     session: { expiresIn: 60 * 60 * 24 * SESSION_DAYS },
     rateLimit: {
       enabled: true,

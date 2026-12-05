@@ -4,6 +4,7 @@ import { createTestDb } from "@kcom/db/test-db";
 import { createApp } from "./app.js";
 import { seedUser } from "./seed-users.js";
 import { noopMailer, type Mailer } from "./mailer.js";
+import { checkThenHash } from "./password-breach.js";
 
 const EMAIL = "admin@example.test";
 const PASSWORD = "correct horse battery";
@@ -19,12 +20,13 @@ let resets: string[];
 let hibp: ReturnType<typeof vi.fn>;
 
 /** Fake HIBP range API: lists BREACHED's hash suffix plus padding, like the real one. */
-function hibpReplies(reply: "ok" | "down" | "unreachable") {
+function hibpReplies(reply: "ok" | "down" | "unreachable" | "hangs") {
   const realFetch = globalThis.fetch;
   hibp = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
     const url = String(input instanceof Request ? input.url : input);
     if (!url.startsWith(HIBP)) return realFetch(input, init);
     if (reply === "unreachable") throw new TypeError("fetch failed");
+    if (reply === "hangs") return new Promise<Response>(() => {});
     if (reply === "down") return new Response("unavailable", { status: 503 });
     const hash = sha1(BREACHED);
     const lines = ["0018A45C4D1DEF81644B54AB7F969B88D65:0"];
@@ -44,7 +46,12 @@ beforeEach(async () => {
   };
   app = createApp(db, {
     corsOrigins: [ORIGIN],
-    auth: { secret: "x".repeat(40), baseURL: "http://api.test", mailer, breachCheck: true },
+    auth: {
+      secret: "x".repeat(40),
+      baseURL: "http://api.test",
+      mailer,
+      breachCheck: { timeoutMs: 200 },
+    },
   });
 });
 
@@ -108,7 +115,7 @@ describe("password breach check", () => {
     expect(await res.json()).toMatchObject({ error: { code: "password_too_short" } });
   });
 
-  it.each(["down", "unreachable"] as const)(
+  it.each(["down", "unreachable", "hangs"] as const)(
     "fails open and logs a warning when HIBP is %s",
     async (reply) => {
       hibpReplies(reply);
@@ -144,5 +151,49 @@ describe("password breach check", () => {
     hibpReplies("ok");
     expect((await post("/sign-in/email", { email: EMAIL, password: PASSWORD })).status).toBe(200);
     expect(hibp.mock.calls.some(([input]) => String(input).startsWith(HIBP))).toBe(false);
+  });
+});
+
+describe("checkThenHash", () => {
+  const compromised = async () => {
+    const { APIError } = await import("better-auth/api");
+    throw APIError.from("BAD_REQUEST", { message: "breached", code: "PASSWORD_COMPROMISED" });
+  };
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it("propagates errors from the hash function without logging them as HIBP failures", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const hash = checkThenHash(
+      async () => "",
+      async () => {
+        throw new Error("hash failed");
+      },
+      200,
+    );
+    await expect(hash(CLEAN)).rejects.toThrow("hash failed");
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("does not hash a compromised password", async () => {
+    const inner = vi.fn(async () => "hashed");
+    await expect(checkThenHash(compromised, inner, 200)(BREACHED)).rejects.toMatchObject({
+      body: { code: "PASSWORD_COMPROMISED" },
+    });
+    expect(inner).not.toHaveBeenCalled();
+  });
+
+  it("hashes after the timeout when the check never answers", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const hash = checkThenHash(
+      () => new Promise<string>(() => {}),
+      async () => "hashed",
+      50,
+    );
+    await expect(hash(CLEAN)).resolves.toBe("hashed");
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringMatching(/breach check skipped/),
+      expect.objectContaining({ message: "no answer in 50 ms" }),
+    );
   });
 });
