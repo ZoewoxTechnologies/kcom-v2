@@ -35,8 +35,9 @@
       color var(--dur-fast) var(--ease-out),
       text-decoration-color var(--dur-fast) var(--ease-out);
 
-    /* Hit area grows to the touch target when the visible button is shorter. */
-    &::after {
+    /* Hit area grows to the touch target on sizes shorter than it. md and lg are
+       already 44px or taller, so they get no layer that could cover the button. */
+    &:not(.kc-btn--md, .kc-btn--lg)::after {
       content: "";
       position: absolute;
       inset-inline: 0;
