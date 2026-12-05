@@ -18,11 +18,12 @@ export interface UploadedImage {
 
 export class UploadError extends Error {}
 
-/** Checks the file against the shared upload rules; returns an error message or null. */
-export function validateImageFile(file: File): string | null {
+/** Checks the file against the shared upload rules; returns an error message or null.
+    `noun` names the file in the size message, such as "Photo". */
+export function validateImageFile(file: File, noun = "Image"): string | null {
   if (!(file.type in imageUploadConfig.allowedTypes)) return "Use a PNG, JPEG or WebP image.";
   if (file.size > imageUploadConfig.maxBytes) {
-    return `Image must be ${Math.round(imageUploadConfig.maxBytes / 1024 / 1024)} MB or smaller.`;
+    return `${noun} must be ${Math.round(imageUploadConfig.maxBytes / 1024 / 1024)} MB or smaller.`;
   }
   return null;
 }

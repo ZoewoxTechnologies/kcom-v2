@@ -50,6 +50,11 @@ describe("AvatarUploadField", () => {
     await userEvent.upload(fileInput(), png(5 * 1024 * 1024 + 1));
     expect(screen.getByRole("alert")).toHaveTextContent("Photo must be 5 MB or smaller.");
     expect(props.upload).not.toHaveBeenCalled();
+    // The error takes the hint's id, so the button's description stays valid.
+    const describedBy = screen
+      .getByRole("button", { name: "Change photo" })
+      .getAttribute("aria-describedby");
+    expect(document.getElementById(describedBy!)).toBe(screen.getByRole("alert"));
   });
 
   it("shows an error when the upload fails", async () => {

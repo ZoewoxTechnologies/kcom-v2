@@ -32,6 +32,9 @@ export function signParams(params: Record<string, string | number>, apiSecret: s
     .digest("hex");
 }
 
+/** How long to wait for Cloudinary before giving up, so a hung request can't hold the API. */
+export const CLOUDINARY_TIMEOUT_MS = 10_000;
+
 /** Signed upload params for a server-side upload; the file itself is added by the caller. */
 type UploadParams = Record<string, string | number>;
 
@@ -54,6 +57,7 @@ export async function uploadToCloudinary(
   const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudinary.cloudName}/image/upload`, {
     method: "POST",
     body: form,
+    signal: AbortSignal.timeout(CLOUDINARY_TIMEOUT_MS),
   });
   const body = (await res.json().catch(() => null)) as { secure_url?: string } | null;
   if (!res.ok || !body?.secure_url) {
@@ -76,6 +80,7 @@ export async function destroyOnCloudinary(
   const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudinary.cloudName}/image/destroy`, {
     method: "POST",
     body: form,
+    signal: AbortSignal.timeout(CLOUDINARY_TIMEOUT_MS),
   });
   if (!res.ok) throw new Error(`cloudinary destroy failed with status ${res.status}`);
 }

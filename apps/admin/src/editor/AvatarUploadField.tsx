@@ -56,8 +56,8 @@ export function AvatarUploadField({
 
   const pick = (file: File | undefined) => {
     if (!file) return;
-    const invalid = validateImageFile(file);
-    if (invalid) return setError(invalid.replace("Image", "Photo"));
+    const invalid = validateImageFile(file, "Photo");
+    if (invalid) return setError(invalid);
     void run("upload", () => upload(file));
   };
 
@@ -88,13 +88,13 @@ export function AvatarUploadField({
           )}
         </div>
         {error ? (
-          <span className="kc-avatar-field__error" role="alert">
+          <p className="kc-field__error" id={`${id}-hint`} role="alert">
             {error}
-          </span>
+          </p>
         ) : (
-          <span className="kc-avatar-field__hint" id={`${id}-hint`}>
+          <p className="kc-field__help" id={`${id}-hint`}>
             PNG, JPEG or WebP, up to {Math.round(imageUploadConfig.maxBytes / 1024 / 1024)} MB.
-          </span>
+          </p>
         )}
       </div>
       <input

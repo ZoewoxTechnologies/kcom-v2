@@ -96,6 +96,8 @@ describe("profile photo upload", () => {
     expect(sent.get("transformation")).toBe("c_fill,g_face,w_512,h_512");
     expect(sent.get("overwrite")).toBe("true");
     expect(sent.get("api_key")).toBe("key123");
+    // A hung Cloudinary request is abandoned rather than holding the API.
+    expect(init.signal).toBeInstanceOf(AbortSignal);
 
     const signed = [
       "context",
