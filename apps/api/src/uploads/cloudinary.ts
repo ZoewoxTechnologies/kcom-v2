@@ -31,3 +31,51 @@ export function signParams(params: Record<string, string | number>, apiSecret: s
     .update(toSign + apiSecret)
     .digest("hex");
 }
+
+/** Signed upload params for a server-side upload; the file itself is added by the caller. */
+type UploadParams = Record<string, string | number>;
+
+/**
+ * Uploads a file from the API to Cloudinary with a signed request.
+ * Resolves to the image's secure URL; throws on any Cloudinary error.
+ */
+export async function uploadToCloudinary(
+  cloudinary: CloudinaryConfig,
+  file: Blob,
+  params: UploadParams,
+  now = Date.now(),
+): Promise<{ secureUrl: string }> {
+  const signed = { ...params, timestamp: Math.floor(now / 1000) };
+  const form = new FormData();
+  form.append("file", file);
+  form.append("api_key", cloudinary.apiKey);
+  form.append("signature", signParams(signed, cloudinary.apiSecret));
+  for (const [k, v] of Object.entries(signed)) form.append(k, String(v));
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudinary.cloudName}/image/upload`, {
+    method: "POST",
+    body: form,
+  });
+  const body = (await res.json().catch(() => null)) as { secure_url?: string } | null;
+  if (!res.ok || !body?.secure_url) {
+    throw new Error(`cloudinary upload failed with status ${res.status}`);
+  }
+  return { secureUrl: body.secure_url };
+}
+
+/** Deletes an image by public ID. A missing image counts as deleted. */
+export async function destroyOnCloudinary(
+  cloudinary: CloudinaryConfig,
+  publicId: string,
+  now = Date.now(),
+): Promise<void> {
+  const signed = { invalidate: "true", public_id: publicId, timestamp: Math.floor(now / 1000) };
+  const form = new FormData();
+  form.append("api_key", cloudinary.apiKey);
+  form.append("signature", signParams(signed, cloudinary.apiSecret));
+  for (const [k, v] of Object.entries(signed)) form.append(k, String(v));
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudinary.cloudName}/image/destroy`, {
+    method: "POST",
+    body: form,
+  });
+  if (!res.ok) throw new Error(`cloudinary destroy failed with status ${res.status}`);
+}

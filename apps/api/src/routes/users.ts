@@ -14,6 +14,7 @@ const columns = {
   id: users.id,
   name: users.name,
   email: users.email,
+  image: users.image,
   role: users.role,
   deactivatedAt: users.deactivatedAt,
   createdAt: users.createdAt,

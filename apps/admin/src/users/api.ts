@@ -6,6 +6,8 @@ export interface UserRecord {
   name: string;
   email: string;
   role: UserRole;
+  /** Profile photo URL; null shows initials. */
+  image?: string | null;
   deactivatedAt: string | null;
   createdAt: string;
   /** The user has not set a password yet, so has never signed in. */

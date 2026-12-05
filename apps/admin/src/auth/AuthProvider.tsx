@@ -10,6 +10,8 @@ interface AuthValue {
   user: SessionUser | null;
   signIn(email: string, password: string): Promise<SignInResult>;
   signOut(): Promise<void>;
+  /** Applies a change the API has already saved, such as a new photo, to the signed-in user. */
+  updateUser(patch: Partial<Pick<SessionUser, "name" | "image">>): void;
 }
 
 const AuthContext = createContext<AuthValue | null>(null);
@@ -53,6 +55,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await api.signOut().catch(() => undefined);
         setUser(null);
         setStatus("signed-out");
+      },
+      updateUser(patch) {
+        setUser((current) => (current ? { ...current, ...patch } : current));
       },
     }),
     [status, user, refresh],

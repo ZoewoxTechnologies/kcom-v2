@@ -1,11 +1,13 @@
 import type { UserRole } from "@kcom/permissions";
-import { apiFetch } from "../api/client";
+import { ApiError, apiBaseUrl, apiFetch, apiJson } from "../api/client";
 
 export interface SessionUser {
   id: string;
   name: string;
   email: string;
   role: UserRole;
+  /** Profile photo URL; null or absent shows initials. */
+  image?: string | null;
 }
 
 const call = (path: string, init?: RequestInit) => apiFetch(`/api/auth${path}`, init);
@@ -85,4 +87,29 @@ export async function resetPassword(
   if (body?.code === "PASSWORD_TOO_SHORT") return { ok: false, reason: "too-short" };
   if (body?.code === "PASSWORD_TOO_LONG") return { ok: false, reason: "too-long" };
   return { ok: false, reason: "error" };
+}
+
+/** Uploads the signed-in user's profile photo; resolves to the new photo URL. */
+export async function uploadProfilePhoto(file: File): Promise<string> {
+  const form = new FormData();
+  form.append("file", file);
+  // Not apiFetch: the browser must set the multipart content type and boundary.
+  const res = await fetch(`${apiBaseUrl()}/admin/profile/photo`, {
+    method: "PUT",
+    credentials: "include",
+    body: form,
+  });
+  const body = (await res.json().catch(() => null)) as {
+    image?: string;
+    error?: { code?: string; message?: string };
+  } | null;
+  if (!res.ok || !body?.image) {
+    throw new ApiError(body?.error?.message ?? "upload failed", res.status, body?.error?.code);
+  }
+  return body.image;
+}
+
+/** Removes the signed-in user's profile photo, so initials show again. */
+export async function removeProfilePhoto(): Promise<void> {
+  await apiJson<void>("/admin/profile/photo", { method: "DELETE" });
 }

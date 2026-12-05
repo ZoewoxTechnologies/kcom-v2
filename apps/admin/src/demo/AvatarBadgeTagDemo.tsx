@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { Avatar, Badge, Tag } from "@kcom/ui";
+import { AvatarUploadField } from "../editor";
 import type { BadgeVariant } from "@kcom/ui";
 
 const variants: BadgeVariant[] = [
@@ -13,7 +15,11 @@ const variants: BadgeVariant[] = [
 const row = { display: "flex", flexWrap: "wrap", gap: "1rem", alignItems: "center" } as const;
 const stack = { display: "flex", flexDirection: "column", gap: "1.5rem" } as const;
 
+/** Stands in for the API: shows the picked file without saving it. */
+const previewUpload = (file: File) => Promise.resolve(URL.createObjectURL(file));
+
 export function AvatarBadgeTagDemo() {
+  const [photo, setPhoto] = useState<string | null>(null);
   return (
     <section style={stack}>
       <h2 style={{ margin: 0 }}>Avatar, badge, tag</h2>
@@ -24,6 +30,13 @@ export function AvatarBadgeTagDemo() {
         <Avatar name="Ada Lovelace" size="xl" />
         <Avatar name="Broken Image" src="/missing.jpg" size="lg" />
       </div>
+      <AvatarUploadField
+        name="Ada Lovelace"
+        src={photo}
+        upload={previewUpload}
+        remove={() => Promise.resolve()}
+        onChange={setPhoto}
+      />
       <div style={row}>
         {variants.map((v) => (
           <Badge key={v} variant={v}>

@@ -243,7 +243,7 @@ export function UsersPage() {
       sortable: true,
       render: (u) => (
         <span className="kc-users__person">
-          <Avatar name={u.name} size="sm" />
+          <Avatar name={u.name} src={u.image ?? undefined} size="sm" />
           <span className="kc-users__who">
             <span className="kc-users__name">{u.name}</span>
             <span className="kc-users__email" title={u.email}>
