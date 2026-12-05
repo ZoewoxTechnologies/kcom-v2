@@ -30,7 +30,7 @@
     }
   }
 
-  /* ::before, ordered last, because .kc-btn uses ::after for its hit area. */
+  /* ::before, ordered last, because small .kc-btn sizes use ::after for their hit area. */
   .kc-menu-trigger::before {
     content: "";
     order: 1;
