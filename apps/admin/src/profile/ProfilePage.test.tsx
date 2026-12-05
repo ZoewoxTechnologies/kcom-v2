@@ -121,6 +121,43 @@ describe("Your details", () => {
   });
 });
 
+describe("Profile photo", () => {
+  const PHOTO = "https://res.cloudinary.com/demo/image/upload/v1/kcom/avatars/u1.jpg";
+
+  it("uploads a new photo without submitting the details form", async () => {
+    const fetchMock = mockApi({ "/admin/profile/photo": ok({ image: PHOTO }) });
+    renderProfile();
+    const c = await card(/your details/i);
+    expect(within(c).queryByRole("button", { name: "Remove" })).toBeNull();
+    const file = new File(["x"], "me.png", { type: "image/png" });
+    await userEvent.upload(within(c).getByLabelText("Profile photo"), file);
+    expect(await within(c).findByRole("button", { name: "Remove" })).toBeInTheDocument();
+    const call = fetchMock.mock.calls.find(([url]) =>
+      String(url).endsWith("/admin/profile/photo"),
+    )!;
+    expect(call[1]!.method).toBe("PUT");
+    expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith("/update-user"))).toBe(false);
+  });
+
+  it("removes the photo", async () => {
+    const fetchMock = mockApi({
+      "/get-session": ok({
+        session: { id: "s1" },
+        user: { id: "u1", name: "Grace Adeyemi", email: "g@x.org", role: "editor", image: PHOTO },
+      }),
+      "/admin/profile/photo": { status: 200, body: null },
+    });
+    renderProfile();
+    const c = await card(/your details/i);
+    await userEvent.click(within(c).getByRole("button", { name: "Remove" }));
+    await waitFor(() => expect(within(c).queryByRole("button", { name: "Remove" })).toBeNull());
+    const call = fetchMock.mock.calls.find(([url]) =>
+      String(url).endsWith("/admin/profile/photo"),
+    )!;
+    expect(call[1]!.method).toBe("DELETE");
+  });
+});
+
 describe("Password", () => {
   const fill = async (c: HTMLElement) => {
     await userEvent.type(within(c).getByLabelText("Current password"), "old-password-1");

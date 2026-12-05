@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { Avatar, Button, type AvatarSize } from "@kcom/ui";
 import { imageUploadConfig } from "@kcom/media";
 import { validateImageFile } from "../richtext/uploadImage";
@@ -16,6 +17,8 @@ export interface AvatarUploadFieldProps {
   onChange: (src: string | null) => void;
   size?: AvatarSize;
   disabled?: boolean;
+  /** Shown beside the avatar, above the buttons, such as the person's name. */
+  children?: ReactNode;
 }
 
 /** An avatar with "Change photo" and "Remove" beside it. Initials show when there is no photo. */
@@ -27,6 +30,7 @@ export function AvatarUploadField({
   onChange,
   size = "lg",
   disabled,
+  children,
 }: AvatarUploadFieldProps) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -61,6 +65,7 @@ export function AvatarUploadField({
     <div className="kc-avatar-field">
       <Avatar name={name} src={src ?? undefined} size={size} />
       <div className="kc-avatar-field__body">
+        {children}
         <div className="kc-avatar-field__actions">
           <Button
             variant="secondary"
