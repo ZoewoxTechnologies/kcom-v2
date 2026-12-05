@@ -34,6 +34,7 @@
   }
 
   .kc-admin-signin {
+    box-sizing: border-box;
     min-block-size: 100dvh;
     display: grid;
     place-items: center;
@@ -43,6 +44,7 @@
     color: var(--color-text);
   }
   .kc-admin-signin__card {
+    box-sizing: border-box;
     inline-size: min(100%, 26rem);
     display: flex;
     flex-direction: column;
