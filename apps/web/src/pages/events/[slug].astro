@@ -94,7 +94,9 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
             widths={[320, 480, 640, 960]}
             sizes="(min-width: 64rem) 22rem, 90vw"
           />
-          <span class="poster-hint">Open full size</span>
+          <span class="poster-hint">
+            Open full size<span class="sr-only"> (opens in a new tab)</span>
+          </span>
         </a>
       )}
       <div class="card">
@@ -226,6 +228,14 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
     border-radius: var(--radius);
     border: 1px solid var(--color-line);
     background: var(--color-surface, #fff);
+  }
+  .sr-only {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .poster:hover .poster-hint,
   .poster:focus-visible .poster-hint {
