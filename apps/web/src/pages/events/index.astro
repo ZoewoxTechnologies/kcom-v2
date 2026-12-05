@@ -1,7 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import PageBanner from "../../components/PageBanner.astro";
-import ResponsiveImage from "../../components/ResponsiveImage.astro";
+import EventImage from "../../components/EventImage.astro";
 import { data } from "../../lib/data";
 import {
   eventListBadge,
@@ -52,9 +52,11 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
           </div>
           <div class="side">
             {e.imageUrl && (
-              <ResponsiveImage
+              <EventImage
                 class="thumb"
                 src={e.imageUrl}
+                alt=""
+                ratio={3 / 4}
                 widths={[96, 144, 192]}
                 sizes="72px"
               />
@@ -202,12 +204,8 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
     align-items: center;
     gap: 20px;
   }
-  /* The whole poster, small: its text is part of it, so it is never cropped. */
   .side :global(.thumb) {
-    display: block;
     inline-size: 72px;
-    block-size: 96px;
-    object-fit: contain;
     border-radius: 6px;
   }
   .details {

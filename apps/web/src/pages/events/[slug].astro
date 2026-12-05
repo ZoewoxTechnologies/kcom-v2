@@ -1,6 +1,6 @@
 ---
 import PageBanner from "../../components/PageBanner.astro";
-import ResponsiveImage from "../../components/ResponsiveImage.astro";
+import EventImage from "../../components/EventImage.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { data } from "../../lib/data";
 import { richTextToPlain } from "../../lib/data/client";
@@ -37,9 +37,15 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
   <PageBanner
     size="compact"
     section="events"
-    kicker={`Events · ${badge.month} ${badge.day}, ${badge.year}`}
+    kicker="Events"
+    kickerHref="/events"
     title={event.title}
   >
+    <div slot="lead" class="date-badge" aria-hidden="true">
+      <span>{badge.month}</span>
+      <strong>{badge.day}</strong>
+      <span>{badge.year}</span>
+    </div>
     <p class="when">
       {when}
       {event.place && <> · {event.place}</>}
@@ -70,6 +76,17 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
   </PageBanner>
   <div class="cols">
     <article class="main">
+      {event.imageUrl && (
+        <EventImage
+          src={event.imageUrl}
+          alt={`Poster for ${event.title}`}
+          ratio={16 / 9}
+          widths={[480, 720, 960, 1440]}
+          sizes="(min-width: 75rem) 43rem, 92vw"
+          link
+          eager
+        />
+      )}
       {html && <div class="prose" set:html={html} />}
       {rows.length > 0 && (
         <section aria-labelledby="programme">
@@ -86,19 +103,6 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
       )}
     </article>
     <aside class="side">
-      {event.imageUrl && (
-        <a class="poster" href={event.imageUrl} target="_blank" rel="noopener">
-          <ResponsiveImage
-            src={event.imageUrl}
-            alt={`Poster for ${event.title}`}
-            widths={[320, 480, 640, 960]}
-            sizes="(min-width: 64rem) 22rem, 90vw"
-          />
-          <span class="poster-hint">
-            Open full size<span class="sr-only"> (opens in a new tab)</span>
-          </span>
-        </a>
-      )}
       <div class="card">
         <h2>At a glance</h2>
         <span>
@@ -144,6 +148,55 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
     font-weight: 500;
     line-height: 1.05;
     font-size: clamp(2.25rem, 6vw, 3.5rem);
+  }
+  .date-badge {
+    inline-size: 120px;
+    border-radius: var(--radius);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-block: 16px;
+    line-height: 1.1;
+    /* the badge sits on the photo banner, so a faint edge keeps it distinct */
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-on-primary) 25%, transparent);
+  }
+  .date-badge span:first-child {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--badge-gold);
+  }
+  .date-badge strong {
+    font-family: var(--font-title);
+    font-weight: 600;
+    font-size: 56px;
+    font-variant-numeric: lining-nums;
+  }
+  .date-badge span:last-child {
+    font-size: 13px;
+    opacity: 0.85;
+  }
+  @media (max-width: 47.99rem) {
+    .date-badge {
+      inline-size: 84px;
+      padding-block: 10px;
+    }
+    .date-badge strong {
+      font-size: 40px;
+    }
+  }
+  .date-badge {
+    --badge-gold: var(--color-bar-gold);
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme="light"])) .date-badge {
+      --badge-gold: var(--color-on-primary);
+    }
+  }
+  :global(:root[data-theme="dark"]) .date-badge {
+    --badge-gold: var(--color-on-primary);
   }
   .when {
     margin: 0;
@@ -206,48 +259,6 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
   .programme dt {
     font-weight: 700;
     font-size: 0.9375rem;
-  }
-  .poster {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    align-self: center;
-    inline-size: 100%;
-    max-inline-size: 22rem;
-    color: var(--color-primary);
-    font-size: 0.9375rem;
-    font-weight: 600;
-    text-decoration: none;
-  }
-  .poster img {
-    display: block;
-    inline-size: 100%;
-    block-size: auto;
-    max-block-size: 32rem;
-    object-fit: contain;
-    border-radius: var(--radius);
-    border: 1px solid var(--color-line);
-    background: var(--color-surface, #fff);
-  }
-  .sr-only {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .poster:hover .poster-hint,
-  .poster:focus-visible .poster-hint {
-    text-decoration: underline;
-    text-decoration-color: var(--color-gold);
-    text-underline-offset: 4px;
-  }
-  .poster:focus-visible {
-    outline: none;
-  }
-  .poster:focus-visible img {
-    box-shadow: var(--focus-ring);
   }
   .card {
     background: var(--color-surface, #fff);

@@ -1,6 +1,7 @@
 ---
 /**
  * Page header band: title, intro and an optional kicker over a photo with a shared teal grade.
+ * A `lead` slot sits beside the text, e.g. an event's date badge. `kickerHref` links the kicker.
  * `section` picks the photo from /banners (credits in /banners/CREDITS.md); `image` swaps in an
  * item's own picture. `size="compact"` is the shorter band used on detail pages.
  */
@@ -11,13 +12,16 @@ interface Props {
   title: string;
   intro?: string;
   kicker?: string;
+  /** Makes the kicker a link back to the section, as a one-step breadcrumb. */
+  kickerHref?: string;
   section: BannerSection;
   image?: string | null;
   size?: "default" | "compact";
   /** For pages without a layout container: keeps the text in a narrow centred column. */
   contain?: "narrow";
 }
-const { title, intro, kicker, section, image, size = "default", contain } = Astro.props;
+const { title, intro, kicker, kickerHref, section, image, size = "default", contain } = Astro.props;
+const hasLead = Astro.slots.has("lead");
 ---
 
 <section
@@ -28,8 +32,20 @@ const { title, intro, kicker, section, image, size = "default", contain } = Astr
   ]}
 >
   <BannerBackdrop section={section} image={image} />
+  {hasLead && (
+    <div class="lead">
+      <slot name="lead" />
+    </div>
+  )}
   <div class="inner">
-    {kicker && <span class="kicker">{kicker}</span>}
+    {kicker &&
+      (kickerHref ? (
+        <a class="kicker" href={kickerHref}>
+          {kicker}
+        </a>
+      ) : (
+        <span class="kicker">{kicker}</span>
+      ))}
     <h1>{title}</h1>
     {intro && <p class="intro">{intro}</p>}
     <slot />
@@ -47,6 +63,24 @@ const { title, intro, kicker, section, image, size = "default", contain } = Astr
     display: flex;
     align-items: center;
     padding-block: var(--space-6);
+  }
+  .banner:has(.lead) {
+    flex-wrap: wrap;
+    row-gap: var(--space-4);
+  }
+  .lead {
+    position: relative;
+    flex: none;
+    margin-inline-end: var(--space-5);
+  }
+  .lead ~ .inner {
+    flex: 1 1 24rem;
+  }
+  a.kicker {
+    align-self: flex-start;
+    text-decoration: underline;
+    text-decoration-color: var(--banner-gold);
+    text-underline-offset: 4px;
   }
   .inner {
     position: relative;
