@@ -4,13 +4,17 @@
  * portrait flyer's text is never cropped; any space it leaves is filled by a blurred, darkened,
  * cover-scaled copy of the same image. An image that fits the slot simply fills it.
  * With `link`, clicking opens the original full size in a new tab.
+ * Without an image the slot keeps its place and shows the site's monogram placeholder.
  */
 import { imageUrl } from "@kcom/media";
+import Monogram from "./Monogram.astro";
 import ResponsiveImage from "./ResponsiveImage.astro";
 
 interface Props {
-  src: string;
+  src: string | null;
   alt: string;
+  /** Name the placeholder's initials come from when there is no image. */
+  name: string;
   /** Width / height of the slot. */
   ratio: number;
   widths: number[];
@@ -22,6 +26,7 @@ interface Props {
 const {
   src,
   alt,
+  name,
   ratio,
   widths,
   sizes,
@@ -30,18 +35,38 @@ const {
   class: className,
 } = Astro.props;
 // A tiny variant is enough for the blurred backdrop.
-const backdrop = imageUrl(src, { width: 96 });
-const Tag = link ? "a" : "span";
+const backdrop = src ? imageUrl(src, { width: 96 }) : null;
+const Tag = link && src ? "a" : "span";
 ---
 
 <Tag
   class:list={["event-image", className]}
   style={`aspect-ratio: ${ratio}`}
-  {...(link ? { href: src, target: "_blank", rel: "noopener" } : {})}
+  {...(Tag === "a" ? { href: src, target: "_blank", rel: "noopener" } : {})}
 >
-  <img class="backdrop" src={backdrop} alt="" aria-hidden="true" loading="lazy" decoding="async" />
-  <ResponsiveImage class="whole" src={src} alt={alt} widths={widths} sizes={sizes} eager={eager} />
-  {link && <span class="sr-only"> (opens full size in a new tab)</span>}
+  {src && backdrop ? (
+    <>
+      <img
+        class="backdrop"
+        src={backdrop}
+        alt=""
+        aria-hidden="true"
+        loading="lazy"
+        decoding="async"
+      />
+      <ResponsiveImage
+        class="whole"
+        src={src}
+        alt={alt}
+        widths={widths}
+        sizes={sizes}
+        eager={eager}
+      />
+      {link && <span class="sr-only"> (opens full size in a new tab)</span>}
+    </>
+  ) : (
+    <Monogram name={name} />
+  )}
 </Tag>
 <style>
   .event-image {

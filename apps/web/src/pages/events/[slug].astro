@@ -51,17 +51,15 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
       {event.place && <> · {event.place}</>}
       {event.onlineUrl && <> · also streamed online</>}
     </p>
-    {(!past || event.place) && (
+    {!past && (
       <div class="actions">
-        {!past && (
-          <a
-            class="kc-btn kc-btn--secondary kc-btn--sm"
-            href={calendarHref(event)}
-            download={`${event.slug}.ics`}
-          >
-            Add to calendar
-          </a>
-        )}
+        <a
+          class="kc-btn kc-btn--secondary kc-btn--sm"
+          href={calendarHref(event)}
+          download={`${event.slug}.ics`}
+        >
+          Add to calendar
+        </a>
         {event.place && (
           <a
             class="kc-btn kc-btn--secondary kc-btn--sm"
@@ -76,17 +74,16 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
   </PageBanner>
   <div class="cols">
     <article class="main">
-      {event.imageUrl && (
-        <EventImage
-          src={event.imageUrl}
-          alt={`Poster for ${event.title}`}
-          ratio={16 / 9}
-          widths={[480, 720, 960, 1440]}
-          sizes="(min-width: 75rem) 43rem, 92vw"
-          link
-          eager
-        />
-      )}
+      <EventImage
+        src={event.imageUrl}
+        name={event.title}
+        alt={`Poster for ${event.title}`}
+        ratio={16 / 9}
+        widths={[480, 720, 960, 1440]}
+        sizes="(min-width: 75rem) 43rem, 92vw"
+        link
+        eager
+      />
       {html && <div class="prose" set:html={html} />}
       {rows.length > 0 && (
         <section aria-labelledby="programme">
