@@ -10,6 +10,8 @@ interface AuthValue {
   user: SessionUser | null;
   signIn(email: string, password: string): Promise<SignInResult>;
   signOut(): Promise<void>;
+  /** Saves a new name and updates the signed-in user everywhere it is shown. */
+  updateName(name: string): Promise<void>;
 }
 
 const AuthContext = createContext<AuthValue | null>(null);
@@ -48,6 +50,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const result = await api.signIn(email, password);
         if (result.ok) await refresh();
         return result;
+      },
+      async updateName(name) {
+        await api.updateName(name);
+        setUser((prev) => (prev ? { ...prev, name } : prev));
       },
       async signOut() {
         await api.signOut().catch(() => undefined);
