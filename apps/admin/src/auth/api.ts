@@ -109,7 +109,10 @@ export async function requestPasswordReset(
 
 export type ResetPasswordResult =
   | { ok: true }
-  | { ok: false; reason: "invalid-token" | "too-short" | "too-long" | "rate-limited" | "error" };
+  | {
+      ok: false;
+      reason: "invalid-token" | "too-short" | "too-long" | "breached" | "rate-limited" | "error";
+    };
 
 /** Sets a new password with the token from a reset or invite link. */
 export async function resetPassword(
@@ -127,9 +130,11 @@ export async function resetPassword(
   }
   if (res.ok) return { ok: true };
   if (res.status === 429) return { ok: false, reason: "rate-limited" };
-  const body = (await res.json().catch(() => null)) as { code?: string } | null;
-  if (body?.code === "INVALID_TOKEN") return { ok: false, reason: "invalid-token" };
-  if (body?.code === "PASSWORD_TOO_SHORT") return { ok: false, reason: "too-short" };
-  if (body?.code === "PASSWORD_TOO_LONG") return { ok: false, reason: "too-long" };
+  const body = (await res.json().catch(() => null)) as { error?: { code?: string } } | null;
+  const code = body?.error?.code;
+  if (code === "invalid_token") return { ok: false, reason: "invalid-token" };
+  if (code === "password_too_short") return { ok: false, reason: "too-short" };
+  if (code === "password_too_long") return { ok: false, reason: "too-long" };
+  if (code === "password_compromised") return { ok: false, reason: "breached" };
   return { ok: false, reason: "error" };
 }
