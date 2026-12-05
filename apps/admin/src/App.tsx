@@ -24,6 +24,8 @@ import { CapsulesPage } from "./capsules/CapsulesPage";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
 import { UsersPage } from "./users/UsersPage";
 import { SignInPage } from "./pages/SignInPage";
+import { ForgotPasswordPage } from "./pages/ForgotPasswordPage";
+import { ResetPasswordPage } from "./pages/ResetPasswordPage";
 
 // Capsules and Calendar have their own pages below.
 const BUILT = new Set(["/", "/capsules", "/calendar", "/blog"]);
@@ -47,7 +49,8 @@ export function App() {
       <ToastProvider>
         <AuthProvider>
           <Routes>
-            <Route path="/forgot-password" element={<PlaceholderPage title="Forgot password" />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="/sign-in" element={<SignInPage />} />
             {import.meta.env.DEV && <Route path="/demo" element={<DemoPage />} />}
             <Route element={<RequireAuth />}>

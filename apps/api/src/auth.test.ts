@@ -141,6 +141,33 @@ describe("auth", () => {
     expect((await post("/sign-in/email", { email: EMAIL, password: PASSWORD })).status).toBe(401);
   });
 
+  it("sends the reset link through the admin page without the invite flag", async () => {
+    await post("/request-password-reset", {
+      email: EMAIL,
+      redirectTo: `${ORIGIN}/reset-password`,
+    });
+    const link = new URL(resets[0]!);
+    const opened = await app.request(link.pathname + link.search);
+    const page = new URL(opened.headers.get("location")!);
+    expect(page.origin + page.pathname).toBe(`${ORIGIN}/reset-password`);
+    expect(page.searchParams.get("invite")).toBeNull();
+    expect(page.searchParams.get("token")).toBeTruthy();
+  });
+
+  it("sends an expired or used link back to the admin page with an error", async () => {
+    await post("/request-password-reset", {
+      email: EMAIL,
+      redirectTo: `${ORIGIN}/reset-password`,
+    });
+    const link = new URL(resets[0]!);
+    const token = link.pathname.split("/").pop();
+    await post("/reset-password", { newPassword: "a brand new passphrase", token });
+    const opened = await app.request(link.pathname + link.search);
+    const page = new URL(opened.headers.get("location")!);
+    expect(page.origin + page.pathname).toBe(`${ORIGIN}/reset-password`);
+    expect(page.searchParams.get("error")).toBe("INVALID_TOKEN");
+  });
+
   it("does not leak whether an email exists", async () => {
     const res = await post("/request-password-reset", { email: "nobody@example.test" });
     expect(res.status).toBe(200);

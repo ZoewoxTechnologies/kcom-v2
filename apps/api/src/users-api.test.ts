@@ -105,6 +105,33 @@ describe("invite", () => {
     expect(resets).toHaveLength(1);
   });
 
+  it("links the invite to the admin's set-password page", async () => {
+    await call("/users", admin, "POST", { email: "new@example.test", role: "editor" });
+    expect(invites).toHaveLength(1);
+    const link = new URL(invites[0]!);
+    const opened = await app.request(link.pathname + link.search);
+    expect(opened.status).toBe(302);
+    const page = new URL(opened.headers.get("location")!);
+    expect(page.origin + page.pathname).toBe(`${ORIGIN}/reset-password`);
+    expect(page.searchParams.get("invite")).toBe("1");
+    const set = await app.request("/api/auth/reset-password", {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: ORIGIN },
+      body: JSON.stringify({ newPassword: PASSWORD, token: page.searchParams.get("token") }),
+    });
+    expect(set.status).toBe(200);
+    expect((await signInRes("new@example.test")).status).toBe(200);
+  });
+
+  it("leaves the redirect out when the request's origin is not trusted", async () => {
+    await app.request("/users", {
+      method: "POST",
+      headers: { origin: "http://evil.test", cookie: admin, "content-type": "application/json" },
+      body: JSON.stringify({ email: "new@example.test", role: "editor" }),
+    });
+    expect(new URL(invites[0]!).searchParams.get("callbackURL")).toBe("");
+  });
+
   it("rejects duplicates and bad input", async () => {
     const dup = await call("/users", admin, "POST", {
       email: "editor@example.test",

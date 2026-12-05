@@ -29,6 +29,7 @@ describe("resend mailer", () => {
         text: expect.stringContaining("http://x/reset"),
       }),
     );
+    expect(send.mock.calls[0]![0].text).toContain("The link is valid for one hour.");
   });
 
   it("sends the invite with its own subject", async () => {
