@@ -229,6 +229,35 @@ describe("Where you're signed in", () => {
   });
 });
 
+describe("after a password change", () => {
+  it("reloads the devices, keeping this device marked under its new session", async () => {
+    let changed = false;
+    mockApi({
+      "/change-password": () => {
+        changed = true;
+        return ok();
+      },
+      "/get-session": () =>
+        ok({
+          session: { id: changed ? "s9" : "s1" },
+          user: { id: "u1", name: "Grace Adeyemi", email: "grace@example.org", role: "editor" },
+        }),
+      "/list-sessions": () =>
+        ok(changed ? [{ id: "s9", userAgent: MAC, updatedAt: ago(0) }] : sessions),
+    });
+    renderProfile();
+    const devices = await card(/where you.re signed in/i);
+    expect(await within(devices).findAllByRole("listitem")).toHaveLength(3);
+    const c = await card(/^password$/i);
+    await userEvent.type(within(c).getByLabelText("Current password"), "old-password-1");
+    await userEvent.type(within(c).getByLabelText("New password"), "new-password-123");
+    await userEvent.click(within(c).getByRole("button", { name: "Change password" }));
+    await waitFor(() => expect(within(devices).getAllByRole("listitem")).toHaveLength(1));
+    expect(within(devices).getByRole("listitem")).toHaveTextContent("This device");
+    expect(within(devices).queryByRole("button", { name: /sign out other/i })).toBeNull();
+  });
+});
+
 describe("device labels", () => {
   it("reads browser and OS from the user agent", () => {
     expect(deviceLabel(MAC)).toBe("Chrome on Mac");

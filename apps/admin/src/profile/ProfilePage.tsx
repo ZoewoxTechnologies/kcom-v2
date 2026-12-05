@@ -12,13 +12,15 @@ const capitalise = (word: string) => word.charAt(0).toUpperCase() + word.slice(1
 
 /** Your own account: name, password and signed-in devices. Reached from the account menu. */
 export function ProfilePage() {
+  // Bumped after a password change, which can sign out other devices and replaces this one's session.
+  const [devicesVersion, setDevicesVersion] = useState(0);
   return (
     <section className="kc-profile">
       <h1>Profile</h1>
       <div className="kc-profile__stack">
         <DetailsCard />
-        <PasswordCard />
-        <SessionsCard />
+        <PasswordCard onChanged={() => setDevicesVersion((v) => v + 1)} />
+        <SessionsCard refreshKey={devicesVersion} />
       </div>
     </section>
   );
@@ -90,7 +92,7 @@ export function DetailsCard() {
 
 const PASSWORD_ERROR = "We couldn’t change your password. Check your entries and try again.";
 
-export function PasswordCard() {
+export function PasswordCard({ onChanged }: { onChanged?: () => void }) {
   const { toast } = useToast();
   const [currentPassword, setCurrent] = useState("");
   const [newPassword, setNew] = useState("");
@@ -119,6 +121,7 @@ export function PasswordCard() {
     setCurrent("");
     setNew("");
     toast({ variant: "success", title: "Password changed" });
+    onChanged?.();
   }
 
   return (
@@ -161,7 +164,7 @@ export function PasswordCard() {
   );
 }
 
-export function SessionsCard() {
+export function SessionsCard({ refreshKey = 0 }: { refreshKey?: number }) {
   const { toast } = useToast();
   const [sessions, setSessions] = useState<DeviceSession[] | null>(null);
   const [currentId, setCurrentId] = useState<string | null>(null);
@@ -184,7 +187,7 @@ export function SessionsCard() {
   }, []);
   useEffect(() => {
     void load();
-  }, [load]);
+  }, [load, refreshKey]);
 
   async function signOutOthers() {
     setBusy(true);
