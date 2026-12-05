@@ -10,8 +10,10 @@ interface AuthValue {
   user: SessionUser | null;
   signIn(email: string, password: string): Promise<SignInResult>;
   signOut(): Promise<void>;
-  /** Applies a change the API has already saved, such as a new photo, to the signed-in user. */
-  updateUser(patch: Partial<Pick<SessionUser, "name" | "image">>): void;
+  /** Saves a new name and updates the signed-in user everywhere it is shown. */
+  updateName(name: string): Promise<void>;
+  /** Shows a photo the API has already saved (or null after removal) for the signed-in user. */
+  setImage(image: string | null): void;
 }
 
 const AuthContext = createContext<AuthValue | null>(null);
@@ -51,13 +53,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (result.ok) await refresh();
         return result;
       },
+      async updateName(name) {
+        await api.updateName(name);
+        setUser((prev) => (prev ? { ...prev, name } : prev));
+      },
       async signOut() {
         await api.signOut().catch(() => undefined);
         setUser(null);
         setStatus("signed-out");
       },
-      updateUser(patch) {
-        setUser((current) => (current ? { ...current, ...patch } : current));
+      setImage(image) {
+        setUser((prev) => (prev ? { ...prev, image } : prev));
       },
     }),
     [status, user, refresh],

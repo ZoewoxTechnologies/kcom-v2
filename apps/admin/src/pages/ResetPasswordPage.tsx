@@ -11,6 +11,7 @@ export const MAX_PASSWORD_LENGTH = 128;
 
 const tooShort = "That password is too short.";
 const tooLong = `That password is too long. Use at most ${MAX_PASSWORD_LENGTH} characters.`;
+const breached = "This password has appeared in a data breach. Choose another.";
 
 const messages = {
   "rate-limited": "Too many attempts. Please wait a few minutes and try again.",
@@ -57,6 +58,7 @@ export function ResetPasswordPage() {
     else if (result.reason === "invalid-token") setState("invalid");
     else if (result.reason === "too-short") setFieldError(tooShort);
     else if (result.reason === "too-long") setFieldError(tooLong);
+    else if (result.reason === "breached") setFieldError(breached);
     else setError(messages[result.reason]);
   }
 

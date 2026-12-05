@@ -116,11 +116,44 @@ describe("reset password", () => {
   });
 
   it("shows the API's too-long error on the field", async () => {
-    mockApi({ reset: { status: 400, body: { code: "PASSWORD_TOO_LONG" } } });
+    mockApi({
+      reset: {
+        status: 400,
+        body: { error: { code: "password_too_long", message: "Password too long" } },
+      },
+    });
     renderAt("/reset-password?token=abc");
     await userEvent.type(await screen.findByLabelText(/new password/i), "a brand new passphrase");
     await userEvent.click(screen.getByRole("button", { name: /reset password/i }));
     expect(await screen.findByRole("alert")).toHaveTextContent(/too long/i);
+  });
+
+  it("shows the API's breached-password error on the field", async () => {
+    mockApi({
+      reset: {
+        status: 400,
+        body: { error: { code: "password_compromised", message: "breached" } },
+      },
+    });
+    renderAt("/reset-password?token=abc");
+    await userEvent.type(await screen.findByLabelText(/new password/i), "password12345678");
+    await userEvent.click(screen.getByRole("button", { name: /reset password/i }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "This password has appeared in a data breach. Choose another.",
+    );
+  });
+
+  it("shows the breached-password error when an invited user sets a password", async () => {
+    mockApi({
+      reset: {
+        status: 400,
+        body: { error: { code: "password_compromised", message: "breached" } },
+      },
+    });
+    renderAt("/reset-password?token=abc&invite=1");
+    await userEvent.type(await screen.findByLabelText(/^password/i), "password12345678");
+    await userEvent.click(screen.getByRole("button", { name: /set password/i }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(/data breach/i);
   });
 
   it("takes the token out of the URL and still uses it", async () => {
@@ -168,7 +201,9 @@ describe("reset password", () => {
   });
 
   it("explains a token the API rejects on submit", async () => {
-    mockApi({ reset: { status: 400, body: { code: "INVALID_TOKEN", message: "Invalid token" } } });
+    mockApi({
+      reset: { status: 400, body: { error: { code: "invalid_token", message: "Invalid token" } } },
+    });
     renderAt("/reset-password?token=used");
     await userEvent.type(await screen.findByLabelText(/new password/i), "a brand new passphrase");
     await userEvent.click(screen.getByRole("button", { name: /reset password/i }));
