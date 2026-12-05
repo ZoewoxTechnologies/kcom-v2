@@ -30,6 +30,8 @@ export interface DateTimePickerProps {
   error?: ReactNode;
   /** Start with the popover open. */
   defaultOpen?: boolean;
+  /** Allow days and times before now, e.g. to record something that already happened. */
+  allowPast?: boolean;
 }
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -50,7 +52,7 @@ const MONTHS = [
 const key = (y: number, m: number, d: number) =>
   `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 
-/** Date and time picker in a Radix popover. Never allows a time in the past. */
+/** Date and time picker in a Radix popover. Never allows a time in the past unless `allowPast`. */
 export function DateTimePicker({
   value,
   onChange,
@@ -63,6 +65,7 @@ export function DateTimePicker({
   disabled,
   error,
   defaultOpen = false,
+  allowPast = false,
 }: DateTimePickerProps) {
   const autoId = useId();
   const triggerId = id ?? autoId;
@@ -79,7 +82,8 @@ export function DateTimePicker({
   const gridRef = useRef<HTMLDivElement>(null);
   const scheduled = new Set(scheduledDates);
 
-  const clamp = (date: Date) => (date.getTime() < current.getTime() ? nextMinute(current) : date);
+  const clamp = (date: Date) =>
+    !allowPast && date.getTime() < current.getTime() ? nextMinute(current) : date;
 
   const commit = (parts: Partial<typeof shown>) => {
     const next = fromZoneParts({ ...shown, ...parts }, timeZone);
@@ -97,7 +101,7 @@ export function DateTimePicker({
     const d = new Date(Date.UTC(view.year, view.month - 1 + delta, 1));
     setView({ year: d.getUTCFullYear(), month: d.getUTCMonth() + 1 });
   };
-  const isPast = (day: number) => key(view.year, view.month, day) < todayKey;
+  const isPast = (day: number) => !allowPast && key(view.year, view.month, day) < todayKey;
 
   const move = (event: KeyboardEvent, delta: number) => {
     event.preventDefault();
@@ -129,7 +133,7 @@ export function DateTimePicker({
 
   const timeValue = `${String(shown.hour).padStart(2, "0")}:${String(shown.minute).padStart(2, "0")}`;
   const minTime =
-    key(shown.year, shown.month, shown.day) === todayKey
+    !allowPast && key(shown.year, shown.month, shown.day) === todayKey
       ? `${String(today.hour).padStart(2, "0")}:${String(today.minute).padStart(2, "0")}`
       : undefined;
 

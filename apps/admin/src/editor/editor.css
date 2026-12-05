@@ -73,6 +73,11 @@
     inline-size: 12rem;
     max-inline-size: 100%;
   }
+  /* Whole image, letterboxed: posters carry text that cropping would cut. */
+  .kc-image-field__preview--contain {
+    object-fit: contain;
+    background: var(--color-wash);
+  }
   .kc-image-field__actions {
     display: flex;
     align-items: center;

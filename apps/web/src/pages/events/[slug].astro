@@ -1,5 +1,6 @@
 ---
 import PageBanner from "../../components/PageBanner.astro";
+import EventImage from "../../components/EventImage.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { data } from "../../lib/data";
 import { richTextToPlain } from "../../lib/data/client";
@@ -9,6 +10,7 @@ import {
   directionsHref,
   eventBadge,
   eventWhen,
+  isPastEvent,
   programmeRows,
 } from "../../lib/event-page";
 
@@ -19,6 +21,7 @@ const when = eventWhen(event);
 const html = event.description ? richTextToHtml(event.description) : "";
 const badge = eventBadge(event.startsAt);
 const rows = programmeRows(event.programme);
+const past = isPastEvent(event);
 const description = event.description
   ? richTextToPlain(event.description).slice(0, 160) || undefined
   : undefined;
@@ -34,36 +37,53 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
   <PageBanner
     size="compact"
     section="events"
-    image={event.imageUrl}
-    kicker={`Events · ${badge.month} ${badge.day}, ${badge.year}`}
+    kicker="Events"
+    kickerHref="/events"
     title={event.title}
   >
+    <div slot="lead" class="date-badge" aria-hidden="true">
+      <span>{badge.month}</span>
+      <strong>{badge.day}</strong>
+      <span>{badge.year}</span>
+    </div>
     <p class="when">
       {when}
       {event.place && <> · {event.place}</>}
       {event.onlineUrl && <> · also streamed online</>}
     </p>
-    <div class="actions">
-      <a
-        class="kc-btn kc-btn--secondary kc-btn--sm"
-        href={calendarHref(event)}
-        download={`${event.slug}.ics`}
-      >
-        Add to calendar
-      </a>
-      {event.place && (
+    {!past && (
+      <div class="actions">
         <a
           class="kc-btn kc-btn--secondary kc-btn--sm"
-          href={directionsHref(event.place)}
-          rel="noopener"
+          href={calendarHref(event)}
+          download={`${event.slug}.ics`}
         >
-          Get directions
+          Add to calendar
         </a>
-      )}
-    </div>
+        {event.place && (
+          <a
+            class="kc-btn kc-btn--secondary kc-btn--sm"
+            href={directionsHref(event.place)}
+            rel="noopener"
+          >
+            Get directions
+          </a>
+        )}
+      </div>
+    )}
   </PageBanner>
   <div class="cols">
     <article class="main">
+      <EventImage
+        src={event.imageUrl}
+        name={event.title}
+        alt={`Poster for ${event.title}`}
+        ratio={16 / 9}
+        widths={[480, 720, 960, 1440]}
+        sizes="(min-width: 75rem) 43rem, 92vw"
+        link
+        eager
+      />
       {html && <div class="prose" set:html={html} />}
       {rows.length > 0 && (
         <section aria-labelledby="programme">
@@ -125,6 +145,55 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
     font-weight: 500;
     line-height: 1.05;
     font-size: clamp(2.25rem, 6vw, 3.5rem);
+  }
+  .date-badge {
+    inline-size: 120px;
+    border-radius: var(--radius);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-block: 16px;
+    line-height: 1.1;
+    /* the badge sits on the photo banner, so a faint edge keeps it distinct */
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-on-primary) 25%, transparent);
+  }
+  .date-badge span:first-child {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--badge-gold);
+  }
+  .date-badge strong {
+    font-family: var(--font-title);
+    font-weight: 600;
+    font-size: 56px;
+    font-variant-numeric: lining-nums;
+  }
+  .date-badge span:last-child {
+    font-size: 13px;
+    opacity: 0.85;
+  }
+  @media (max-width: 47.99rem) {
+    .date-badge {
+      inline-size: 84px;
+      padding-block: 10px;
+    }
+    .date-badge strong {
+      font-size: 40px;
+    }
+  }
+  .date-badge {
+    --badge-gold: var(--color-bar-gold);
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme="light"])) .date-badge {
+      --badge-gold: var(--color-on-primary);
+    }
+  }
+  :global(:root[data-theme="dark"]) .date-badge {
+    --badge-gold: var(--color-on-primary);
   }
   .when {
     margin: 0;

@@ -1,0 +1,109 @@
+---
+/**
+ * An event's image in a fixed-ratio slot. The whole image is always shown (contained), so a
+ * portrait flyer's text is never cropped; any space it leaves is filled by a blurred, darkened,
+ * cover-scaled copy of the same image. An image that fits the slot simply fills it.
+ * With `link`, clicking opens the original full size in a new tab.
+ * Without an image the slot keeps its place and shows the site's monogram placeholder.
+ */
+import { imageUrl } from "@kcom/media";
+import Monogram from "./Monogram.astro";
+import ResponsiveImage from "./ResponsiveImage.astro";
+
+interface Props {
+  src: string | null;
+  alt: string;
+  /** Name the placeholder's initials come from when there is no image. */
+  name: string;
+  /** Width / height of the slot. */
+  ratio: number;
+  widths: number[];
+  sizes: string;
+  link?: boolean;
+  eager?: boolean;
+  class?: string;
+}
+const {
+  src,
+  alt,
+  name,
+  ratio,
+  widths,
+  sizes,
+  link = false,
+  eager = false,
+  class: className,
+} = Astro.props;
+// A tiny variant is enough for the blurred backdrop.
+const backdrop = src ? imageUrl(src, { width: 96 }) : null;
+const Tag = link && src ? "a" : "span";
+---
+
+<Tag
+  class:list={["event-image", className]}
+  style={`aspect-ratio: ${ratio}`}
+  {...(Tag === "a" ? { href: src, target: "_blank", rel: "noopener" } : {})}
+>
+  {src && backdrop ? (
+    <>
+      <img
+        class="backdrop"
+        src={backdrop}
+        alt=""
+        aria-hidden="true"
+        loading="lazy"
+        decoding="async"
+      />
+      <ResponsiveImage
+        class="whole"
+        src={src}
+        alt={alt}
+        widths={widths}
+        sizes={sizes}
+        eager={eager}
+      />
+      {link && <span class="sr-only"> (opens full size in a new tab)</span>}
+    </>
+  ) : (
+    <Monogram name={name} />
+  )}
+</Tag>
+<style>
+  .event-image {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    isolation: isolate;
+    inline-size: 100%;
+    border-radius: var(--radius);
+    background: #1d2b2d;
+  }
+  .backdrop {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    filter: blur(24px) brightness(0.55);
+    transform: scale(1.2);
+    z-index: -1;
+  }
+  .event-image :global(.whole) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+  a.event-image:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+  .sr-only {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>

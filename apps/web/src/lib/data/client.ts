@@ -352,6 +352,7 @@ export function createApiSource(
         place: e.place,
         summary: richTextToPlain(e.description) || null,
         online: e.onlineUrl !== null,
+        imageUrl: e.imageUrl,
       }));
     },
     async pageBySlug(slug) {
