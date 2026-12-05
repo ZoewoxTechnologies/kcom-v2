@@ -65,8 +65,8 @@ export function ResetPasswordPage() {
       <AuthCard title="This link has expired">
         <p className="kc-admin-signin__lead">
           {invite
-            ? "Invite links work once and expire after an hour. Request a new link below, or ask an admin to resend your invite."
-            : "Reset links work once and expire after an hour. Request a new one to choose your password."}
+            ? "Invite links can be used once and are valid for one hour. Request a new link below, or ask an admin to resend your invite."
+            : "Reset links can be used once and are valid for one hour. Request a new one to choose your password."}
         </p>
         <ButtonLink size="lg" href={forgotHref}>
           Request a new link

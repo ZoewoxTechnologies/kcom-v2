@@ -88,7 +88,7 @@ export function createResendMailer({
         to,
         url,
         "Reset your password",
-        "Use the link below to choose a new password. It expires in one hour.",
+        "Use the link below to choose a new password. The link is valid for one hour.",
       ),
     sendInvite: (to, url) =>
       linkEmail(

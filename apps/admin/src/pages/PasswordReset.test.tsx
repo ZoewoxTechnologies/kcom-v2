@@ -53,6 +53,7 @@ describe("forgot password", () => {
     await userEvent.click(screen.getByRole("button", { name: /send reset link/i }));
     expect(await screen.findByRole("heading", { name: /check your email/i })).toBeInTheDocument();
     expect(screen.getByText(/has an account, we’ve sent it a link/i)).toBeInTheDocument();
+    expect(screen.getByText(/the link is valid for one hour/i)).toBeInTheDocument();
     expect(bodyOf(fetchMock, "/request-password-reset")).toEqual({
       email: "grace@example.com",
       redirectTo: `${window.location.origin}/reset-password`,
@@ -149,6 +150,9 @@ describe("reset password", () => {
     expect(
       await screen.findByRole("heading", { name: /this link has expired/i }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByText(/reset links can be used once and are valid for one hour/i),
+    ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /request a new link/i })).toHaveAttribute(
       "href",
       "/forgot-password",
@@ -189,6 +193,8 @@ describe("invite", () => {
   it("mentions asking an admin when an invite link has expired", async () => {
     mockApi();
     renderAt("/reset-password?invite=1&error=INVALID_TOKEN");
-    expect(await screen.findByText(/ask an admin to resend your invite/i)).toBeInTheDocument();
+    expect(await screen.findByText(/ask an admin to resend your invite/i)).toHaveTextContent(
+      /valid for one hour/i,
+    );
   });
 });

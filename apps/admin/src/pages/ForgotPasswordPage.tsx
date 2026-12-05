@@ -36,7 +36,7 @@ export function ForgotPasswordPage() {
       <AuthCard title="Check your email">
         <p className="kc-admin-signin__lead">
           If <strong>{sentTo}</strong> has an account, we’ve sent it a link to reset the password.
-          The link works for one hour.
+          The link is valid for one hour.
         </p>
         <p className="kc-admin-signin__foot">
           <Link to="/sign-in">Back to sign in</Link>
