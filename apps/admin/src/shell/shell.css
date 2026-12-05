@@ -70,7 +70,13 @@
     font-size: 1.375rem;
     line-height: 1.1;
   }
-  .kc-admin-signin__forgot {
+  .kc-admin-signin__lead {
+    margin: 0;
+    text-align: center;
+    color: var(--color-muted);
+  }
+  .kc-admin-signin__foot {
+    margin: 0;
     text-align: center;
     font-size: var(--text-sm);
   }
