@@ -15,3 +15,7 @@ data/legacy/
 .neon
 .lighthouse/
 .lighthouseci/
+
+# Local staging test login (never commit)
+.claude/staging-test-login.md
+.claude/ui-verification.md

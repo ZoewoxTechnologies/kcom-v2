@@ -1,5 +1,6 @@
 ---
 import PageBanner from "../../components/PageBanner.astro";
+import ResponsiveImage from "../../components/ResponsiveImage.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { data } from "../../lib/data";
 import { richTextToPlain } from "../../lib/data/client";
@@ -9,6 +10,7 @@ import {
   directionsHref,
   eventBadge,
   eventWhen,
+  isPastEvent,
   programmeRows,
 } from "../../lib/event-page";
 
@@ -19,6 +21,7 @@ const when = eventWhen(event);
 const html = event.description ? richTextToHtml(event.description) : "";
 const badge = eventBadge(event.startsAt);
 const rows = programmeRows(event.programme);
+const past = isPastEvent(event);
 const description = event.description
   ? richTextToPlain(event.description).slice(0, 160) || undefined
   : undefined;
@@ -34,7 +37,6 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
   <PageBanner
     size="compact"
     section="events"
-    image={event.imageUrl}
     kicker={`Events · ${badge.month} ${badge.day}, ${badge.year}`}
     title={event.title}
   >
@@ -43,24 +45,28 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
       {event.place && <> · {event.place}</>}
       {event.onlineUrl && <> · also streamed online</>}
     </p>
-    <div class="actions">
-      <a
-        class="kc-btn kc-btn--secondary kc-btn--sm"
-        href={calendarHref(event)}
-        download={`${event.slug}.ics`}
-      >
-        Add to calendar
-      </a>
-      {event.place && (
-        <a
-          class="kc-btn kc-btn--secondary kc-btn--sm"
-          href={directionsHref(event.place)}
-          rel="noopener"
-        >
-          Get directions
-        </a>
-      )}
-    </div>
+    {(!past || event.place) && (
+      <div class="actions">
+        {!past && (
+          <a
+            class="kc-btn kc-btn--secondary kc-btn--sm"
+            href={calendarHref(event)}
+            download={`${event.slug}.ics`}
+          >
+            Add to calendar
+          </a>
+        )}
+        {event.place && (
+          <a
+            class="kc-btn kc-btn--secondary kc-btn--sm"
+            href={directionsHref(event.place)}
+            rel="noopener"
+          >
+            Get directions
+          </a>
+        )}
+      </div>
+    )}
   </PageBanner>
   <div class="cols">
     <article class="main">
@@ -80,6 +86,17 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
       )}
     </article>
     <aside class="side">
+      {event.imageUrl && (
+        <a class="poster" href={event.imageUrl} target="_blank" rel="noopener">
+          <ResponsiveImage
+            src={event.imageUrl}
+            alt={`Poster for ${event.title}`}
+            widths={[320, 480, 640, 960]}
+            sizes="(min-width: 64rem) 22rem, 90vw"
+          />
+          <span class="poster-hint">Open full size</span>
+        </a>
+      )}
       <div class="card">
         <h2>At a glance</h2>
         <span>
@@ -187,6 +204,40 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
   .programme dt {
     font-weight: 700;
     font-size: 0.9375rem;
+  }
+  .poster {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-self: center;
+    inline-size: 100%;
+    max-inline-size: 22rem;
+    color: var(--color-primary);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .poster img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    max-block-size: 32rem;
+    object-fit: contain;
+    border-radius: var(--radius);
+    border: 1px solid var(--color-line);
+    background: var(--color-surface, #fff);
+  }
+  .poster:hover .poster-hint,
+  .poster:focus-visible .poster-hint {
+    text-decoration: underline;
+    text-decoration-color: var(--color-gold);
+    text-underline-offset: 4px;
+  }
+  .poster:focus-visible {
+    outline: none;
+  }
+  .poster:focus-visible img {
+    box-shadow: var(--focus-ring);
   }
   .card {
     background: var(--color-surface, #fff);

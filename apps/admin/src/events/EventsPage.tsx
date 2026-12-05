@@ -18,7 +18,7 @@ import {
   Banner,
 } from "@kcom/ui";
 import type { DataTableColumn } from "@kcom/ui";
-import { EditorContainer, PanelSwap, useDirtyState } from "../editor";
+import { EditorContainer, ImageUploadField, PanelSwap, useDirtyState } from "../editor";
 import { can } from "@kcom/permissions";
 import { ApiError } from "../api/client";
 import { slugify } from "@kcom/content";
@@ -42,6 +42,7 @@ interface Form {
   endsAt: string | null;
   place: string;
   description: string;
+  imageUrl: string | null;
   allDay: boolean;
   onlineUrl: string;
   programme: string;
@@ -54,6 +55,7 @@ const blank: Form = {
   endsAt: null,
   place: "",
   description: "",
+  imageUrl: null,
   allDay: false,
   onlineUrl: "",
   programme: "",
@@ -66,6 +68,7 @@ const toForm = (e: EventRecord): Form => ({
   endsAt: e.endsAt,
   place: e.place ?? "",
   description: richTextToPlain(e.description),
+  imageUrl: e.imageUrl,
   allDay: e.allDay,
   onlineUrl: e.onlineUrl ?? "",
   programme: e.programme ?? "",
@@ -88,6 +91,9 @@ export function formatEventDates(startsAt: string, endsAt: string | null): strin
     fmt(new Date(endsAt), { month: "short", year: "numeric" });
   return sameMonth ? `${fmt(start, { day: "numeric" })}–${last}` : `${first} – ${last}`;
 }
+
+/** True when the ISO time has already passed. */
+const isPastDate = (iso: string | null) => iso !== null && new Date(iso).getTime() < Date.now();
 
 const isUpcoming = (e: EventRecord, now: number) =>
   new Date(e.endsAt ?? e.startsAt).getTime() >= now;
@@ -336,6 +342,7 @@ function EventEditor({ event, guard, onClose, onSaved, onDelete }: EditorProps) 
       startsAt: v.startsAt!,
       endsAt: v.endsAt,
       place: v.place.trim() || null,
+      imageUrl: v.imageUrl,
       allDay: v.allDay,
       onlineUrl: v.onlineUrl.trim() || null,
       programme: v.programme.trim() || null,
@@ -461,12 +468,14 @@ function EventEditor({ event, guard, onClose, onSaved, onDelete }: EditorProps) 
         <div className="kc-events__dates">
           <DateTimePicker
             label={v.allDay ? "Starts (day)" : "Starts"}
+            allowPast
             value={v.startsAt ? new Date(v.startsAt) : null}
             error={errors.startsAt}
             onChange={(d) => set({ startsAt: d?.toISOString() ?? null })}
           />
           <DateTimePicker
             label="Ends (optional)"
+            allowPast
             value={v.endsAt ? new Date(v.endsAt) : null}
             error={errors.endsAt}
             onChange={(d) => set({ endsAt: d?.toISOString() ?? null })}
@@ -480,6 +489,11 @@ function EventEditor({ event, guard, onClose, onSaved, onDelete }: EditorProps) 
         <p className="kc-events__hint">
           Times are in WAT.{v.allDay && " Times are hidden on the public page."}
         </p>
+        {isPastDate(v.endsAt ?? v.startsAt) && (
+          <Banner variant="warning">
+            This date is in the past. The event will be listed under Past events.
+          </Banner>
+        )}
         <TextField
           label="Venue"
           optional
@@ -495,6 +509,16 @@ function EventEditor({ event, guard, onClose, onSaved, onDelete }: EditorProps) 
           error={errors.onlineUrl}
           value={v.onlineUrl}
           onChange={(e) => set({ onlineUrl: e.target.value })}
+        />
+        <ImageUploadField
+          label="Poster"
+          optional
+          visibleLabel
+          aspectRatio={3 / 4}
+          fit="contain"
+          help="PNG, JPEG or WebP. Shown whole on the event page."
+          value={v.imageUrl}
+          onChange={(imageUrl) => set({ imageUrl })}
         />
         <TextareaField
           label="Description"

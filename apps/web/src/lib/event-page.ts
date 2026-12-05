@@ -38,6 +38,10 @@ export function programmeRows(text: string | null): { time: string; item: string
     });
 }
 
+/** True once the event has ended (or started, when it has no end time). Matches the API's upcoming/past split. */
+export const isPastEvent = (e: { startsAt: string; endsAt: string | null }, now = new Date()) =>
+  new Date(e.endsAt ?? e.startsAt).getTime() < now.getTime();
+
 /** Month, day and year of the start, in Lagos time, for the date badge. */
 export function eventBadge(startsAt: string): { month: string; day: string; year: string } {
   const p = (o: Intl.DateTimeFormatOptions) =>

@@ -17,6 +17,8 @@ export interface ImageUploadFieldProps {
   visibleLabel?: boolean;
   /** Shape of the preview, width over height. Default 16/9; use 1 for portraits. */
   aspectRatio?: number;
+  /** "contain" shows the whole image in the preview, e.g. for posters with text. Default "cover". */
+  fit?: "cover" | "contain";
 }
 
 /** Pick, upload and preview one image. Uploads straight to Cloudinary through the admin API. */
@@ -30,6 +32,7 @@ export function ImageUploadField({
   optional,
   visibleLabel,
   aspectRatio = 16 / 9,
+  fit = "cover",
 }: ImageUploadFieldProps) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -61,7 +64,7 @@ export function ImageUploadField({
       </span>
       {value && (
         <img
-          className={`kc-image-field__preview${aspectRatio <= 1 ? " kc-image-field__preview--narrow" : ""}`}
+          className={`kc-image-field__preview${aspectRatio <= 1 ? " kc-image-field__preview--narrow" : ""}${fit === "contain" ? " kc-image-field__preview--contain" : ""}`}
           style={{ aspectRatio }}
           src={value}
           alt=""
