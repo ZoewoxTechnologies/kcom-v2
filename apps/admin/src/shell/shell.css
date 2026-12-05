@@ -34,6 +34,7 @@
   }
 
   .kc-admin-signin {
+    box-sizing: border-box;
     min-block-size: 100dvh;
     display: grid;
     place-items: center;
@@ -43,6 +44,7 @@
     color: var(--color-text);
   }
   .kc-admin-signin__card {
+    box-sizing: border-box;
     inline-size: min(100%, 26rem);
     display: flex;
     flex-direction: column;
@@ -70,7 +72,13 @@
     font-size: 1.375rem;
     line-height: 1.1;
   }
-  .kc-admin-signin__forgot {
+  .kc-admin-signin__lead {
+    margin: 0;
+    text-align: center;
+    color: var(--color-muted);
+  }
+  .kc-admin-signin__foot {
+    margin: 0;
     text-align: center;
     font-size: var(--text-sm);
   }

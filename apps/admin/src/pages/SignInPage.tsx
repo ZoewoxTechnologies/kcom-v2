@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import { Banner, Button, TextField } from "@kcom/ui";
 import { useAuth } from "../auth/AuthProvider";
+import { AuthCard } from "./AuthCard";
 
 const messages = {
   invalid: "The email or password is incorrect. Please try again.",
@@ -37,39 +38,22 @@ export function SignInPage() {
   }
 
   return (
-    <div className="kc-admin-signin">
-      <form className="kc-admin-signin__card" onSubmit={onSubmit}>
-        <div className="kc-admin-signin__head">
-          <img src="/logo.png" alt="" width="64" height="64" />
-          <span className="kc-admin-signin__org">
-            Kingdom Capstone
-            <br />
-            Outreach Ministries
-          </span>
-          <h1>Sign in to manage the site</h1>
-        </div>
-        {error && <Banner variant="danger">{error}</Banner>}
-        <TextField
-          label="Email address"
-          name="email"
-          type="email"
-          autoComplete="username"
-          required
-        />
-        <TextField
-          label="Password"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          required
-        />
-        <Button type="submit" size="lg" loading={busy}>
-          Sign in
-        </Button>
-        <p className="kc-admin-signin__forgot">
-          <Link to="/forgot-password">Forgot password?</Link>
-        </p>
-      </form>
-    </div>
+    <AuthCard title="Sign in to manage the site" onSubmit={onSubmit}>
+      {error && <Banner variant="danger">{error}</Banner>}
+      <TextField label="Email address" name="email" type="email" autoComplete="username" required />
+      <TextField
+        label="Password"
+        name="password"
+        type="password"
+        autoComplete="current-password"
+        required
+      />
+      <Button type="submit" size="lg" loading={busy}>
+        Sign in
+      </Button>
+      <p className="kc-admin-signin__foot">
+        <Link to="/forgot-password">Forgot password?</Link>
+      </p>
+    </AuthCard>
   );
 }

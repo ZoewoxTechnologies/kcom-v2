@@ -39,3 +39,50 @@ export async function signIn(email: string, password: string): Promise<SignInRes
 export async function signOut(): Promise<void> {
   await call("/sign-out", { method: "POST", body: "{}" });
 }
+
+export type RequestResetResult = { ok: true } | { ok: false; reason: "rate-limited" | "error" };
+
+/** Emails a reset link that opens `redirectTo`. Succeeds whether or not the email has an account. */
+export async function requestPasswordReset(
+  email: string,
+  redirectTo: string,
+): Promise<RequestResetResult> {
+  let res: Response;
+  try {
+    res = await call("/request-password-reset", {
+      method: "POST",
+      body: JSON.stringify({ email, redirectTo }),
+    });
+  } catch {
+    return { ok: false, reason: "error" };
+  }
+  if (res.ok) return { ok: true };
+  return { ok: false, reason: res.status === 429 ? "rate-limited" : "error" };
+}
+
+export type ResetPasswordResult =
+  | { ok: true }
+  | { ok: false; reason: "invalid-token" | "too-short" | "too-long" | "rate-limited" | "error" };
+
+/** Sets a new password with the token from a reset or invite link. */
+export async function resetPassword(
+  token: string,
+  newPassword: string,
+): Promise<ResetPasswordResult> {
+  let res: Response;
+  try {
+    res = await call("/reset-password", {
+      method: "POST",
+      body: JSON.stringify({ token, newPassword }),
+    });
+  } catch {
+    return { ok: false, reason: "error" };
+  }
+  if (res.ok) return { ok: true };
+  if (res.status === 429) return { ok: false, reason: "rate-limited" };
+  const body = (await res.json().catch(() => null)) as { code?: string } | null;
+  if (body?.code === "INVALID_TOKEN") return { ok: false, reason: "invalid-token" };
+  if (body?.code === "PASSWORD_TOO_SHORT") return { ok: false, reason: "too-short" };
+  if (body?.code === "PASSWORD_TOO_LONG") return { ok: false, reason: "too-long" };
+  return { ok: false, reason: "error" };
+}

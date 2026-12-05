@@ -30,6 +30,20 @@ export type AuthOptions = {
 
 export const SESSION_DAYS = 7;
 
+/**
+ * Adds `invite=1` to the page the reset link lands on, so the admin shows
+ * "Set your password" instead of "Reset your password".
+ */
+export function markInvite(url: string): string {
+  const link = new URL(url);
+  const callback = link.searchParams.get("callbackURL");
+  if (!callback) return url;
+  const page = new URL(callback);
+  page.searchParams.set("invite", "1");
+  link.searchParams.set("callbackURL", page.toString());
+  return link.toString();
+}
+
 export function createAuth(db: CapsuleDb, opts: AuthOptions = {}) {
   const { secure = true, domain } = opts.cookies ?? {};
   const mailer = opts.mailer ?? noopMailer;
@@ -80,7 +94,9 @@ export function createAuth(db: CapsuleDb, opts: AuthOptions = {}) {
           .from(accounts)
           .where(and(eq(accounts.userId, user.id), isNotNull(accounts.password)))
           .limit(1);
-        await (hasPassword ? mailer.sendPasswordReset(user, url) : mailer.sendInvite(user, url));
+        await (hasPassword
+          ? mailer.sendPasswordReset(user, url)
+          : mailer.sendInvite(user, markInvite(url)));
       },
     },
     session: { expiresIn: 60 * 60 * 24 * SESSION_DAYS },

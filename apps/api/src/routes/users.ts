@@ -32,6 +32,16 @@ const inviteBody = z.object({
 const roleBody = z.object({ role: z.enum(userRoles) });
 const idParam = z.object({ id: z.string().min(1) });
 
+/**
+ * The admin page an invite link opens: the reset page on the admin that sent
+ * the invite. Undefined when the request's origin is not a trusted one.
+ */
+async function resetPage(auth: Auth, origin: string | undefined) {
+  if (!origin) return undefined;
+  const ctx = await auth.$context;
+  return ctx.isTrustedOrigin(origin) ? `${origin}/reset-password` : undefined;
+}
+
 type Tx = Parameters<Parameters<CapsuleDb["transaction"]>[0]>[0];
 
 /**
@@ -98,7 +108,9 @@ export function userRoutes(db: CapsuleDb, auth: Auth) {
       // email provider needs no change here. A delivery failure must not undo
       // the invite: the user exists and the admin can resend.
       try {
-        await auth.api.requestPasswordReset({ body: { email } });
+        await auth.api.requestPasswordReset({
+          body: { email, redirectTo: await resetPage(auth, c.req.header("origin")) },
+        });
       } catch (err) {
         console.error("invite link could not be sent:", err);
       }
@@ -117,7 +129,9 @@ export function userRoutes(db: CapsuleDb, auth: Auth) {
       if (!user) throw new HttpError(404, "not_found", "user not found");
       if (user.deactivatedAt) throw new HttpError(409, "deactivated", "user is deactivated");
       try {
-        await auth.api.requestPasswordReset({ body: { email: user.email } });
+        await auth.api.requestPasswordReset({
+          body: { email: user.email, redirectTo: await resetPage(auth, c.req.header("origin")) },
+        });
       } catch (err) {
         console.error("invite link could not be sent:", err);
         throw new HttpError(503, "mail_unavailable", "the invite could not be sent, try again");
