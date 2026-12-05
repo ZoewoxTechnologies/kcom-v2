@@ -124,6 +124,8 @@ export interface EventSummary {
   summary: string | null;
   /** Also streamed online. */
   online: boolean;
+  /** Poster, when one was uploaded. */
+  imageUrl: string | null;
 }
 
 export interface BlogListQuery {

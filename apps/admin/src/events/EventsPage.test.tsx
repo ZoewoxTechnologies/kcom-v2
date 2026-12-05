@@ -16,6 +16,7 @@ const make = (over: Partial<EventRecord>): EventRecord => ({
   endsAt: null,
   place: null,
   description: null,
+  imageUrl: null,
   allDay: false,
   onlineUrl: null,
   programme: null,
@@ -188,6 +189,62 @@ describe("EventsPage", () => {
       onlineUrl: "https://example.org/live",
       programme: "Fri · 6 p.m. · Opening",
       relatedPostId: "p1",
+    });
+  });
+
+  it("shows the poster whole and saves its removal", async () => {
+    store[0] = make({
+      id: "1",
+      title: "Conference",
+      imageUrl: "https://res.cloudinary.com/demo/image/upload/poster.webp",
+    });
+    setup();
+    await userEvent.click(await screen.findByText("Conference"));
+    const editor = await screen.findByRole("region", { name: "Editing" });
+    expect(within(editor).getByText("Poster")).toBeInTheDocument();
+    const preview = editor.querySelector("img.kc-image-field__preview")!;
+    expect(preview.getAttribute("src")).toContain("poster.webp");
+    expect(preview.classList.contains("kc-image-field__preview--contain")).toBe(true);
+    await userEvent.click(within(editor).getByRole("button", { name: "Remove" }));
+    await userEvent.click(within(editor).getByRole("button", { name: "Save draft" }));
+    await waitFor(() => expect(calls.find((c) => c.method === "PATCH")).toBeTruthy());
+    expect(calls.find((c) => c.method === "PATCH")!.body).toMatchObject({ imageUrl: null });
+  });
+
+  it("sends the poster with the rest of the event", async () => {
+    store[0] = make({
+      id: "1",
+      title: "Conference",
+      imageUrl: "https://res.cloudinary.com/p.webp",
+    });
+    setup();
+    await userEvent.click(await screen.findByText("Conference"));
+    const editor = await screen.findByRole("region", { name: "Editing" });
+    await userEvent.click(within(editor).getByRole("button", { name: "Save draft" }));
+    await waitFor(() => expect(calls.find((c) => c.method === "PATCH")).toBeTruthy());
+    expect(calls.find((c) => c.method === "PATCH")!.body).toMatchObject({
+      imageUrl: "https://res.cloudinary.com/p.webp",
+    });
+  });
+
+  it("has no past-date warning for an upcoming event", async () => {
+    setup();
+    await userEvent.click(await screen.findByText("Conference"));
+    const editor = await screen.findByRole("region", { name: "Editing" });
+    expect(within(editor).queryByText(/date is in the past/)).toBeNull();
+  });
+
+  it("warns, without blocking, when the event date is in the past", async () => {
+    setup();
+    await screen.findByText("Conference");
+    await userEvent.click(screen.getByRole("radio", { name: "Past" }));
+    await userEvent.click(await screen.findByText("Old Retreat"));
+    const editor = await screen.findByRole("region", { name: "Editing" });
+    expect(within(editor).getByText(/date is in the past/)).toBeInTheDocument();
+    await userEvent.click(within(editor).getByRole("button", { name: "Save changes" }));
+    await waitFor(() => expect(calls.find((c) => c.method === "PATCH")).toBeTruthy());
+    expect(calls.find((c) => c.method === "PATCH")!.body).toMatchObject({
+      startsAt: store.find((e) => e.id === "3")!.startsAt,
     });
   });
 

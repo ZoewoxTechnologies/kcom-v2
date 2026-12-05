@@ -10,6 +10,8 @@ export interface EventRecord {
   endsAt: string | null;
   place: string | null;
   description: Record<string, unknown> | null;
+  /** Poster or photo, a Cloudinary URL. */
+  imageUrl: string | null;
   allDay: boolean;
   onlineUrl: string | null;
   programme: string | null;
@@ -25,6 +27,7 @@ export interface EventInput {
   place: string | null;
   /** Left out when unchanged, so existing rich content is never overwritten. */
   description?: Record<string, unknown> | null;
+  imageUrl: string | null;
   allDay: boolean;
   onlineUrl: string | null;
   programme: string | null;

@@ -9,8 +9,24 @@ import {
   eventListWhere,
   eventMonthYear,
   eventWhen,
+  isPastEvent,
   programmeRows,
 } from "./event-page";
+
+describe("isPastEvent", () => {
+  const now = new Date("2026-12-05T12:00:00Z");
+  it("is past once the end, or the start without an end, has gone by", () => {
+    expect(isPastEvent({ startsAt: "2026-09-12T15:00:00Z", endsAt: null }, now)).toBe(true);
+    expect(isPastEvent({ startsAt: "2026-12-06T09:00:00Z", endsAt: null }, now)).toBe(false);
+    // Started but not yet ended: still on, so still upcoming.
+    expect(
+      isPastEvent({ startsAt: "2026-12-04T09:00:00Z", endsAt: "2026-12-06T09:00:00Z" }, now),
+    ).toBe(false);
+    expect(
+      isPastEvent({ startsAt: "2026-12-01T09:00:00Z", endsAt: "2026-12-02T09:00:00Z" }, now),
+    ).toBe(true);
+  });
+});
 
 describe("eventWhen", () => {
   it("spans days, hides times for all day, shows times otherwise", () => {

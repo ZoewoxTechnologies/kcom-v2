@@ -385,7 +385,7 @@ const eventDetailFromSummary = (e: EventSummary): EventDetail => ({
         content: [{ type: "paragraph", content: [{ type: "text", text: e.summary }] }],
       }
     : null,
-  imageUrl: null,
+  imageUrl: e.imageUrl,
   onlineUrl: e.online ? "https://example.org/live" : null,
   programme: null,
   relatedPost: null,
@@ -399,7 +399,17 @@ const listed = (
   place: string | null,
   summary: string | null,
   online = false,
-): EventSummary => ({ slug, title, startsAt, endsAt, allDay: false, place, summary, online });
+): EventSummary => ({
+  slug,
+  title,
+  startsAt,
+  endsAt,
+  allDay: false,
+  place,
+  summary,
+  online,
+  imageUrl: null,
+});
 const sampleEventList: EventSummary[] = [
   listed(
     "end-of-year-thanksgiving-service",

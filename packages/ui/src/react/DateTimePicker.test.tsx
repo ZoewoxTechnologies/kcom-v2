@@ -57,6 +57,18 @@ describe("DateTimePicker", () => {
     expect(onChange.mock.calls.at(-1)![0].getTime()).toBeGreaterThanOrEqual(now.getTime());
   });
 
+  it("allows past days and times with allowPast", () => {
+    const onChange = setup({ value: new Date("2026-11-20T05:00:00Z"), allowPast: true });
+    expect(day(13).hasAttribute("aria-disabled")).toBe(false);
+    expect(day(13).getAttribute("aria-label")).not.toContain("unavailable");
+    fireEvent.click(day(13));
+    expect(onChange).toHaveBeenLastCalledWith(new Date("2026-11-13T05:00:00Z"));
+
+    fireEvent.click(screen.getByRole("button", { name: "Previous month" }));
+    fireEvent.click(screen.getByRole("button", { name: /^9 October 2026/ }));
+    expect(onChange).toHaveBeenLastCalledWith(new Date("2026-10-09T05:00:00Z"));
+  });
+
   it("moves focus with the arrow keys, across month ends", () => {
     setup({ value: new Date("2026-11-30T05:00:00Z") });
     const grid = screen.getByRole("grid");
