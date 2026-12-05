@@ -56,7 +56,9 @@ export function ResetPasswordPage() {
             ? "Invite links work once and expire after an hour. Request a new link below, or ask an admin to resend your invite."
             : "Reset links work once and expire after an hour. Request a new one to choose your password."}
         </p>
-        <ButtonLink href={forgotHref}>Request a new link</ButtonLink>
+        <ButtonLink size="lg" href={forgotHref}>
+          Request a new link
+        </ButtonLink>
         <p className="kc-admin-signin__foot">
           <Link to="/sign-in">Back to sign in</Link>
         </p>
@@ -71,7 +73,9 @@ export function ResetPasswordPage() {
             ? "You can now sign in with your email and new password."
             : "You can now sign in with your new password. Other devices have been signed out."}
         </Banner>
-        <ButtonLink href={signInHref}>Go to sign in</ButtonLink>
+        <ButtonLink size="lg" href={signInHref}>
+          Go to sign in
+        </ButtonLink>
       </AuthCard>
     );
 
@@ -96,7 +100,7 @@ export function ResetPasswordPage() {
         error={fieldError ?? undefined}
         required
       />
-      <Button type="submit" loading={busy}>
+      <Button type="submit" size="lg" loading={busy}>
         {invite ? "Set password" : "Reset password"}
       </Button>
     </AuthCard>

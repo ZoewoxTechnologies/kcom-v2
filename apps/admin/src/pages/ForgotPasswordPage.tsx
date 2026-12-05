@@ -51,7 +51,7 @@ export function ForgotPasswordPage() {
       </p>
       {error && <Banner variant="danger">{error}</Banner>}
       <TextField label="Email address" name="email" type="email" autoComplete="username" required />
-      <Button type="submit" loading={busy}>
+      <Button type="submit" size="lg" loading={busy}>
         Send reset link
       </Button>
       <p className="kc-admin-signin__foot">
