@@ -130,17 +130,19 @@ describe("fallback and switch", () => {
     expect(onError).toHaveBeenCalledOnce();
   });
   it("a clean miss on a capsule lookup stays a miss; an unreachable API still falls back", async () => {
+    // Sample capsules are dated relative to today, so take a date the sample data actually has.
+    const date = (await sampleSource.latestCapsule())!.displayDate;
     const miss = { ...emptySource, capsuleByDate: async () => null };
-    expect(await withFallback(miss, sampleSource).capsuleByDate("2026-11-23")).toBeNull();
+    expect(await withFallback(miss, sampleSource).capsuleByDate(date)).toBeNull();
     const unreachable = {
       ...emptySource,
       capsuleByDate: async () => {
         throw new Error("down");
       },
     };
-    expect(
-      (await withFallback(unreachable, sampleSource).capsuleByDate("2026-11-23"))?.displayDate,
-    ).toBe("2026-11-23");
+    expect((await withFallback(unreachable, sampleSource).capsuleByDate(date))?.displayDate).toBe(
+      date,
+    );
   });
   it("is not a thenable: awaiting a wrapped source resolves", async () => {
     const w = withFallback(down, null);
