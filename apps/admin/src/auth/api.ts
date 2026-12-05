@@ -36,6 +36,53 @@ export async function signIn(email: string, password: string): Promise<SignInRes
   return { ok: false, reason: res.status >= 500 ? "error" : "invalid" };
 }
 
+/** Renames the signed-in user. Throws when the API refuses. */
+export async function updateName(name: string): Promise<void> {
+  const res = await call("/update-user", { method: "POST", body: JSON.stringify({ name }) });
+  if (!res.ok) throw new Error("update failed");
+}
+
+/** Changes the password; true on success. Callers show one generic message on failure. */
+export async function changePassword(input: {
+  currentPassword: string;
+  newPassword: string;
+  revokeOtherSessions: boolean;
+}): Promise<boolean> {
+  try {
+    const res = await call("/change-password", { method: "POST", body: JSON.stringify(input) });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+export interface DeviceSession {
+  id: string;
+  userAgent: string | null;
+  updatedAt: string;
+}
+
+/** Every unexpired session of the signed-in user. */
+export async function listSessions(): Promise<DeviceSession[]> {
+  const res = await call("/list-sessions");
+  if (!res.ok) throw new Error("list sessions failed");
+  return (await res.json()) as DeviceSession[];
+}
+
+/** Id of this browser's session, used to mark "This device". */
+export async function currentSessionId(): Promise<string | null> {
+  const res = await call("/get-session");
+  if (!res.ok) throw new Error("session request failed");
+  const body = (await res.json()) as { session?: { id?: string } } | null;
+  return body?.session?.id ?? null;
+}
+
+/** Signs out every session except this one. */
+export async function revokeOtherSessions(): Promise<void> {
+  const res = await call("/revoke-other-sessions", { method: "POST", body: "{}" });
+  if (!res.ok) throw new Error("revoke failed");
+}
+
 export async function signOut(): Promise<void> {
   await call("/sign-out", { method: "POST", body: "{}" });
 }

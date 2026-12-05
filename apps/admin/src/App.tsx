@@ -22,6 +22,7 @@ import { CalendarPage } from "./capsules/CalendarPage";
 import { CapsuleEditorPage } from "./capsules/CapsuleEditorPage";
 import { CapsulesPage } from "./capsules/CapsulesPage";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
+import { ProfilePage } from "./profile/ProfilePage";
 import { UsersPage } from "./users/UsersPage";
 import { SignInPage } from "./pages/SignInPage";
 import { ForgotPasswordPage } from "./pages/ForgotPasswordPage";
@@ -56,7 +57,7 @@ export function App() {
             <Route element={<RequireAuth />}>
               <Route element={<Shell />}>
                 <Route index element={<DashboardPage />} />
-                <Route path="profile" element={<PlaceholderPage title="Profile" />} />
+                <Route path="profile" element={<ProfilePage />} />
                 <Route element={<RequirePermission permission="content:read" />}>
                   <Route path="capsules" element={<CapsulesPage />} />
                   <Route path="capsules/new" element={<CapsuleEditorPage isNew />} />
