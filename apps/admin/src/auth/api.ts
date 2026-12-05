@@ -61,7 +61,8 @@ export async function requestPasswordReset(
 }
 
 export type ResetPasswordResult =
-  { ok: true } | { ok: false; reason: "invalid-token" | "too-short" | "rate-limited" | "error" };
+  | { ok: true }
+  | { ok: false; reason: "invalid-token" | "too-short" | "too-long" | "rate-limited" | "error" };
 
 /** Sets a new password with the token from a reset or invite link. */
 export async function resetPassword(
@@ -82,5 +83,6 @@ export async function resetPassword(
   const body = (await res.json().catch(() => null)) as { code?: string } | null;
   if (body?.code === "INVALID_TOKEN") return { ok: false, reason: "invalid-token" };
   if (body?.code === "PASSWORD_TOO_SHORT") return { ok: false, reason: "too-short" };
+  if (body?.code === "PASSWORD_TOO_LONG") return { ok: false, reason: "too-long" };
   return { ok: false, reason: "error" };
 }

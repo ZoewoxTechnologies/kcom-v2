@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router";
+import { MemoryRouter, useLocation } from "react-router";
 import { App } from "../App";
 
 type Reply = { status: number; body: unknown };
@@ -101,6 +101,46 @@ describe("reset password", () => {
     await userEvent.click(screen.getByRole("button", { name: /reset password/i }));
     expect(await screen.findByRole("alert")).toHaveTextContent(/too short/i);
     expect(fetchMock.mock.calls.some(([url]) => url.endsWith("/reset-password"))).toBe(false);
+  });
+
+  it("refuses a password over 128 characters without calling the API", async () => {
+    const fetchMock = mockApi();
+    renderAt("/reset-password?token=abc");
+    const field = await screen.findByLabelText(/new password/i);
+    await userEvent.click(field);
+    await userEvent.paste("x".repeat(129));
+    await userEvent.click(screen.getByRole("button", { name: /reset password/i }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(/too long/i);
+    expect(fetchMock.mock.calls.some(([url]) => url.endsWith("/reset-password"))).toBe(false);
+  });
+
+  it("shows the API's too-long error on the field", async () => {
+    mockApi({ reset: { status: 400, body: { code: "PASSWORD_TOO_LONG" } } });
+    renderAt("/reset-password?token=abc");
+    await userEvent.type(await screen.findByLabelText(/new password/i), "a brand new passphrase");
+    await userEvent.click(screen.getByRole("button", { name: /reset password/i }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(/too long/i);
+  });
+
+  it("takes the token out of the URL and still uses it", async () => {
+    const fetchMock = mockApi();
+    let search = "";
+    function Spy() {
+      search = useLocation().search;
+      return null;
+    }
+    render(
+      <MemoryRouter initialEntries={["/reset-password?invite=1&token=abc"]}>
+        <App />
+        <Spy />
+      </MemoryRouter>,
+    );
+    await screen.findByRole("heading", { name: /set your password/i });
+    await waitFor(() => expect(search).toBe("?invite=1"));
+    await userEvent.type(screen.getByLabelText(/^password/i), "a brand new passphrase");
+    await userEvent.click(screen.getByRole("button", { name: /set password/i }));
+    await screen.findByRole("heading", { name: /your password is set/i });
+    expect(bodyOf(fetchMock, "/reset-password").token).toBe("abc");
   });
 
   it("explains an expired link the API redirected with an error", async () => {

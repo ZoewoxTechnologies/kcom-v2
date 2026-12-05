@@ -1,14 +1,16 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useHref, useSearchParams } from "react-router";
 import { Banner, Button, ButtonLink, TextField } from "@kcom/ui";
 import { resetPassword } from "../auth/api";
 import { AuthCard } from "./AuthCard";
 
-/** Matches the API's minimum. */
+/** Match the API's limits. */
 export const MIN_PASSWORD_LENGTH = 12;
+export const MAX_PASSWORD_LENGTH = 128;
 
 const tooShort = "That password is too short.";
+const tooLong = `That password is too long. Use at most ${MAX_PASSWORD_LENGTH} characters.`;
 
 const messages = {
   "rate-limited": "Too many attempts. Please wait a few minutes and try again.",
@@ -20,9 +22,14 @@ const messages = {
  * link has expired or was used; invite links also carry `invite=1`.
  */
 export function ResetPasswordPage() {
-  const [params] = useSearchParams();
-  const token = params.get("error") ? null : params.get("token");
-  const invite = params.get("invite") === "1";
+  const [params, setParams] = useSearchParams();
+  // Read once: the token is then taken out of the address bar and history.
+  const [token] = useState(() => (params.get("error") ? null : params.get("token")));
+  const [invite] = useState(() => params.get("invite") === "1");
+  useEffect(() => {
+    if (params.has("token") || params.has("error"))
+      setParams(invite ? { invite: "1" } : {}, { replace: true });
+  }, [params, setParams, invite]);
   const signInHref = useHref("/sign-in");
   const forgotHref = useHref("/forgot-password");
   const [state, setState] = useState<"form" | "done" | "invalid">(token ? "form" : "invalid");
@@ -38,6 +45,10 @@ export function ResetPasswordPage() {
       setFieldError(tooShort);
       return;
     }
+    if (password.length > MAX_PASSWORD_LENGTH) {
+      setFieldError(tooLong);
+      return;
+    }
     setFieldError(null);
     setBusy(true);
     const result = await resetPassword(token!, password);
@@ -45,6 +56,7 @@ export function ResetPasswordPage() {
     if (result.ok) setState("done");
     else if (result.reason === "invalid-token") setState("invalid");
     else if (result.reason === "too-short") setFieldError(tooShort);
+    else if (result.reason === "too-long") setFieldError(tooLong);
     else setError(messages[result.reason]);
   }
 
