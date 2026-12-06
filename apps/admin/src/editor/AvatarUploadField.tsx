@@ -116,8 +116,8 @@ export function AvatarUploadField({
               </Menu>
             </Tooltip>
           ) : (
-            // No menu: the pencil opens the file picker and its tooltip gives the file rules.
-            <Tooltip label={`Upload photo: ${HINT}`}>
+            // No menu: the pencil opens the file picker. The file rules show in any upload error.
+            <Tooltip label="Upload photo">
               <Button
                 variant="secondary"
                 size="sm"

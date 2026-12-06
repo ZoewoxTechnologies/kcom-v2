@@ -33,10 +33,10 @@ describe("AvatarUploadField", () => {
     expect(click).toHaveBeenCalledOnce();
   });
 
-  it("gives the file rules in the pencil's tooltip when there is no menu", async () => {
+  it("labels the pencil Upload photo in its tooltip when there is no menu", async () => {
     setup();
     await userEvent.hover(screen.getByRole("button", { name: "Edit photo" }));
-    expect(screen.getByRole("tooltip")).toHaveTextContent("PNG, JPEG or WebP, up to 5 MB.");
+    expect(screen.getByRole("tooltip")).toHaveTextContent(/^Upload photo$/);
   });
 
   it("opens a menu to upload or remove when there is a photo, with the file rules", () => {
@@ -83,9 +83,13 @@ describe("AvatarUploadField", () => {
     const props = setup();
     const gif = new File(["x"], "a.gif", { type: "image/gif" });
     await userEvent.upload(fileInput(), gif, { applyAccept: false });
-    expect(await screen.findByRole("alert")).toHaveTextContent("Use a PNG, JPEG or WebP image.");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Use a PNG, JPEG or WebP image, up to 5 MB.",
+    );
     await userEvent.upload(fileInput(), png(5 * 1024 * 1024 + 1));
-    expect(screen.getByRole("alert")).toHaveTextContent("Photo must be 5 MB or smaller.");
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Photo is too large. Use a PNG, JPEG or WebP image, up to 5 MB.",
+    );
     expect(props.upload).not.toHaveBeenCalled();
     // The pencil is described by the error.
     const describedBy = screen

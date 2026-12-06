@@ -44,7 +44,9 @@ describe("ImageUploadField", () => {
     render(<ImageUploadField {...props} value={null} onChange={onChange} />);
     const file = new File(["x"], "a.gif", { type: "image/gif" });
     await userEvent.upload(screen.getByLabelText(/Image/), file, { applyAccept: false });
-    expect(await screen.findByRole("alert")).toHaveTextContent("Use a PNG, JPEG or WebP image.");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Use a PNG, JPEG or WebP image, up to 5 MB.",
+    );
     expect(onChange).not.toHaveBeenCalled();
   });
 });
