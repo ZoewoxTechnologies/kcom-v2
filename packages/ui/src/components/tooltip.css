@@ -7,6 +7,11 @@
     display: inline-flex;
   }
 
+  /* A control that opens a menu or dialog already explains itself while it is open. */
+  .kc-tooltip:has([aria-expanded="true"]) .kc-tooltip__bubble {
+    display: none;
+  }
+
   .kc-tooltip__bubble {
     position: absolute;
     inset-block-start: calc(100% + var(--space-1));
