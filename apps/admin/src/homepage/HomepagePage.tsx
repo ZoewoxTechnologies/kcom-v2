@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
-import { Banner, Button, IconButton, Switch, UnsavedChangesPrompt, useToast } from "@kcom/ui";
+import {
+  Banner,
+  Button,
+  IconButton,
+  SkeletonRows,
+  Switch,
+  UnsavedChangesPrompt,
+  useToast,
+} from "@kcom/ui";
 import { can } from "@kcom/permissions";
 import { useAuth } from "../auth/AuthProvider";
 import { useDirtyState, useEditorGuard } from "../editor";
@@ -76,7 +84,12 @@ export function HomepagePage() {
         </Banner>
       </section>
     );
-  if (!loaded) return <p className="kc-admin-loading">Loading homepage sections…</p>;
+  if (!loaded)
+    return (
+      <div className="kc-admin-loading">
+        <SkeletonRows label="Loading homepage sections" rows={5} />
+      </div>
+    );
   return <Builder initial={loaded} canEdit={canEdit} />;
 }
 

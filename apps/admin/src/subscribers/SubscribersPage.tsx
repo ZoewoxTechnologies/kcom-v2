@@ -6,6 +6,7 @@ import {
   DataTable,
   formatDate,
   SegmentedControl,
+  SkeletonRows,
   TextField,
   useToast,
 } from "@kcom/ui";
@@ -167,7 +168,7 @@ export function SubscribersPage() {
           Could not load subscribers.
         </Banner>
       ) : data === null ? (
-        <p className="kc-admin-loading">Loading subscribers…</p>
+        <SkeletonRows label="Loading subscribers" rows={6} avatar />
       ) : (
         <DataTable
           caption="Subscribers"

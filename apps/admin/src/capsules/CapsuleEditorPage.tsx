@@ -11,6 +11,7 @@ import {
   Menu,
   MenuItem,
   SelectField,
+  SkeletonRows,
   TextareaField,
   TextField,
   UnsavedChangesPrompt,
@@ -155,7 +156,11 @@ export function CapsuleEditorPage({ isNew = false }: { isNew?: boolean }) {
           <h1>{isNew ? "New capsule" : "Edit capsule"}</h1>
         </header>
       )}
-      {state === "loading" && <p className="kc-admin-loading">Loading capsule…</p>}
+      {state === "loading" && (
+        <div className="kc-admin-loading">
+          <SkeletonRows label="Loading capsule" rows={5} />
+        </div>
+      )}
       {state === "missing" && <Banner variant="danger">This capsule doesn&rsquo;t exist.</Banner>}
       {state === "error" && (
         <Banner

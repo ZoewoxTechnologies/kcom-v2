@@ -5,10 +5,11 @@ import {
   Banner,
   Button,
   ConfirmDialog,
+  formatScheduleTime,
   IconButton,
+  SkeletonRows,
   TextareaField,
   TextField,
-  formatScheduleTime,
   useToast,
 } from "@kcom/ui";
 import { can } from "@kcom/permissions";
@@ -87,7 +88,12 @@ export function BlogEditorPage({ isNew = false }: { isNew?: boolean }) {
     };
   }, [id, isNew]);
 
-  if (state === "loading") return <p className="kc-admin-loading">Loading post…</p>;
+  if (state === "loading")
+    return (
+      <div className="kc-admin-loading">
+        <SkeletonRows label="Loading post" rows={5} />
+      </div>
+    );
   if (state === "error")
     return (
       <section className="kc-blog">

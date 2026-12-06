@@ -1,0 +1,113 @@
+/* Loading indicators: .kc-spinner (also the ring inside a loading button) and .kc-skeleton blocks.
+   Both are only mounted after a short delay by the React components, so fast loads never flash.
+   Declared in every file so the layer order holds whichever stylesheet loads first. */
+@layer reset, tokens, base, components, utilities;
+@layer components {
+  .kc-spinner {
+    display: inline-block;
+    inline-size: 1em;
+    block-size: 1em;
+    border: 2px solid currentColor;
+    border-inline-end-color: transparent;
+    border-radius: 50%;
+    animation: kc-spin 0.9s linear infinite;
+  }
+
+  /* A spinner on its own line in a small area, in the muted text colour. */
+  .kc-spinner-wrap {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--color-muted);
+  }
+
+  .kc-skeleton {
+    display: block;
+    background: linear-gradient(
+      90deg,
+      var(--color-line) 25%,
+      var(--color-hover) 50%,
+      var(--color-line) 75%
+    );
+    background-size: 300% 100%;
+    animation: kc-shimmer 1.4s ease-in-out infinite;
+  }
+
+  .kc-skeleton--line {
+    block-size: 1em;
+    inline-size: var(--kc-skeleton-width, 100%);
+    border-radius: var(--radius-field);
+  }
+
+  .kc-skeleton--block {
+    block-size: var(--kc-skeleton-height, 8rem);
+    inline-size: var(--kc-skeleton-width, 100%);
+    border-radius: var(--radius);
+  }
+
+  .kc-skeleton--circle {
+    --kc-skeleton-size: 2.5rem;
+    inline-size: var(--kc-skeleton-width, var(--kc-skeleton-size));
+    block-size: var(--kc-skeleton-height, var(--kc-skeleton-size));
+    border-radius: 50%;
+  }
+
+  /* Presets: a stack of rows, and a grid of cards. */
+  .kc-skeleton-rows {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .kc-skeleton-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .kc-skeleton-row > .kc-skeleton--line:last-child {
+    flex: 1;
+  }
+
+  .kc-skeleton-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    gap: var(--space-4);
+  }
+
+  .kc-skeleton-card {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  @keyframes kc-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes kc-pulse {
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  @keyframes kc-shimmer {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: 0 0;
+    }
+  }
+
+  /* No movement under reduced motion: the spinner and skeletons become a slow fade. */
+  @media (prefers-reduced-motion: reduce) {
+    .kc-spinner {
+      animation: kc-pulse 1.6s ease-in-out infinite;
+    }
+    .kc-skeleton {
+      animation: kc-pulse 1.6s ease-in-out infinite;
+      background: var(--color-line);
+    }
+  }
+}

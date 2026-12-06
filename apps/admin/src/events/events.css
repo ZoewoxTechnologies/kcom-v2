@@ -33,9 +33,6 @@
   .kc-events__tabs {
     align-self: flex-start;
   }
-  .kc-events__loading {
-    color: var(--color-muted);
-  }
   /* The viewport minus what sits above the panel: the shell top bar and page padding (~6.5rem)
      plus the "Events" heading row and gap (~4.5rem). */
   .kc-events {

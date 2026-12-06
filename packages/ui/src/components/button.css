@@ -3,6 +3,7 @@
    or aria-disabled="true". Import after tokens.css. */
 /* Declared in every file so the layer order holds whichever stylesheet loads first. */
 @layer reset, tokens, base, components, utilities;
+@import "./loading.css";
 @layer components {
   .kc-btn {
     --kc-btn-bg: transparent;
@@ -75,14 +76,9 @@
     --kc-btn-text: var(--text-lg);
   }
 
+  /* The ring itself is .kc-spinner (loading.css); in a button it sits over the hidden label. */
   .kc-btn__spinner {
     position: absolute;
-    inline-size: 1em;
-    block-size: 1em;
-    border: 2px solid currentColor;
-    border-inline-end-color: transparent;
-    border-radius: 50%;
-    animation: kc-spin 0.9s linear infinite;
   }
 
   /* Hover and pressed apply only when the button is interactive. */
@@ -164,25 +160,9 @@
     }
   }
 
-  @keyframes kc-spin {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-
-  @keyframes kc-pulse {
-    50% {
-      opacity: 0.35;
-    }
-  }
-
-  /* No rotation under reduced motion: the spinner becomes a slow fade. */
   @media (prefers-reduced-motion: reduce) {
     .kc-btn {
       transition-duration: 0.01ms;
-    }
-    .kc-btn__spinner {
-      animation: kc-pulse 1.6s ease-in-out infinite;
     }
   }
 
