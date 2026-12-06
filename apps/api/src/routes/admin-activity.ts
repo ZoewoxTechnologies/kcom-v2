@@ -37,7 +37,7 @@ const kinds: Record<
   // These carry their whole description in the title ("User role changed: G. A.").
   user: { label: "User", href: () => null, whole: true },
   settings: { label: "Settings", href: () => null, whole: true },
-  homepage: { label: "Homepage", href: () => "/pages", whole: true },
+  homepage: { label: "Homepage", href: () => "/pages/homepage", whole: true },
 };
 const verbs: Record<ActivityAction, string> = {
   create: "created",

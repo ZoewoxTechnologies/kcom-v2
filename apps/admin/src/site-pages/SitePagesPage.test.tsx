@@ -95,6 +95,21 @@ describe("SitePagesPage", () => {
       expect(screen.getByRole("link", { name: new RegExp(name) })).toBeInTheDocument();
   });
 
+  it("pins Homepage as the first row", () => {
+    setup("/pages");
+    const links = screen
+      .getAllByRole("link")
+      .filter((l) => l.className.includes("kc-site-page__link"));
+    expect(links[0]).toHaveTextContent("Homepage");
+    expect(links[0]).toHaveAttribute("href", "/pages/homepage");
+    expect(links).toHaveLength(5);
+  });
+
+  it("opens the homepage builder at /pages/homepage", async () => {
+    setup("/pages/homepage");
+    expect(await screen.findByRole("heading", { name: "Homepage sections" })).toBeInTheDocument();
+  });
+
   it("saves edited page text and blocks", async () => {
     setup("/pages/privacy");
     const heading = await screen.findByDisplayValue("Your data");

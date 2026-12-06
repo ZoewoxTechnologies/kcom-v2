@@ -67,7 +67,7 @@ export function App() {
                     path="calendar"
                     element={<Navigate to="/capsules?view=calendar" replace />}
                   />
-                  <Route path="homepage" element={<Navigate to="/pages" replace />} />
+                  <Route path="homepage/*" element={<Navigate to="/pages/homepage" replace />} />
                   <Route path="blog" element={<BlogPage />} />
                   <Route path="blog/new" element={<BlogEditorPage isNew />} />
                   <Route path="blog/:id" element={<BlogEditorPage />} />

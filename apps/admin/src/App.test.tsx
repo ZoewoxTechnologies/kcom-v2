@@ -285,7 +285,7 @@ describe("role-aware menu", () => {
     expect(await screen.findByRole("link", { name: "Users" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Settings" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Calendar" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Homepage" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Homepage sections" })).not.toBeInTheDocument();
     const side = screen.getByRole("navigation").closest("aside")!;
     expect(within(side).getAllByRole("link")).toHaveLength(10);
   });
@@ -320,10 +320,17 @@ describe("role-aware menu", () => {
     expect(screen.getByRole("radio", { name: "List" })).toBeChecked();
   });
 
-  it("redirects the old homepage URL to Pages", async () => {
+  it("redirects the old homepage URL to the builder under Pages", async () => {
     mockApi(user("admin"));
     renderAt("/homepage");
-    expect(await screen.findByRole("heading", { name: "Pages" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Homepage sections" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Pages" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("redirects homepage subpaths to the builder", async () => {
+    mockApi(user("admin"));
+    renderAt("/homepage/anything");
+    expect(await screen.findByRole("heading", { name: "Homepage sections" })).toBeInTheDocument();
   });
 
   it("hides admin-only items from an editor", async () => {
