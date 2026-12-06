@@ -4,7 +4,8 @@ import {
   Button,
   ButtonLink,
   DataTable,
-  DEFAULT_TIME_ZONE,
+  formatDate,
+  formatShortDate,
   IconButton,
   SegmentedControl,
   SelectField,
@@ -35,22 +36,6 @@ const STATUS_OPTIONS = [
 ] as const;
 
 export const topicLabel = (t: ContactTopic) => contactTopicLabels[t];
-
-const formatShortDate = (iso: string) =>
-  new Intl.DateTimeFormat("en-GB", {
-    timeZone: DEFAULT_TIME_ZONE,
-    day: "numeric",
-    month: "short",
-  }).format(new Date(iso));
-
-const formatDate = (iso: string, time = false) =>
-  new Intl.DateTimeFormat("en-GB", {
-    timeZone: DEFAULT_TIME_ZONE,
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    ...(time && { hour: "2-digit", minute: "2-digit" }),
-  }).format(new Date(iso));
 
 /** A mailto: link that replies to the sender with the topic as the subject. */
 export const replyHref = (m: Pick<ContactMessage, "email" | "topic">) =>
@@ -303,7 +288,7 @@ export function InboxPage() {
                 <div>
                   <h2>{selected.name}</h2>
                   <p className="kc-inbox__meta">
-                    {topicLabel(selected.topic)} · {formatDate(selected.createdAt, true)}
+                    {topicLabel(selected.topic)} · {formatDate(selected.createdAt, { time: true })}
                     {selected.keepPrivate && <PrivateMark />}
                   </p>
                 </div>

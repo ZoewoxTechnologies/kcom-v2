@@ -55,6 +55,8 @@
     font-weight: 600;
     font-size: 2.5rem;
     line-height: 1;
+    /* The title face defaults to old-style figures, where "1" reads as "I". */
+    font-variant-numeric: lining-nums tabular-nums;
   }
   .kc-stat__note {
     font-size: 0.8125rem;

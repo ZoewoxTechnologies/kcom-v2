@@ -1,5 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Badge, Banner, Button, DataTable, SegmentedControl, TextField, useToast } from "@kcom/ui";
+import {
+  Badge,
+  Banner,
+  Button,
+  DataTable,
+  formatDate,
+  SegmentedControl,
+  TextField,
+  useToast,
+} from "@kcom/ui";
 import type { DataTableColumn, DataTableSort } from "@kcom/ui";
 import { can } from "@kcom/permissions";
 import { useAuth } from "../auth/AuthProvider";
@@ -17,14 +26,8 @@ const SEARCH_DELAY_MS = 300;
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const fmt = (n: number) => n.toLocaleString("en");
 
-/** "14 Nov 2026" */
-export const formatJoined = (iso: string) =>
-  new Intl.DateTimeFormat("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(iso));
+/** "14 Nov 2026", in the viewer's zone. */
+export const formatJoined = (iso: string, timeZone?: string) => formatDate(iso, { timeZone });
 
 type StatusFilter = SubscriberStatus | "all";
 const STATUSES: SubscriberStatus[] = ["confirmed", "pending", "unsubscribed"];

@@ -7,6 +7,7 @@ import {
   Button,
   DateTimePicker,
   Field,
+  formatScheduleTime,
   Menu,
   MenuItem,
   SelectField,
@@ -124,16 +125,6 @@ function savedAgo(at: Date, now: number): string {
   if (hours < 24) return `${hours} ${hours === 1 ? "hour" : "hours"} ago`;
   return `on ${new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }).format(at)}`;
 }
-
-const whenFormat = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "Africa/Lagos",
-  weekday: "short",
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  hour: "numeric",
-  minute: "2-digit",
-});
 
 /** Editor for one capsule: `/capsules/new` (optionally `?day=`) and `/capsules/:id`. */
 export function CapsuleEditorPage({ isNew = false }: { isNew?: boolean }) {
@@ -528,8 +519,8 @@ function CapsuleForm({
               onChange={(d) => set({ publishAt: d?.toISOString() ?? null })}
             />
             <p className="kc-capsule-editor__hint">
-              {publishAt ? `${whenFormat.format(publishAt)} WAT. ` : ""}Defaults to the next
-              midnight, Nigerian time. Pick a later date to write a few days ahead.
+              {publishAt ? `${formatScheduleTime(publishAt)}. ` : ""}Defaults to the next midnight,
+              Nigerian time. Pick a later date to write a few days ahead.
             </p>
             <p className="kc-capsule-editor__note">
               {status === "published" ? (

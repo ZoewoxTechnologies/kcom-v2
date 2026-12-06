@@ -70,9 +70,13 @@ describe("greeting", () => {
 
 describe("activityWhen", () => {
   const now = new Date("2026-11-19T10:00:00Z");
-  it("shows the Lagos time today, Yesterday, then the date", () => {
-    expect(activityWhen("2026-11-19T08:12:00Z", now)).toBe("09:12");
-    expect(activityWhen("2026-11-18T09:00:00Z", now)).toBe("Yesterday");
-    expect(activityWhen("2026-11-12T09:00:00Z", now)).toBe("12 Nov");
+  it("shows the viewer's time today, Yesterday, then the date", () => {
+    expect(activityWhen("2026-11-19T08:12:00Z", now, "Africa/Lagos")).toBe("09:12");
+    expect(activityWhen("2026-11-18T09:00:00Z", now, "Africa/Lagos")).toBe("Yesterday");
+    expect(activityWhen("2026-11-12T09:00:00Z", now, "Africa/Lagos")).toBe("12 Nov");
+  });
+  it("judges today by the viewer's zone", () => {
+    expect(activityWhen("2026-11-19T08:12:00Z", now, "America/Toronto")).toBe("03:12");
+    expect(activityWhen("2026-11-19T04:00:00Z", now, "America/Toronto")).toBe("Yesterday");
   });
 });

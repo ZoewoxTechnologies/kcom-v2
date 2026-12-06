@@ -9,12 +9,13 @@ function block(marker: string): Record<string, string> {
   const start = css.indexOf(marker);
   const end = css.indexOf("\n  }", start);
   const out: Record<string, string> = {};
-  for (const m of css.slice(start, end).matchAll(/(--color-[\w-]+):\s*(#[0-9a-fA-F]{6})/g)) out[m[1]!] = m[2]!;
+  for (const m of css.slice(start, end).matchAll(/(--color-[\w-]+):\s*(#[0-9a-fA-F]{6})/g))
+    out[m[1]!] = m[2]!;
   return out;
 }
 
-const light = block(":root,\n  [data-theme=\"light\"]");
-const dark = { ...light, ...block(":root[data-theme=\"dark\"],") };
+const light = block(':root,\n  [data-theme="light"]');
+const dark = { ...light, ...block(':root[data-theme="dark"],') };
 
 function luminance(hex: string): number {
   const [r, g, b] = [1, 3, 5].map((i) => {

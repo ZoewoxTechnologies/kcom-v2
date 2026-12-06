@@ -8,7 +8,7 @@ import {
   IconButton,
   TextareaField,
   TextField,
-  DEFAULT_TIME_ZONE,
+  formatScheduleTime,
   useToast,
 } from "@kcom/ui";
 import { can } from "@kcom/permissions";
@@ -264,13 +264,8 @@ function PostEditor({ initial }: { initial: PostRecord | null }) {
       >
         {saved?.status === "scheduled" && saved.publishAt && (
           <Banner variant="info">
-            Scheduled to publish on{" "}
-            {new Intl.DateTimeFormat("en-GB", {
-              dateStyle: "full",
-              timeStyle: "short",
-              timeZone: DEFAULT_TIME_ZONE,
-            }).format(new Date(saved.publishAt))}{" "}
-            (WAT). Saving keeps the schedule.
+            Scheduled to publish on {formatScheduleTime(saved.publishAt)}. Saving keeps the
+            schedule.
           </Banner>
         )}
         <div className="kc-blog-editor__grid">

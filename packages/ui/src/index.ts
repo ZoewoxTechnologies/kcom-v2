@@ -72,3 +72,13 @@ export {
   zoneDateKey,
   zoneLabel,
 } from "./lib/timezone";
+export {
+  formatClock,
+  formatDate,
+  formatRelativeDay,
+  formatScheduleTime,
+  formatShortDate,
+  viewerTimeZone,
+  zoneAbbreviation,
+} from "./lib/friendly-date";
+export type { RelativeOptions, ZoneOptions } from "./lib/friendly-date";

@@ -16,8 +16,16 @@ interface Props {
   /** Hide the chevron after the trigger (for an avatar or icon trigger). */
   hideChevron?: boolean;
 }
-const { id, class: className, triggerVariant, triggerSize = "sm", triggerClass, triggerLabel, align = "start", hideChevron = false } =
-  Astro.props;
+const {
+  id,
+  class: className,
+  triggerVariant,
+  triggerSize = "sm",
+  triggerClass,
+  triggerLabel,
+  align = "start",
+  hideChevron = false,
+} = Astro.props;
 const triggerClasses = [
   "kc-menu-trigger",
   triggerVariant && `kc-btn kc-btn--${triggerVariant}`,
@@ -27,7 +35,11 @@ const triggerClasses = [
 ];
 ---
 
-<div class:list={["kc-menu-wrap", className]} data-kc-menu data-align={align === "end" ? "end" : undefined}>
+<div
+  class:list={["kc-menu-wrap", className]}
+  data-kc-menu
+  data-align={align === "end" ? "end" : undefined}
+>
   <button
     type="button"
     class:list={triggerClasses}
