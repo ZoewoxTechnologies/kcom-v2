@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { Route, Routes } from "react-router";
+import { Navigate, Route, Routes } from "react-router";
 import { MotionConfig } from "motion/react";
 import { ToastProvider } from "@kcom/ui";
 import { AuthProvider } from "./auth/AuthProvider";
@@ -12,13 +12,11 @@ import { EventsPage } from "./events/EventsPage";
 import { SubscribersPage } from "./subscribers/SubscribersPage";
 import { InboxPage } from "./inbox/InboxPage";
 import { SettingsPage } from "./settings/SettingsPage";
-import { HomepagePage } from "./homepage/HomepagePage";
 import { SitePagesPage } from "./site-pages/SitePagesPage";
 import { DemoPage } from "./pages/DemoPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { BlogEditorPage } from "./blog/BlogEditorPage";
 import { BlogPage } from "./blog/BlogPage";
-import { CalendarPage } from "./capsules/CalendarPage";
 import { CapsuleEditorPage } from "./capsules/CapsuleEditorPage";
 import { CapsulesPage } from "./capsules/CapsulesPage";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
@@ -28,8 +26,8 @@ import { SignInPage } from "./pages/SignInPage";
 import { ForgotPasswordPage } from "./pages/ForgotPasswordPage";
 import { ResetPasswordPage } from "./pages/ResetPasswordPage";
 
-// Capsules and Calendar have their own pages below.
-const BUILT = new Set(["/", "/capsules", "/calendar", "/blog"]);
+// Capsules and Blog have their own pages below.
+const BUILT = new Set(["/", "/capsules", "/blog"]);
 const sections = navItems.filter((item) => !BUILT.has(item.path));
 
 /** Pages built so far, by nav path. Sections not listed show the placeholder. */
@@ -40,7 +38,6 @@ const pages: Partial<Record<string, ReactElement>> = {
   "/users": <UsersPage />,
   "/subscribers": <SubscribersPage />,
   "/settings": <SettingsPage />,
-  "/homepage": <HomepagePage />,
   "/pages": <SitePagesPage />,
 };
 
@@ -66,7 +63,11 @@ export function App() {
                   <Route path="capsules" element={<CapsulesPage />} />
                   <Route path="capsules/new" element={<CapsuleEditorPage isNew />} />
                   <Route path="capsules/:id" element={<CapsuleEditorPage />} />
-                  <Route path="calendar" element={<CalendarPage />} />
+                  <Route
+                    path="calendar"
+                    element={<Navigate to="/capsules?view=calendar" replace />}
+                  />
+                  <Route path="homepage/*" element={<Navigate to="/pages/homepage" replace />} />
                   <Route path="blog" element={<BlogPage />} />
                   <Route path="blog/new" element={<BlogEditorPage isNew />} />
                   <Route path="blog/:id" element={<BlogEditorPage />} />

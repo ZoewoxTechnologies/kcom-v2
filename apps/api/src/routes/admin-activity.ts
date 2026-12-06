@@ -39,7 +39,7 @@ const kinds: Record<
   settings: { label: "Settings", href: () => null, whole: true },
   // Counts only: a deleted subscriber's email must not live on in the log.
   subscriber: { label: "Subscribers", href: () => null, whole: true },
-  homepage: { label: "Homepage", href: () => "/homepage", whole: true },
+  homepage: { label: "Homepage", href: () => "/pages/homepage", whole: true },
 };
 const verbs: Record<ActivityAction, string> = {
   create: "created",

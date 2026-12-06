@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { subscribers, type CapsuleDb } from "@kcom/db";
 import { validate } from "../validate.js";
@@ -29,6 +29,20 @@ const body = z.object({
   turnstileToken: z.string().max(4000).optional(),
   /** Honeypot: hidden on the form, so only bots fill it. */
   hp_url: z.string().max(2000).optional(),
+});
+
+const NAME_MAX = 100;
+const NAME_LIMIT = { max: 10, windowMs: 60 * 60 * 1000 };
+const nameBody = z.object({
+  token: z.string().max(500),
+  // Control characters have no place in a name; trimmed before the length rules apply.
+  name: z
+    .string()
+    .trim()
+    .min(1)
+    .max(NAME_MAX)
+    // eslint-disable-next-line no-control-regex
+    .regex(/^[^\u0000-\u001f\u007f]+$/),
 });
 
 export type SubscriberRouteOptions = {
@@ -147,7 +161,11 @@ export function subscriberRoutes(
           .select({ status: subscribers.status, confirmToken: subscribers.confirmToken })
           .from(subscribers)
           .where(eq(subscribers.id, id));
-        if (row?.status === "confirmed") return c.redirect(web + pages.confirmed);
+        const confirmed = () =>
+          c.redirect(
+            `${web}${pages.confirmed}?t=${encodeURIComponent(signSubscriberToken(secret, "name", id))}`,
+          );
+        if (row?.status === "confirmed") return confirmed();
         // Only the newest emailed token works; a later signup or unsubscribe replaces or clears it.
         if (!row || row.status !== "pending" || row.confirmToken !== token)
           return c.redirect(web + pages.expired);
@@ -160,7 +178,36 @@ export function subscriberRoutes(
             updatedAt: new Date(),
           })
           .where(eq(subscribers.id, id));
-        return c.redirect(web + pages.confirmed);
+        return confirmed();
+      })
+      // Sets the name from the confirmed page. The signed token from the confirm redirect says who
+      // the subscriber is, so no email travels in a URL.
+      .post("/name", validate("json", nameBody), async (c) => {
+        const { token, name } = c.req.valid("json");
+        const id = verifySubscriberToken(secret, "name", token);
+        if (!id)
+          return c.json(
+            { error: { code: "invalid_token", message: "This link has expired." } },
+            400,
+          );
+        // Limited per subscriber, not per IP: the web server makes this call on the visitor's
+        // behalf, so an IP bucket would be shared by every visitor. The signed token cannot be forged.
+        if (await overLimit(db, `name-subscriber:${id}`, NAME_LIMIT))
+          return c.json(
+            { error: { code: "rate_limited", message: "Too many attempts. Try again later." } },
+            429,
+          );
+        const [row] = await db
+          .update(subscribers)
+          .set({ name, updatedAt: new Date() })
+          .where(and(eq(subscribers.id, id), eq(subscribers.status, "confirmed")))
+          .returning({ id: subscribers.id });
+        if (!row)
+          return c.json(
+            { error: { code: "invalid_token", message: "This link has expired." } },
+            400,
+          );
+        return c.body(null, 204);
       })
       // A GET only shows a button: link scanners follow links but do not submit forms, so they
       // cannot unsubscribe anyone. The POST does the work and also serves RFC 8058 one-click

@@ -19,15 +19,13 @@ export interface MessageFilters {
   topic?: ContactTopic;
 }
 
-export const PAGE_SIZE = 25;
-
 const call = <T>(path: string, init?: RequestInit) =>
   apiJson<T>(`/admin/contact-messages${path}`, init);
 
-export const listMessages = (filters: MessageFilters, page: number) => {
+export const listMessages = (filters: MessageFilters, page: number, pageSize: number) => {
   const q = new URLSearchParams({
-    limit: String(PAGE_SIZE),
-    offset: String((page - 1) * PAGE_SIZE),
+    limit: String(pageSize),
+    offset: String((page - 1) * pageSize),
   });
   if (filters.status) q.set("status", filters.status);
   if (filters.topic) q.set("topic", filters.topic);
