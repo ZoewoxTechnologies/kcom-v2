@@ -70,6 +70,14 @@ const setup = () => {
 };
 
 describe("SettingsPage", () => {
+  it("shows a form-shaped skeleton while loading", async () => {
+    vi.stubGlobal("fetch", () => new Promise(() => {}));
+    const { container } = setup();
+    expect(await screen.findByText("Loading settings")).toBeInTheDocument();
+    expect(container.querySelectorAll(".kc-skeleton-input")).toHaveLength(4);
+    expect(container.querySelector(".kc-skeleton-row")).toBeNull();
+  });
+
   it("saves a group and only enables Save once edited", async () => {
     setup();
     const bankName = await screen.findByLabelText(/Bank name/);
