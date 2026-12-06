@@ -184,17 +184,18 @@ export function subscriberRoutes(
       // the subscriber is, so no email travels in a URL.
       .post("/name", validate("json", nameBody), async (c) => {
         const { token, name } = c.req.valid("json");
-        const ip = requestClientIp(c, trustedProxyHops);
-        if (ip && (await overLimit(db, `name-ip:${ip}`, NAME_LIMIT)))
-          return c.json(
-            { error: { code: "rate_limited", message: "Too many attempts. Try again later." } },
-            429,
-          );
         const id = verifySubscriberToken(secret, "name", token);
         if (!id)
           return c.json(
             { error: { code: "invalid_token", message: "This link has expired." } },
             400,
+          );
+        // Limited per subscriber, not per IP: the web server makes this call on the visitor's
+        // behalf, so an IP bucket would be shared by every visitor. The signed token cannot be forged.
+        if (await overLimit(db, `name-subscriber:${id}`, NAME_LIMIT))
+          return c.json(
+            { error: { code: "rate_limited", message: "Too many attempts. Try again later." } },
+            429,
           );
         const [row] = await db
           .update(subscribers)

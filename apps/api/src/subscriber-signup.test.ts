@@ -288,10 +288,11 @@ describe("POST /subscribers/name", () => {
     expect((await rows())[0]!.name).toBeNull();
   });
 
-  it("rate-limits per address", async () => {
+  it("rate-limits per subscriber, whatever the caller address", async () => {
     const token = await confirmed();
     const codes: number[] = [];
-    for (let i = 0; i < 11; i++) codes.push((await setName({ token, name: "Ada" })).status);
+    for (let i = 0; i < 11; i++)
+      codes.push((await setName({ token, name: "Ada" }, `198.51.100.${i}`)).status);
     expect(codes.at(-1)).toBe(429);
   });
 });
