@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { Badge, Banner, Button, DataTable, TextField, SelectField } from "@kcom/ui";
+import { Badge, Banner, Button, DataTable, SelectField, SkeletonRows, TextField } from "@kcom/ui";
 import type { DataTableColumn, DataTableSort } from "@kcom/ui";
 import { capsuleEditPath, useCapsules } from "./api";
 import type { CapsuleStatus, CapsuleSummary } from "./api";
@@ -132,7 +132,7 @@ export function CapsulesPage() {
           Could not load capsules.
         </Banner>
       ) : state === "loading" ? (
-        <p className="kc-admin-loading">Loading capsules…</p>
+        <SkeletonRows label="Loading capsules" rows={6} />
       ) : (
         <DataTable
           caption="Capsules"

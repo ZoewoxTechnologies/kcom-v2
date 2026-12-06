@@ -11,6 +11,7 @@ import {
   DialogClose,
   IconButton,
   SelectField,
+  SkeletonRows,
   TextField,
   useToast,
 } from "@kcom/ui";
@@ -327,7 +328,7 @@ export function UsersPage() {
           Could not load users.
         </Banner>
       ) : users === null ? (
-        <p className="kc-admin-loading">Loading users…</p>
+        <SkeletonRows label="Loading users" rows={6} avatar />
       ) : (
         <DataTable
           caption="Users"

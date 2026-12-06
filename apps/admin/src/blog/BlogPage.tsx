@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
-import { Badge, Banner, Button, DataTable, SelectField, TextField } from "@kcom/ui";
+import { Badge, Banner, Button, DataTable, SelectField, SkeletonRows, TextField } from "@kcom/ui";
 import type { DataTableColumn, DataTableSort } from "@kcom/ui";
 import { can } from "@kcom/permissions";
 import { useAuth } from "../auth/AuthProvider";
@@ -123,7 +123,7 @@ export function BlogPage() {
           Could not load posts.
         </Banner>
       ) : posts === null ? (
-        <p className="kc-admin-loading">Loading posts…</p>
+        <SkeletonRows label="Loading posts" rows={6} />
       ) : (
         <DataTable
           caption="Blog posts"

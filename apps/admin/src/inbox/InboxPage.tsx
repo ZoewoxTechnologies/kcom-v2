@@ -1,19 +1,20 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   Badge,
+  Banner,
   Button,
   ButtonLink,
+  CompactList,
   DataTable,
   formatDate,
   formatShortDate,
   IconButton,
+  Pagination,
   SegmentedControl,
   SelectField,
+  SkeletonRows,
   Tooltip,
-  CompactList,
-  Pagination,
   useToast,
-  Banner,
 } from "@kcom/ui";
 import type { DataTableColumn } from "@kcom/ui";
 import { contactTopicLabels, contactTopics, type ContactTopic } from "@kcom/db/contact-topics";
@@ -219,7 +220,7 @@ export function InboxPage() {
               Couldn&rsquo;t load messages
             </Banner>
           ) : data === null ? (
-            <p className="kc-inbox__loading">Loading messages…</p>
+            <SkeletonRows label="Loading messages" avatar />
           ) : (
             <>
               {phone ? (

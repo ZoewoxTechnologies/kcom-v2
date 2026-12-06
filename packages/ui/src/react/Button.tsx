@@ -40,7 +40,7 @@ export function Button({
       aria-busy={loading || undefined}
       onClick={handleClick}
     >
-      {loading && <span className="kc-btn__spinner" aria-hidden="true" />}
+      {loading && <span className="kc-spinner kc-btn__spinner" aria-hidden="true" />}
       <span className="kc-btn__label">{children}</span>
     </button>
   );
