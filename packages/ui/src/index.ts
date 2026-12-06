@@ -78,6 +78,7 @@ export {
   formatRelativeDay,
   formatScheduleTime,
   formatShortDate,
+  formatShortDateYear,
   viewerTimeZone,
   zoneAbbreviation,
 } from "./lib/friendly-date";
