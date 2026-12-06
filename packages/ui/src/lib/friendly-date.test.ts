@@ -5,6 +5,7 @@ import {
   formatRelativeDay,
   formatScheduleTime,
   formatShortDate,
+  formatShortDateYear,
   zoneAbbreviation,
 } from "./friendly-date";
 
@@ -20,6 +21,10 @@ describe("plain dates in a zone", () => {
     expect(formatShortDate(at, { timeZone: LAGOS })).toBe("12 Nov");
     expect(formatDate(at, { timeZone: LAGOS })).toBe("12 Nov 2026");
     expect(formatDate(at, { timeZone: LAGOS, time: true })).toBe("12 Nov 2026, 09:12");
+  });
+  it("adds a 2-digit year", () => {
+    expect(formatShortDateYear("2023-03-22T09:12:00Z", { timeZone: LAGOS })).toBe("22 Mar '23");
+    expect(formatShortDateYear("2023-12-31T23:30:00Z", { timeZone: LAGOS })).toBe("1 Jan '24");
   });
   it("rolls the day by zone", () => {
     const late = "2026-11-13T03:00:00Z";

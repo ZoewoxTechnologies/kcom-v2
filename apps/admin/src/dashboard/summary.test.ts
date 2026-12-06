@@ -34,13 +34,13 @@ describe("comingUp", () => {
 });
 
 describe("draftsOf", () => {
-  it("keeps drafts only, soonest first", () => {
+  it("keeps drafts only, newest first", () => {
     const list = [
       cap("late", "draft", "2026-12-01T00:00:00Z"),
       cap("done", "published", "2026-11-01T00:00:00Z"),
       cap("soon", "draft", "2026-11-20T00:00:00Z"),
     ];
-    expect(draftsOf(list).map((c) => c.id)).toEqual(["soon", "late"]);
+    expect(draftsOf(list).map((c) => c.id)).toEqual(["late", "soon"]);
   });
 });
 
