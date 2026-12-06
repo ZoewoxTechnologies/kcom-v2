@@ -22,7 +22,8 @@ function sizeStyle(width?: string, height?: string): CSSProperties {
   } as CSSProperties;
 }
 
-/** Wraps skeleton shapes in one status region with a hidden label, after the delay. */
+/** One status region, mounted at once and empty so screen readers register it; the label and the
+    shapes are added after the delay, which is what gets announced. */
 function Region({
   label,
   delay,
@@ -35,11 +36,14 @@ function Region({
   children: ReactNode;
 }) {
   const visible = useDelayedVisible(delay);
-  if (!visible) return null;
   return (
-    <div {...rest} role="status" className={className}>
-      <span className="kc-visually-hidden">{label}</span>
-      {children}
+    <div {...rest} role="status" className={visible ? className : undefined}>
+      {visible && (
+        <>
+          <span className="kc-visually-hidden">{label}</span>
+          {children}
+        </>
+      )}
     </div>
   );
 }

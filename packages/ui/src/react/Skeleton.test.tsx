@@ -14,21 +14,21 @@ const cases = [
 ] as const;
 
 describe.each(cases)("%s", (_name, element) => {
-  it("stays hidden for 300ms, then shows a status with its label", () => {
+  it("mounts an empty status at once, adds its label after 300ms", () => {
     render(element);
-    expect(screen.queryByRole("status")).toBeNull();
+    expect(screen.getByRole("status").textContent).toBe("");
     act(() => vi.advanceTimersByTime(299));
-    expect(screen.queryByRole("status")).toBeNull();
+    expect(screen.getByRole("status").textContent).toBe("");
     act(() => vi.advanceTimersByTime(1));
     expect(screen.getByRole("status").textContent).toContain("Loading devices");
     expect(screen.getByText("Loading devices").className).toContain("kc-visually-hidden");
   });
 
-  it("never shows if unmounted before the delay", () => {
+  it("shows nothing if unmounted before the delay", () => {
     const { unmount } = render(element);
     unmount();
     act(() => vi.advanceTimersByTime(500));
-    expect(screen.queryByRole("status")).toBeNull();
+    expect(screen.queryByText("Loading devices")).toBeNull();
   });
 });
 
