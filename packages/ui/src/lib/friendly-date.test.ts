@@ -53,12 +53,12 @@ describe("formatRelativeDay", () => {
 describe("formatScheduleTime", () => {
   it("shows Lagos then the viewer's zone in winter (EST)", () => {
     expect(formatScheduleTime("2026-12-11T23:00:00Z", { timeZone: TORONTO })).toBe(
-      "Sat 12 Dec, 00:00 WAT (6:00 pm Fri EST)",
+      "Sat 12 Dec, 00:00 WAT (Fri 18:00 EST)",
     );
   });
   it("follows the DST change (EDT)", () => {
     expect(formatScheduleTime("2026-03-09T23:00:00Z", { timeZone: TORONTO })).toBe(
-      "Tue 10 Mar, 00:00 WAT (7:00 pm Mon EDT)",
+      "Tue 10 Mar, 00:00 WAT (Mon 19:00 EDT)",
     );
   });
   it("omits the bracket for Lagos viewers", () => {
@@ -68,7 +68,7 @@ describe("formatScheduleTime", () => {
   });
   it("uses an offset name where there is no abbreviation", () => {
     expect(formatScheduleTime("2026-12-11T23:00:00Z", { timeZone: TALLINN })).toBe(
-      "Sat 12 Dec, 00:00 WAT (1:00 am Sat GMT+2)",
+      "Sat 12 Dec, 00:00 WAT (Sat 01:00 GMT+2)",
     );
   });
   it("omits the bracket when another zone shares Lagos's offset", () => {

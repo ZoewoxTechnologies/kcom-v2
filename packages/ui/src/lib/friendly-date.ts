@@ -78,7 +78,7 @@ function offsetMinutes(date: Date, timeZone: string): number {
 }
 
 /**
- * "Fri 12 Dec, 00:00 WAT (6:00 pm Thu EST)": Lagos time, then the viewer's.
+ * "Fri 12 Dec, 00:00 WAT (Thu 18:00 EST)": Lagos time, then the viewer's.
  * The bracket is left off when the viewer's offset equals Lagos at that instant.
  */
 export function formatScheduleTime(
@@ -88,12 +88,6 @@ export function formatScheduleTime(
   const date = toDate(d);
   const lagos = `${fmt(date, DEFAULT_TIME_ZONE, { weekday: "short", day: "numeric", month: "short" }).replace(",", "")}, ${formatClock(date, { timeZone: DEFAULT_TIME_ZONE })} ${zoneLabel(DEFAULT_TIME_ZONE)}`;
   if (offsetMinutes(date, timeZone) === offsetMinutes(date, DEFAULT_TIME_ZONE)) return lagos;
-  const clock = fmt(
-    date,
-    timeZone,
-    { hour: "numeric", minute: "2-digit", hour12: true },
-    "en-US",
-  ).toLowerCase();
   const weekday = fmt(date, timeZone, { weekday: "short" });
-  return `${lagos} (${clock} ${weekday} ${zoneAbbreviation(date, timeZone)})`;
+  return `${lagos} (${weekday} ${formatClock(date, { timeZone })} ${zoneAbbreviation(date, timeZone)})`;
 }
