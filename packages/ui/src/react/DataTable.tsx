@@ -1,4 +1,5 @@
-import { useId } from "react";
+import { useEffect, useId, useRef } from "react";
+import { Checkbox } from "./Field";
 import { Pagination } from "./Pagination";
 import { Select } from "./Select";
 import { PAGE_SIZE_OPTIONS } from "./usePageSize";
@@ -133,6 +134,16 @@ export interface DataTableColumn<T> {
   width?: string;
 }
 
+export interface DataTableSelection<T> {
+  /** Ids of the checked rows. The parent owns this set. */
+  selected: ReadonlySet<string | number>;
+  onChange: (selected: Set<string | number>) => void;
+  /** Names a row's checkbox for screen readers, e.g. "Select grace@example.org". */
+  rowLabel: (row: T) => string;
+  /** Accessible name for the select-all checkbox in the header. Defaults to "Select all rows". */
+  allLabel?: string;
+}
+
 export interface DataTableProps<T> {
   columns: DataTableColumn<T>[];
   rows: T[];
@@ -152,6 +163,8 @@ export interface DataTableProps<T> {
   /** Extra trailing column, e.g. an edit button. */
   rowAction?: (row: T) => ReactNode;
   rowActionHeader?: string;
+  /** Adds a leading checkbox column; the header checkbox selects every row on the page. */
+  selection?: DataTableSelection<T>;
 }
 
 /** Generic admin list table: controlled sort and pagination, empty state, optional row click/action. */
@@ -170,8 +183,32 @@ export function DataTable<T>({
   selectedRowId = null,
   rowAction,
   rowActionHeader = "Actions",
+  selection,
 }: DataTableProps<T>) {
-  const colCount = columns.length + (rowAction ? 1 : 0);
+  const colCount = columns.length + (rowAction ? 1 : 0) + (selection ? 1 : 0);
+  const allRef = useRef<HTMLInputElement>(null);
+  const pickedCount = selection
+    ? rows.filter((r) => selection.selected.has(getRowId(r))).length
+    : 0;
+  const allPicked = rows.length > 0 && pickedCount === rows.length;
+  useEffect(() => {
+    if (allRef.current) allRef.current.indeterminate = pickedCount > 0 && !allPicked;
+  }, [pickedCount, allPicked]);
+  const toggleAll = () => {
+    if (!selection) return;
+    const next = new Set(selection.selected);
+    for (const r of rows) {
+      if (allPicked) next.delete(getRowId(r));
+      else next.add(getRowId(r));
+    }
+    selection.onChange(next);
+  };
+  const toggleRow = (id: string | number) => {
+    if (!selection) return;
+    const next = new Set(selection.selected);
+    if (!next.delete(id)) next.add(id);
+    selection.onChange(next);
+  };
   const next = (key: string): DataTableSort | null => {
     if (sort?.key !== key) return { key, direction: "ascending" };
     return sort.direction === "ascending" ? { key, direction: "descending" } : null;
@@ -199,6 +236,21 @@ export function DataTable<T>({
           <caption className="kc-table__caption">{caption}</caption>
           <thead>
             <tr>
+              {selection && (
+                <th scope="col" className="kc-table__select">
+                  <Checkbox
+                    ref={allRef}
+                    label={
+                      <span className="kc-table__sr">
+                        {selection.allLabel ?? "Select all rows"}
+                      </span>
+                    }
+                    checked={allPicked}
+                    disabled={rows.length === 0}
+                    onChange={toggleAll}
+                  />
+                </th>
+              )}
               {columns.map((col) =>
                 col.sortable && onSortChange ? (
                   <SortableTh
@@ -236,7 +288,7 @@ export function DataTable<T>({
             ) : (
               rows.map((row) => {
                 const id = getRowId(row);
-                const selected = selectedRowId === id;
+                const selected = selectedRowId === id || !!selection?.selected.has(id);
                 return (
                   <tr
                     key={id}
@@ -246,9 +298,20 @@ export function DataTable<T>({
                     onClick={onRowClick ? () => onRowClick(row) : undefined}
                     onKeyDown={onRowClick ? (e) => onKey(e, row) : undefined}
                   >
+                    {selection && (
+                      <td className="kc-table__select" onClick={(e) => e.stopPropagation()}>
+                        <Checkbox
+                          label={<span className="kc-table__sr">{selection.rowLabel(row)}</span>}
+                          checked={selection.selected.has(id)}
+                          onChange={() => toggleRow(id)}
+                        />
+                      </td>
+                    )}
                     {columns.map((col, i) => (
                       <td key={col.key} className={alignClass(col)}>
-                        {selected && i === 0 && <span className="kc-table__sr">Selected: </span>}
+                        {selected && i === 0 && !selection && (
+                          <span className="kc-table__sr">Selected: </span>
+                        )}
                         {cell(col, row)}
                       </td>
                     ))}

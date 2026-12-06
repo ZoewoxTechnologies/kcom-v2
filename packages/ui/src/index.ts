@@ -47,6 +47,7 @@ export { DataTable, SortableTh, TableEmpty, TablePagination, TableWrap } from ".
 export type {
   DataTableColumn,
   DataTableProps,
+  DataTableSelection,
   DataTableSort,
   SortDirection,
   SortableThProps,

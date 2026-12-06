@@ -39,4 +39,23 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
+  /* Appears above the table while rows are checked. */
+  .kc-subscribers__bulk {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+    background: var(--color-raised);
+  }
+  .kc-subscribers__bulk > :not(.kc-subscribers__bulk-count) {
+    flex: none;
+  }
+  .kc-subscribers__bulk-count {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    white-space: nowrap;
+    font-weight: 600;
+  }
 }

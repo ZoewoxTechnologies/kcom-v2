@@ -37,6 +37,8 @@ const kinds: Record<
   // These carry their whole description in the title ("User role changed: G. A.").
   user: { label: "User", href: () => null, whole: true },
   settings: { label: "Settings", href: () => null, whole: true },
+  // Counts only: a deleted subscriber's email must not live on in the log.
+  subscriber: { label: "Subscribers", href: () => null, whole: true },
   homepage: { label: "Homepage", href: () => "/pages/homepage", whole: true },
 };
 const verbs: Record<ActivityAction, string> = {

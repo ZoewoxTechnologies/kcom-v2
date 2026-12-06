@@ -1,8 +1,23 @@
 import { Hono } from "hono";
-import { and, asc, count, desc, eq, gte, ilike, lt, or, sql, type SQL } from "drizzle-orm";
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  gte,
+  ilike,
+  inArray,
+  lt,
+  ne,
+  or,
+  sql,
+  type SQL,
+} from "drizzle-orm";
 import { z } from "zod";
 import { lagosMonth, lagosMonthRange } from "@kcom/content";
 import { subscribers, type CapsuleDb } from "@kcom/db";
+import { logActivity } from "../activity.js";
 import { pagination } from "../content/schemas.js";
 import { requireCan, type AuthEnv } from "../require-permission.js";
 import { validate } from "../validate.js";
@@ -21,6 +36,10 @@ const listQuery = z.object({
   dir: z.enum(["asc", "desc"]).default("desc"),
 });
 const exportQuery = z.object(filters);
+// Capped at the largest page size, so a bulk action never reaches beyond one page of rows.
+const idsBody = z.object({ ids: z.array(z.string().uuid()).min(1).max(100) });
+
+const plural = (n: number) => `${n} subscriber${n === 1 ? "" : "s"}`;
 
 /** Matches name or email, treating % and _ in the search text literally. */
 const search = (q: string): SQL => {
@@ -36,7 +55,8 @@ const csvCell = (value: string) => {
 
 /**
  * Admin subscriber list, counts and CSV export, behind the /admin guard.
- * The export needs `subscribers:export` (admin only).
+ * The export needs `subscribers:export`; unsubscribing and deleting need `subscribers:manage`
+ * (both admin only).
  */
 export function adminSubscriberRoutes(db: CapsuleDb) {
   const where = (q?: string, status?: (typeof statuses)[number]) =>
@@ -92,6 +112,50 @@ export function adminSubscriberRoutes(db: CapsuleDb) {
       const counts = { pending: 0, confirmed: 0, unsubscribed: 0 };
       for (const row of byStatus) counts[row.status] = row.n;
       return c.json({ items, total: total!.n, counts });
+    })
+    .post(
+      "/unsubscribe",
+      requireCan("subscribers:manage"),
+      validate("json", idsBody),
+      async (c) => {
+        const { ids } = c.req.valid("json");
+        // Same effect as the public unsubscribe link; rows already unsubscribed are left alone.
+        const rows = await db
+          .update(subscribers)
+          .set({
+            status: "unsubscribed",
+            unsubscribedAt: new Date(),
+            confirmToken: null,
+            updatedAt: new Date(),
+          })
+          .where(and(inArray(subscribers.id, ids), ne(subscribers.status, "unsubscribed")))
+          .returning({ id: subscribers.id });
+        if (rows.length > 0) {
+          await logActivity(db, c, {
+            action: "update",
+            entityType: "subscriber",
+            entityId: crypto.randomUUID(),
+            title: `Unsubscribed ${plural(rows.length)}`,
+          });
+        }
+        return c.json({ unsubscribed: rows.length });
+      },
+    )
+    .delete("/", requireCan("subscribers:manage"), validate("json", idsBody), async (c) => {
+      const { ids } = c.req.valid("json");
+      const rows = await db
+        .delete(subscribers)
+        .where(inArray(subscribers.id, ids))
+        .returning({ id: subscribers.id });
+      if (rows.length > 0) {
+        await logActivity(db, c, {
+          action: "delete",
+          entityType: "subscriber",
+          entityId: crypto.randomUUID(),
+          title: `Deleted ${plural(rows.length)}`,
+        });
+      }
+      return c.json({ deleted: rows.length });
     })
     .get(
       "/export.csv",

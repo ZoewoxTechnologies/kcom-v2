@@ -57,3 +57,19 @@ export async function exportSubscribers(filters: SubscriberFilters): Promise<voi
   link.remove();
   URL.revokeObjectURL(url);
 }
+
+/** Unsubscribes the given subscribers (the same effect as the public unsubscribe link). */
+export function unsubscribeSubscribers(ids: string[]) {
+  return apiJson<{ unsubscribed: number }>("/admin/subscribers/unsubscribe", {
+    method: "POST",
+    body: JSON.stringify({ ids }),
+  });
+}
+
+/** Permanently deletes the given subscribers. */
+export function deleteSubscribers(ids: string[]) {
+  return apiJson<{ deleted: number }>("/admin/subscribers", {
+    method: "DELETE",
+    body: JSON.stringify({ ids }),
+  });
+}
