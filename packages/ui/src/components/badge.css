@@ -27,13 +27,15 @@
     }
   }
 
-  /* Count: small pill with a number, for nav items. Needs a11y.css for the hidden text. */
+  /* Count: a circle for one digit, stretching to a pill for more, for nav items. Needs a11y.css for the hidden text. */
   .kc-count {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-inline-size: 1.4rem;
-    padding: 2px 7px;
+    box-sizing: border-box;
+    min-inline-size: 1.25rem;
+    block-size: 1.25rem;
+    padding: 0 4px;
     border-radius: var(--radius-pill);
     background: var(--color-bar-gold);
     color: var(--color-side);
