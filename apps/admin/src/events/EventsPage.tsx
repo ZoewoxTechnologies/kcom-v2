@@ -16,6 +16,7 @@ import {
   TextField,
   Tooltip,
   UnsavedChangesPrompt,
+  usePageSize,
   useToast,
 } from "@kcom/ui";
 import type { DataTableColumn } from "@kcom/ui";
@@ -114,6 +115,8 @@ export function EventsPage() {
   const [events, setEvents] = useState<EventRecord[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [when, setWhen] = useState<When>("upcoming");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = usePageSize("events");
   /** "new", an event id, or null when nothing is selected. */
   const [selected, setSelected] = useState<string | "new" | null>(null);
   /** The open editor reports its unsaved state here, so switching events can ask first. */
@@ -159,6 +162,7 @@ export function EventsPage() {
       const d = new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime();
       return when === "upcoming" ? d : -d;
     });
+  const current = Math.min(page, Math.max(1, Math.ceil(shown.length / pageSize)));
   const editing = selected && selected !== "new" ? events?.find((e) => e.id === selected) : null;
 
   const columns: DataTableColumn<EventRecord>[] = [
@@ -206,7 +210,10 @@ export function EventsPage() {
             className="kc-events__tabs"
             options={WHEN_OPTIONS}
             value={when}
-            onChange={setWhen}
+            onChange={(w) => {
+              setWhen(w);
+              setPage(1);
+            }}
           />
           {loadFailed ? (
             <Banner
@@ -225,10 +232,17 @@ export function EventsPage() {
             <DataTable
               caption="Events"
               columns={columns}
-              rows={shown}
+              rows={shown.slice((current - 1) * pageSize, current * pageSize)}
               getRowId={(e) => e.id}
               selectedRowId={editing?.id ?? null}
               onRowClick={(e) => select(e.id)}
+              pagination={{
+                page: current,
+                pageSize,
+                total: shown.length,
+                onPageChange: setPage,
+                onPageSizeChange: setPageSize,
+              }}
               emptyTitle={when === "upcoming" ? "No upcoming events" : "No past events"}
               emptyMessage="Create an event to see it here."
             />

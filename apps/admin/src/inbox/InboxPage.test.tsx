@@ -85,6 +85,16 @@ describe("InboxPage", () => {
     expect(calls.at(-1)!.url.searchParams.get("topic")).toBe("prayer");
   });
 
+  it("sends the chosen rows-per-page size as the API limit", async () => {
+    localStorage.clear();
+    setup();
+    await screen.findByText("Peter");
+    expect(calls.at(-1)!.url.searchParams.get("limit")).toBe("20");
+    await chooseOption(userEvent, screen.getByLabelText("Rows"), "50");
+    await waitFor(() => expect(calls.at(-1)!.url.searchParams.get("limit")).toBe("50"));
+    localStorage.clear();
+  });
+
   it("opens a message, shows a reply link and marks it read", async () => {
     setup();
     await userEvent.click(await screen.findByText("Grace"));
