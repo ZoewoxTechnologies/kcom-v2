@@ -1,7 +1,9 @@
 import type { ButtonHTMLAttributes } from "react";
 
-export interface SwitchProps
-  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onChange" | "role" | "aria-checked"> {
+export interface SwitchProps extends Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  "onChange" | "role" | "aria-checked"
+> {
   checked: boolean;
   onChange: (checked: boolean) => void;
   /** Accessible name, e.g. "Show From the blog". */
