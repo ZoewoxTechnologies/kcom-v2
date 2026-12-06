@@ -44,7 +44,7 @@ export function Field({
   const describedBy = [introId, helpId, errorId].filter(Boolean).join(" ") || undefined;
   return (
     <div className={cx("kc-field", className)}>
-      <label className="kc-label" htmlFor={id}>
+      <label className="kc-label" id={`${id}-label`} htmlFor={id}>
         {label}
         {required && <span aria-hidden="true"> *</span>}
         {!required && optional && <span className="kc-field__marker"> (optional)</span>}
@@ -166,7 +166,9 @@ export function SelectField({
       required={required}
       className={className}
     >
-      {(control) => <Select {...rest} {...control} required={required} />}
+      {(control) => (
+        <Select {...rest} {...control} listLabelledBy={`${control.id}-label`} required={required} />
+      )}
     </Field>
   );
 }

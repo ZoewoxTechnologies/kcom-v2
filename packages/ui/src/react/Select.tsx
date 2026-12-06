@@ -39,6 +39,8 @@ export interface SelectProps {
   size?: SelectSize;
   className?: string;
   title?: string;
+  /** Id of the element that names the popup list. Defaults to the trigger itself. */
+  listLabelledBy?: string;
   /** Options as data. Use this or `<option>` children. */
   options?: SelectOption[];
   /** `<option>` children, as for a native select. */
@@ -127,6 +129,7 @@ export function Select({
   children,
   placeholder,
   searchThreshold = DEFAULT_SEARCH_THRESHOLD,
+  listLabelledBy,
   searchLabel = "Search",
   emptyText = "No matches",
   ...aria
@@ -282,11 +285,8 @@ export function Select({
         id={listId}
         ref={listRef}
         role="listbox"
-        aria-label={
-          aria["aria-label"] ??
-          triggerRef.current?.labels?.[0]?.textContent?.replace(/\s*\*$/, "") ??
-          undefined
-        }
+        aria-label={listLabelledBy ? undefined : aria["aria-label"]}
+        aria-labelledby={listLabelledBy ?? (aria["aria-label"] ? undefined : id)}
         className="kc-select__list"
         hidden={visible.length === 0}
       >

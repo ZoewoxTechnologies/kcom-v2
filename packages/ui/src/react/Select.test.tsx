@@ -5,14 +5,6 @@ import { describe, expect, it, vi } from "vitest";
 import { SelectField } from "./Field";
 import { Select } from "./Select";
 
-// jsdom has no layout; the popover measures its anchor.
-globalThis.ResizeObserver ??= class {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-} as unknown as typeof ResizeObserver;
-Element.prototype.scrollIntoView ??= () => {};
-
 const fruit = ["Apple", "Banana", "Cherry", "Date"];
 const many = Array.from({ length: 20 }, (_, i) => `Series ${i + 1}`);
 
@@ -41,6 +33,13 @@ describe("Select", () => {
   it("shows the selected label on the trigger and is named by its label", () => {
     render(short({ defaultValue: "banana" }));
     expect(screen.getByRole("combobox", { name: "Fruit" })).toHaveTextContent("Banana");
+  });
+
+  it("names the list by the field label from the first render", async () => {
+    const user = userEvent.setup();
+    render(short());
+    await user.click(screen.getByRole("combobox", { name: "Fruit" }));
+    expect(screen.getByRole("listbox", { name: "Fruit" })).toBeInTheDocument();
   });
 
   it("opens by click, picks an option and reports it like a change event", async () => {

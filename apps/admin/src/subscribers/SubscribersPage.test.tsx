@@ -3,6 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ToastProvider } from "@kcom/ui";
 import { SubscribersPage } from "./SubscribersPage";
+import { chooseOption } from "../test-select";
 
 let role: "admin" | "editor";
 let urls: URL[];
@@ -70,7 +71,7 @@ describe("SubscribersPage", () => {
     renderPage();
     await screen.findByText("Grace Adeyemi");
     expect(urls.at(-1)!.searchParams.get("limit")).toBe("20");
-    await userEvent.selectOptions(screen.getByRole("combobox"), "100");
+    await chooseOption(userEvent, screen.getByRole("combobox", { name: "Rows" }), "100");
     await waitFor(() => expect(urls.at(-1)!.searchParams.get("limit")).toBe("100"));
     expect(urls.at(-1)!.searchParams.get("offset")).toBe("0");
   });

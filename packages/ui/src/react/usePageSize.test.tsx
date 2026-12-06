@@ -57,16 +57,19 @@ describe("DataTable rows per page", () => {
 
   it("offers 10/20/50/100, starts at 20, and returns to page 1 on change", async () => {
     render(<Harness />);
-    const select = screen.getByRole("combobox");
-    expect([...(select as HTMLSelectElement).options].map((o) => o.value)).toEqual([
+    const select = screen.getByRole("combobox", { name: "Rows" });
+    expect(select).toHaveTextContent("20");
+    await userEvent.click(select);
+    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual([
       "10",
       "20",
       "50",
       "100",
     ]);
-    expect(select).toHaveValue("20");
+    await userEvent.keyboard("{Escape}");
     expect(screen.getByText("Showing 41–60 of 120")).toBeInTheDocument();
-    await userEvent.selectOptions(select, "50");
+    await userEvent.click(select);
+    await userEvent.click(screen.getByRole("option", { name: "50" }));
     expect(screen.getByText("Showing 1–50 of 120")).toBeInTheDocument();
     expect(localStorage.getItem("kc:page-size:harness")).toBe("50");
   });
@@ -84,6 +87,6 @@ describe("DataTable rows per page", () => {
       />,
     );
     expect(plain.container.querySelector("[data-scroll]")).toBeNull();
-    expect(plain.container.querySelector("select")).toBeNull();
+    expect(plain.container.querySelector("[role=combobox]")).toBeNull();
   });
 });

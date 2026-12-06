@@ -1,4 +1,6 @@
+import { useId } from "react";
 import { Pagination } from "./Pagination";
+import { Select } from "./Select";
 import { PAGE_SIZE_OPTIONS } from "./usePageSize";
 import type { KeyboardEvent, ReactNode, ThHTMLAttributes } from "react";
 
@@ -78,6 +80,7 @@ export function TablePagination({
   onPageSizeChange,
   pageSizeOptions = PAGE_SIZE_OPTIONS,
 }: TablePaginationProps) {
+  const sizeId = useId();
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const to = Math.min(total, page * pageSize);
@@ -89,25 +92,22 @@ export function TablePagination({
           Showing {fmt(from)}–{fmt(to)} of {fmt(total)}
         </span>
         {onPageSizeChange && (
-          <label className="kc-table__size">
-            <span>Rows</span>
-            <span className="kc-select">
-              <select
-                className="kc-select__control kc-select__control--sm"
-                value={pageSize}
-                onChange={(e) => {
-                  onPageSizeChange(Number(e.target.value));
-                  onPageChange(1);
-                }}
-              >
-                {pageSizeOptions.map((n) => (
-                  <option key={n} value={n}>
-                    {n}
-                  </option>
-                ))}
-              </select>
-            </span>
-          </label>
+          <div className="kc-table__size">
+            <label id={`${sizeId}-label`} htmlFor={sizeId}>
+              Rows
+            </label>
+            <Select
+              id={sizeId}
+              size="sm"
+              value={String(pageSize)}
+              onChange={(e) => {
+                onPageSizeChange(Number(e.target.value));
+                onPageChange(1);
+              }}
+              options={pageSizeOptions.map((n) => ({ value: String(n), label: String(n) }))}
+              listLabelledBy={`${sizeId}-label`}
+            />
+          </div>
         )}
       </div>
       <Pagination page={page} pageCount={pageCount} onPageChange={onPageChange} />
