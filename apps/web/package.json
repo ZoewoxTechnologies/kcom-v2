@@ -14,7 +14,7 @@
     "audit:perf": "node audit/perf.mjs"
   },
   "dependencies": {
-    "@astrojs/node": "^11.1.14",
+    "@astrojs/node": "^11.1.15",
     "@fontsource/cormorant-garamond": "^5.3.0",
     "@fontsource/nunito-sans": "^5.3.0",
     "@kcom/content": "workspace:*",
@@ -22,12 +22,12 @@
     "@kcom/media": "workspace:*",
     "@kcom/ui": "workspace:*",
     "@resvg/resvg-js": "^2.6.2",
-    "@sentry/astro": "^11.20.0",
-    "astro": "^7.4.13",
+    "@sentry/astro": "^11.23.0",
+    "astro": "^7.4.14",
     "hono": "^4.13.23",
-    "libphonenumber-js": "^1.13.17",
-    "posthog-js": "^1.455.4",
-    "satori": "^0.63.2"
+    "libphonenumber-js": "^1.13.18",
+    "posthog-js": "^1.457.1",
+    "satori": "^0.64.3"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
@@ -35,7 +35,7 @@
     "@kcom/api": "workspace:*",
     "@kcom/config": "workspace:*",
     "eslint": "^10.16.0",
-    "playwright": "^1.65.1",
+    "playwright": "^1.65.2",
     "typescript": "^5.7.2",
     "vitest": "^5.1.2",
     "wait-on": "^9.5.1"

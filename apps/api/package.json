@@ -18,7 +18,7 @@
     "@kcom/db": "workspace:*",
     "@kcom/media": "workspace:*",
     "@kcom/permissions": "workspace:*",
-    "@sentry/node": "^11.20.0",
+    "@sentry/node": "^11.23.0",
     "better-auth": "^1.7.29",
     "drizzle-orm": "^0.45.4",
     "hono": "^4.13.23",
