@@ -30,9 +30,6 @@
   .kc-books__list .kc-table {
     min-inline-size: 0;
   }
-  .kc-books__loading {
-    color: var(--color-muted);
-  }
   .kc-books__cover {
     inline-size: 2rem;
     aspect-ratio: 2 / 3;

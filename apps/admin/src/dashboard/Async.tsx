@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Banner, Button } from "@kcom/ui";
+import { Banner, Button, Skeleton, SkeletonRows } from "@kcom/ui";
 
 type State<T> = { status: "loading" } | { status: "error" } | { status: "ready"; data: T };
 
@@ -43,7 +43,7 @@ export function Async<T>({
   return <>{children(state.data)}</>;
 }
 
-/** A titled card that loads its own data: shows "Loading…" or an error with Try again in place. */
+/** A titled card that loads its own data: shows a skeleton or an error with Try again in place. */
 export function AsyncPanel<T>({
   title,
   load,
@@ -63,7 +63,7 @@ export function AsyncPanel<T>({
   return (
     <Async
       load={load}
-      loading={shell(<p className="kc-panel__empty">Loading…</p>)}
+      loading={shell(<SkeletonRows label={`Loading ${title.toLowerCase()}`} rows={3} />)}
       error={(retry) =>
         shell(
           <Banner
@@ -84,7 +84,7 @@ export function AsyncPanel<T>({
   );
 }
 
-/** A stat tile that loads its own number: a label with "…" or a short error and Try again. */
+/** A stat tile that loads its own number: a label with a skeleton or a short error and Try again. */
 export function AsyncTile<T>({
   label,
   load,
@@ -104,7 +104,14 @@ export function AsyncTile<T>({
   return (
     <Async
       load={load}
-      loading={shell(<span className="kc-stat__value">…</span>)}
+      loading={shell(
+        <Skeleton
+          label={`Loading ${label.toLowerCase()}`}
+          width="4rem"
+          height="1.75rem"
+          shape="block"
+        />,
+      )}
       error={(retry) =>
         shell(
           <>

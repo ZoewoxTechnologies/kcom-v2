@@ -6,6 +6,7 @@ import {
   ConfirmDialog,
   DataTable,
   Field,
+  SkeletonRows,
   TextField,
   Tooltip,
   UnsavedChangesPrompt,
@@ -217,7 +218,7 @@ export function BooksPage() {
               Couldn&rsquo;t load books
             </Banner>
           ) : books === null ? (
-            <p className="kc-books__loading">Loading books…</p>
+            <SkeletonRows label="Loading books" rows={6} />
           ) : (
             <DataTable
               caption="Books"

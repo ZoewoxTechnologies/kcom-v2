@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { Link } from "react-router";
-import { Badge, Banner, Button } from "@kcom/ui";
+import { Badge, Banner, Button, DEFAULT_TIME_ZONE, formatShortDateYear } from "@kcom/ui";
 import { capsuleEditPath, listDrafts } from "../capsules/api";
 import type { CapsuleSummary } from "../capsules/api";
 import { addDays, lagosDay, shortDayLabel } from "../capsules/days";
@@ -177,7 +177,10 @@ function DraftsPanel() {
           <Panel title="Drafts" empty="No drafts. Everything is scheduled or published.">
             {drafts.length > 0 &&
               drafts.slice(0, DRAFTS_SHOWN).map((c) => (
-                <PanelRow key={c.id} lead={shortDayLabel(lagosDay(c.publishAt)).slice(4)}>
+                <PanelRow
+                  key={c.id}
+                  lead={formatShortDateYear(c.publishAt, { timeZone: DEFAULT_TIME_ZONE })}
+                >
                   <Link to={capsuleEditPath(c.id)}>{c.title}</Link>
                 </PanelRow>
               ))}
