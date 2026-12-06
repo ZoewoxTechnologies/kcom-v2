@@ -32,8 +32,12 @@ const VIEWS = [
 export function CapsulesPage() {
   const [params, setParams] = useSearchParams();
   const view: View = params.get("view") === "calendar" ? "calendar" : "list";
-  const setView = (next: View) =>
-    setParams(next === "calendar" ? { view: "calendar" } : {}, { replace: true });
+  const setView = (next: View) => {
+    const nextParams = new URLSearchParams(params);
+    if (next === "calendar") nextParams.set("view", "calendar");
+    else nextParams.delete("view");
+    setParams(nextParams);
+  };
   return (
     <section className="kc-capsules">
       <header className="kc-capsules__head">

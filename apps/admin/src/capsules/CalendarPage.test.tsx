@@ -186,6 +186,19 @@ describe("calendar", () => {
     expect(screen.getByLabelText("Day (WAT)")).toBeInTheDocument();
   });
 
+  it("reschedules by drag inside the Capsules calendar view", async () => {
+    const { patches } = mockApi();
+    render(
+      <ToastProvider>
+        <MemoryRouter initialEntries={["/capsules?view=calendar"]}>
+          <CapsulesPage />
+        </MemoryRouter>
+      </ToastProvider>,
+    );
+    dragTo(await screen.findByRole("link", { name: /Late night/ }), "2026-11-24");
+    await waitFor(() => expect(patches).toHaveLength(1));
+  });
+
   it("only drags scheduled capsules", async () => {
     mockApi();
     renderPage(<CalendarPage />);

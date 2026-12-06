@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router";
+import { MemoryRouter, useNavigate } from "react-router";
 import { App } from "./App";
 import type { UserRole as Role } from "@kcom/permissions";
 
@@ -38,6 +38,11 @@ function mockApi(initial: Session, validPassword = "correct-horse-battery") {
 const user = (role: Role): Session => ({
   user: { id: "1", name: "Grace Adeyemi", email: "grace@example.com", role },
 });
+
+function BackButton() {
+  const navigate = useNavigate();
+  return <button onClick={() => void navigate(-1)}>Back</button>;
+}
 
 const renderAt = (path: string) =>
   render(
@@ -282,7 +287,7 @@ describe("role-aware menu", () => {
     expect(screen.queryByRole("link", { name: "Calendar" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Homepage" })).not.toBeInTheDocument();
     const side = screen.getByRole("navigation").closest("aside")!;
-    expect(within(side).getAllByRole("link").length).toBeGreaterThanOrEqual(10);
+    expect(within(side).getAllByRole("link")).toHaveLength(10);
   });
 
   it("redirects the old calendar URL into Capsules", async () => {
@@ -299,6 +304,20 @@ describe("role-aware menu", () => {
     await userEvent.click(screen.getByRole("radio", { name: "Calendar" }));
     expect(screen.getByRole("radio", { name: "Calendar" })).toBeChecked();
     expect(screen.getAllByRole("link", { name: "New capsule" })).toHaveLength(1);
+  });
+
+  it("goes back from the calendar to the list", async () => {
+    mockApi(user("admin"));
+    render(
+      <MemoryRouter initialEntries={["/capsules"]}>
+        <App />
+        <BackButton />
+      </MemoryRouter>,
+    );
+    await userEvent.click(await screen.findByRole("radio", { name: "Calendar" }));
+    expect(screen.getByRole("radio", { name: "Calendar" })).toBeChecked();
+    await userEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(screen.getByRole("radio", { name: "List" })).toBeChecked();
   });
 
   it("redirects the old homepage URL to Pages", async () => {

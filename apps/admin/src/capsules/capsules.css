@@ -141,6 +141,14 @@
       color: var(--color-primary-active);
     }
   }
+  /* Seven narrow columns: a wrapped title breaks letter by letter, so truncate it. */
+  @media (max-width: 40rem) {
+    a.kc-cal__capsule {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+  }
   a.kc-cal__capsule--published {
     background: color-mix(in srgb, var(--color-sage) 22%, var(--color-surface));
     color: var(--color-text);
