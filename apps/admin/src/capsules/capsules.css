@@ -141,13 +141,35 @@
       color: var(--color-primary-active);
     }
   }
-  /* Seven narrow columns: a wrapped title breaks letter by letter, so truncate it. */
-  @media (max-width: 40rem) {
-    a.kc-cal__capsule {
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
-    }
+  .kc-cal__agenda {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .kc-cal__agenda-item {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+    grid-auto-flow: row;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+  }
+  .kc-cal__agenda-move {
+    grid-column: 2 / -1;
+    justify-self: start;
+  }
+  .kc-cal__agenda-day {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+  .kc-cal__agenda-title {
+    overflow-wrap: anywhere;
   }
   a.kc-cal__capsule--published {
     background: color-mix(in srgb, var(--color-sage) 22%, var(--color-surface));
@@ -161,6 +183,67 @@
   a.kc-cal__capsule--draft {
     background: var(--color-sandstone);
     color: var(--color-gold-text-tint);
+  }
+  /* Seven narrow columns cannot show a title: each capsule becomes a status dot, and the
+     titles are listed under the grid. */
+  @media (max-width: 47.99rem) {
+    .kc-cal__day {
+      min-block-size: 3.5rem;
+      padding: var(--space-1);
+      align-items: center;
+    }
+    .kc-cal__item {
+      flex-direction: row;
+      justify-content: center;
+    }
+    a.kc-cal__capsule {
+      inline-size: 0.875rem;
+      block-size: 0.875rem;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      position: relative;
+    }
+    /* Keeps the touch target at 44px while the dot stays small. */
+    a.kc-cal__capsule::after {
+      content: "";
+      position: absolute;
+      inset: -0.875rem;
+    }
+    .kc-cal__title,
+    .kc-cal__move,
+    .kc-cal__hint {
+      display: none;
+    }
+    .kc-cal__day {
+      position: relative;
+    }
+    /* An empty day is one tap target: a "+" that opens a new capsule on that day. */
+    a.kc-cal__add {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-block-end: var(--space-1);
+    }
+    .kc-cal__add-label {
+      font-size: 0;
+    }
+    .kc-cal__add-label::before {
+      content: "+";
+      font-size: 1.125rem;
+      line-height: 1;
+    }
+    a.kc-cal__capsule--published {
+      background: var(--color-sage);
+    }
+    a.kc-cal__capsule--scheduled {
+      background: var(--color-primary);
+    }
+    a.kc-cal__capsule--draft {
+      background: var(--color-gold);
+    }
   }
   .kc-cal__move {
     align-self: flex-start;

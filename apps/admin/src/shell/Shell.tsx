@@ -72,30 +72,32 @@ export function Shell() {
         aria-label="Main"
         inert={phone && !open}
       >
-        {siteUrl ? (
-          <a
-            className="kc-admin__brand"
-            href={siteUrl}
-            aria-label="Kingdom Capstone Outreach Ministries site"
-          >
-            {brand}
-          </a>
-        ) : (
-          <div className="kc-admin__brand">{brand}</div>
-        )}
-        <nav>
-          {navFor(user.role).map((item) => (
-            <NavLink
-              key={item.path}
-              to={item.path}
-              end={item.path === "/"}
-              className="kc-admin__link"
+        <div className="kc-admin__side-inner">
+          {siteUrl ? (
+            <a
+              className="kc-admin__brand"
+              href={siteUrl}
+              aria-label="Kingdom Capstone Outreach Ministries site"
             >
-              {item.label}
-              {item.path === "/inbox" && <CountBadge count={unread} label="unread messages" />}
-            </NavLink>
-          ))}
-        </nav>
+              {brand}
+            </a>
+          ) : (
+            <div className="kc-admin__brand">{brand}</div>
+          )}
+          <nav>
+            {navFor(user.role).map((item) => (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                end={item.path === "/"}
+                className="kc-admin__link"
+              >
+                {item.label}
+                {item.path === "/inbox" && <CountBadge count={unread} label="unread messages" />}
+              </NavLink>
+            ))}
+          </nav>
+        </div>
       </aside>
       {open && <div className="kc-admin__scrim" onClick={closeDrawer} aria-hidden="true" />}
       <div className="kc-admin__main">

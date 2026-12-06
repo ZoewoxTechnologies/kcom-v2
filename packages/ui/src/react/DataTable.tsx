@@ -132,6 +132,8 @@ export interface DataTableColumn<T> {
   sortable?: boolean;
   align?: "start" | "end";
   width?: string;
+  /** Hides the column at phone width so the table fits without sideways scrolling. */
+  hideOnPhone?: boolean;
 }
 
 export interface DataTableSelection<T> {
@@ -220,7 +222,10 @@ export function DataTable<T>({
         ? col.accessor(row)
         : (row as Record<string, ReactNode>)[col.key];
   const alignClass = (col: DataTableColumn<T>) =>
-    col.align === "end" ? "kc-table__num" : undefined;
+    [col.align === "end" && "kc-table__num", col.hideOnPhone && "kc-table__phone-hide"]
+      .filter(Boolean)
+      .join(" ") || undefined;
+  const fitsPhone = columns.some((c) => c.hideOnPhone);
   const onKey = (event: KeyboardEvent<HTMLTableRowElement>, row: T) => {
     if (event.target !== event.currentTarget) return;
     if (event.key === "Enter" || event.key === " ") {
@@ -232,7 +237,7 @@ export function DataTable<T>({
   return (
     <TableWrap scroll={scroll}>
       <div className="kc-table-scroll">
-        <table className="kc-table">
+        <table className="kc-table" data-fit-phone={fitsPhone ? "true" : undefined}>
           <caption className="kc-table__caption">{caption}</caption>
           <thead>
             <tr>

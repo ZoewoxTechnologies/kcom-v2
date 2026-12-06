@@ -6,6 +6,10 @@
     gap: var(--space-4);
     min-inline-size: 0;
   }
+  a.kc-home__back {
+    align-self: flex-start;
+    color: var(--color-primary);
+  }
   .kc-home__head {
     display: flex;
     align-items: center;

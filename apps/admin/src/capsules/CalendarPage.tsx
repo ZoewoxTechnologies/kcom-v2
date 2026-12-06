@@ -5,6 +5,7 @@ import { can } from "@kcom/permissions";
 import { Badge, Banner, Button, Dialog, DialogActions, TextField, useToast } from "@kcom/ui";
 import { ApiError } from "../api/client";
 import { useAuth } from "../auth/AuthProvider";
+import { useIsPhone } from "../shell/useIsPhone";
 import { capsuleEditPath, rescheduleCapsule, useCapsules } from "./api";
 import type { CapsuleSummary } from "./api";
 import {
@@ -51,6 +52,7 @@ export function CalendarPage() {
   const [moving, setMoving] = useState<CapsuleSummary | null>(null);
   const [moveDay, setMoveDay] = useState("");
   const [moveError, setMoveError] = useState<string | null>(null);
+  const phone = useIsPhone();
   const today = lagosDay(new Date());
   const minDay = firstSchedulableDay();
 
@@ -189,8 +191,11 @@ export function CalendarPage() {
                         onDragStart={() => setDragId(c.id)}
                         onDragEnd={() => setDragId(null)}
                         title={`${c.title} (${c.status})`}
+                        // Phones show a dot here; the agenda list below carries the real links.
+                        aria-hidden={phone || undefined}
+                        tabIndex={phone ? -1 : undefined}
                       >
-                        {c.title}
+                        <span className="kc-cal__title">{c.title}</span>
                         <span className="kc-visually-hidden"> — {c.status}</span>
                       </Link>
                       {canMove && c.status === "scheduled" && (
@@ -210,7 +215,7 @@ export function CalendarPage() {
                   ))}
                   {addable && (
                     <Link className="kc-cal__add" to={newCapsulePath(day)}>
-                      + Add
+                      <span className="kc-cal__add-label">+ Add</span>
                       <span className="kc-visually-hidden"> capsule on {fullDayLabel(day)}</span>
                     </Link>
                   )}
@@ -220,6 +225,35 @@ export function CalendarPage() {
           </div>
         ))}
       </div>
+      {phone && (
+        <ul className="kc-cal__agenda" aria-label={`Capsules in ${monthLabel(month)}`}>
+          {capsules
+            .slice()
+            .sort((a, b) => a.publishAt.localeCompare(b.publishAt))
+            .map((c) => (
+              <li key={c.id} className="kc-cal__agenda-item">
+                <span className="kc-cal__agenda-day">{shortDayLabel(lagosDay(c.publishAt))}</span>
+                <Link to={capsuleEditPath(c.id)} className="kc-cal__agenda-title">
+                  {c.title}
+                </Link>
+                <Badge variant={c.status}>{cap(c.status)}</Badge>
+                {canMove && c.status === "scheduled" && (
+                  <Button
+                    variant="tertiary"
+                    className="kc-cal__agenda-move"
+                    aria-label={`Move ${c.title} to date`}
+                    onClick={() => {
+                      setMoving(c);
+                      setMoveDay(lagosDay(c.publishAt));
+                    }}
+                  >
+                    Move to date
+                  </Button>
+                )}
+              </li>
+            ))}
+        </ul>
+      )}
       {moving && (
         <Dialog
           open

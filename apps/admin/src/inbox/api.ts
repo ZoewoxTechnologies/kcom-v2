@@ -36,4 +36,4 @@ export const setMessageStatus = (id: string, status: MessageStatus) =>
   call<ContactMessage>(`/${id}`, { method: "PATCH", body: JSON.stringify({ status }) });
 
 export const fetchUnreadCount = () =>
-  call<{ unread: number }>("/unread-count").then((r) => r.unread);
+  call<{ unread: number }>("/unread-count").then((r) => r.unread ?? 0);

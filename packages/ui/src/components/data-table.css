@@ -207,6 +207,22 @@
     }
   }
 
+  /* Columns marked hideOnPhone drop out, and the table then fits the screen. */
+  @media (max-width: 47.99rem) {
+    .kc-table .kc-table__phone-hide {
+      display: none;
+    }
+    .kc-table[data-fit-phone] {
+      min-inline-size: 0;
+
+      th,
+      td {
+        padding-inline: var(--space-2);
+        overflow-wrap: anywhere;
+      }
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .kc-table tbody tr {
       transition-duration: 0.01ms;
