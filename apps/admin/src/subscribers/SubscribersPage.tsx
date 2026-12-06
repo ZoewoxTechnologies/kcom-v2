@@ -4,6 +4,7 @@ import {
   Banner,
   Button,
   DataTable,
+  usePageSize,
   formatDate,
   SegmentedControl,
   SkeletonRows,
@@ -16,7 +17,6 @@ import { useAuth } from "../auth/AuthProvider";
 import {
   exportSubscribers,
   listSubscribers,
-  PAGE_SIZE,
   type SubscriberPage,
   type SubscriberRecord,
   type SubscriberSortKey,
@@ -42,6 +42,7 @@ export function SubscribersPage() {
   const [q, setQ] = useState("");
   const [status, setStatus] = useState<StatusFilter>("all");
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = usePageSize("subscribers");
   const [sort, setSort] = useState<DataTableSort | null>({
     key: "joined",
     direction: "descending",
@@ -70,6 +71,7 @@ export function SubscribersPage() {
       const next = await listSubscribers(
         { q, status: status === "all" ? "" : status },
         page,
+        pageSize,
         {
           key: (sort?.key ?? "joined") as SubscriberSortKey,
           direction: (sort?.direction ?? "descending") === "ascending" ? "asc" : "desc",
@@ -81,7 +83,7 @@ export function SubscribersPage() {
     } catch {
       if (!controller.signal.aborted) setFailed(true);
     }
-  }, [q, status, page, sort]);
+  }, [q, status, page, pageSize, sort]);
   useEffect(() => {
     void load();
     return () => latest.current?.abort();
@@ -180,7 +182,14 @@ export function SubscribersPage() {
             setSort(s);
             setPage(1);
           }}
-          pagination={{ page, pageSize: PAGE_SIZE, total: data.total, onPageChange: setPage }}
+          scroll="contained"
+          pagination={{
+            page,
+            pageSize,
+            total: data.total,
+            onPageChange: setPage,
+            onPageSizeChange: setPageSize,
+          }}
           emptyTitle={filtered ? "No subscribers match" : "No subscribers yet"}
           emptyMessage={
             filtered

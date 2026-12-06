@@ -126,6 +126,13 @@ describe("GET /admin/subscribers", () => {
     expect(paged.total).toBe(3);
   });
 
+  it("accepts page sizes up to 100 and rejects larger or empty ones", async () => {
+    await seedMany();
+    expect((await req("?limit=100", editor)).status).toBe(200);
+    expect((await req("?limit=101", editor)).status).toBe(400);
+    expect((await req("?limit=0", editor)).status).toBe(400);
+  });
+
   it("treats % in the search text literally", async () => {
     await seedMany();
     const body = await json(await req("?q=%25", editor));
