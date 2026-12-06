@@ -1,10 +1,7 @@
 import { useId } from "react";
-import type {
-  InputHTMLAttributes,
-  ReactNode,
-  SelectHTMLAttributes,
-  TextareaHTMLAttributes,
-} from "react";
+import type { InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from "react";
+import { Select } from "./Select";
+import type { SelectProps } from "./Select";
 
 const cx = (...parts: (string | false | undefined)[]) => parts.filter(Boolean).join(" ");
 
@@ -146,8 +143,9 @@ export function TextareaField({
 }
 
 export type SelectFieldProps = FieldChrome &
-  Omit<SelectHTMLAttributes<HTMLSelectElement>, "size"> & { size?: ControlSize };
+  Omit<SelectProps, "id" | "aria-describedby" | "aria-invalid" | "aria-required">;
 
+/** Labelled custom select. Lists above the search threshold become searchable. */
 export function SelectField({
   label,
   help,
@@ -156,8 +154,6 @@ export function SelectField({
   optional,
   className,
   required,
-  size = "md",
-  children,
   ...rest
 }: SelectFieldProps) {
   return (
@@ -170,18 +166,7 @@ export function SelectField({
       required={required}
       className={className}
     >
-      {(control) => (
-        <div className="kc-select">
-          <select
-            {...rest}
-            {...control}
-            required={required}
-            className={cx("kc-select__control", size !== "md" && `kc-select__control--${size}`)}
-          >
-            {children}
-          </select>
-        </div>
-      )}
+      {(control) => <Select {...rest} {...control} required={required} />}
     </Field>
   );
 }

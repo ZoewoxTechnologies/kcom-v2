@@ -6,6 +6,7 @@ import { ToastProvider } from "@kcom/ui";
 import { EventsPage, formatEventDates } from "./EventsPage";
 import type { UserRole } from "@kcom/permissions";
 import type { EventRecord } from "./api";
+import { chooseOption } from "../test-select";
 
 const future = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString();
 const make = (over: Partial<EventRecord>): EventRecord => ({
@@ -181,7 +182,7 @@ describe("EventsPage", () => {
     expect(await within(dialog).findByText(/starting with https/)).toBeInTheDocument();
     await fill(within(dialog).getByLabelText(/Also online/), "https://example.org/live");
     await fill(within(dialog).getByLabelText(/Programme/), "Fri · 6 p.m. · Opening");
-    await userEvent.selectOptions(within(dialog).getByLabelText(/Related blog post/), "p1");
+    await chooseOption(userEvent, within(dialog).getByLabelText(/Related blog post/), "p1");
     await userEvent.click(within(dialog).getByRole("button", { name: "Publish" }));
     await waitFor(() => expect(calls.find((c) => c.method === "PATCH")).toBeTruthy());
     expect(calls.find((c) => c.method === "PATCH")!.body).toMatchObject({

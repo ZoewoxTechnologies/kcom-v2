@@ -9,6 +9,13 @@ const columns = {
 const column = { display: "flex", flexDirection: "column", gap: "1rem" } as const;
 
 /** Every form field state, for visual review. */
+const demoSeries = [
+  "The Renewed Mind",
+  "Walking in Love",
+  "Faith Under Pressure",
+  "Grace Abounding",
+];
+
 export function FormFieldsDemo() {
   return (
     <section aria-label="Form fields demo" style={columns}>
@@ -37,6 +44,14 @@ export function FormFieldsDemo() {
         <SelectField label="Topic">
           <option>Prayer request</option>
           <option>Question</option>
+        </SelectField>
+        <SelectField label="Searchable select (more than 15 options)" size="sm" defaultValue="s7">
+          <option value="">All series</option>
+          {Array.from({ length: 40 }, (_, i) => (
+            <option key={i} value={`s${i + 1}`}>
+              {demoSeries[i % demoSeries.length]} {Math.floor(i / demoSeries.length) + 1}
+            </option>
+          ))}
         </SelectField>
         <SelectField label="Select with error" error="Pick a topic.">
           <option>Choose…</option>

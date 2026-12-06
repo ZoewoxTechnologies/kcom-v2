@@ -25,6 +25,8 @@ export type {
   ChoiceProps,
   FieldsetProps,
 } from "./react/Field";
+export { Select, DEFAULT_SEARCH_THRESHOLD } from "./react/Select";
+export type { SelectChangeEvent, SelectOption, SelectProps, SelectSize } from "./react/Select";
 export { Avatar, initialsOf } from "./react/Avatar";
 export type { AvatarProps, AvatarSize } from "./react/Avatar";
 export { Badge } from "./react/Badge";

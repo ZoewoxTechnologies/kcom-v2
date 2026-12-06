@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { ToastProvider } from "@kcom/ui";
 import { InboxPage, replyHref } from "./InboxPage";
 import type { ContactMessage } from "./api";
+import { chooseOption } from "../test-select";
 
 const make = (over: Partial<ContactMessage>): ContactMessage => ({
   id: "1",
@@ -79,7 +80,7 @@ describe("InboxPage", () => {
     await waitFor(() => expect(rows()).toHaveLength(1));
     expect(calls.at(-1)!.url.searchParams.get("status")).toBe("read");
     await userEvent.click(screen.getByRole("radio", { name: "All" }));
-    await userEvent.selectOptions(screen.getByLabelText("Topic"), "prayer");
+    await chooseOption(userEvent, screen.getByLabelText("Topic"), "prayer");
     await waitFor(() => expect(rows()).toHaveLength(1));
     expect(calls.at(-1)!.url.searchParams.get("topic")).toBe("prayer");
   });
