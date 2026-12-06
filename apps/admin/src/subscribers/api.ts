@@ -22,8 +22,6 @@ export interface SubscriberPage {
   counts: Record<SubscriberStatus, number>;
 }
 
-export const PAGE_SIZE = 25;
-
 const filterParams = ({ q, status }: SubscriberFilters) => {
   const params = new URLSearchParams();
   if (q.trim()) params.set("q", q.trim());
@@ -34,12 +32,13 @@ const filterParams = ({ q, status }: SubscriberFilters) => {
 export function listSubscribers(
   filters: SubscriberFilters,
   page: number,
+  pageSize: number,
   sort: { key: SubscriberSortKey; direction: "asc" | "desc" },
   signal?: AbortSignal,
 ) {
   const params = filterParams(filters);
-  params.set("limit", String(PAGE_SIZE));
-  params.set("offset", String((page - 1) * PAGE_SIZE));
+  params.set("limit", String(pageSize));
+  params.set("offset", String((page - 1) * pageSize));
   params.set("sort", sort.key);
   params.set("dir", sort.direction);
   return apiJson<SubscriberPage>(`/admin/subscribers?${params}`, { signal });

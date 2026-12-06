@@ -89,6 +89,8 @@ describe("admin contact inbox", () => {
     expect(page.items.map((m) => m.name)).toEqual(["prayer", "oldest"]);
     expect(page.total).toBe(4);
     expect((await call("?limit=0", admin)).status).toBe(400);
+    expect((await call("?limit=100", admin)).status).toBe(200);
+    expect((await call("?limit=101", admin)).status).toBe(400);
   });
 
   it("filters by status and topic", async () => {
