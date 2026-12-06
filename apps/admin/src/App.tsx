@@ -3,7 +3,7 @@ import { Route, Routes } from "react-router";
 import { MotionConfig } from "motion/react";
 import { ToastProvider } from "@kcom/ui";
 import { AuthProvider } from "./auth/AuthProvider";
-import { RequireAuth, RequirePermission } from "./auth/guards";
+import { RequireAuth, RequirePermission, RequireSignedOut } from "./auth/guards";
 import { navItems } from "./shell/nav";
 import { Shell } from "./shell/Shell";
 import { DashboardPage } from "./pages/DashboardPage";
@@ -50,7 +50,11 @@ export function App() {
       <ToastProvider>
         <AuthProvider>
           <Routes>
-            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            {/* Sign-in sends a signed-in user on by itself, to the page they asked for.
+                Reset-password stays open: it comes from an emailed reset or invite link. */}
+            <Route element={<RequireSignedOut />}>
+              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            </Route>
             <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="/sign-in" element={<SignInPage />} />
             {import.meta.env.DEV && <Route path="/demo" element={<DemoPage />} />}

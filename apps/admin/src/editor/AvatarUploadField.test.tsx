@@ -22,16 +22,53 @@ function setup(overrides: Partial<Parameters<typeof AvatarUploadField>[0]> = {})
 const fileInput = () => screen.getByLabelText<HTMLInputElement>("Profile photo");
 
 describe("AvatarUploadField", () => {
-  it("shows initials and only Change photo when there is no photo", async () => {
+  it("shows initials and a pencil that opens the file picker when there is no photo", async () => {
     setup();
     expect(await screen.findByRole("img", { name: "Grace Hopper" })).toHaveTextContent("GH");
-    expect(screen.getByRole("button", { name: "Change photo" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Remove" })).toBeNull();
+    const pencil = screen.getByRole("button", { name: "Edit photo" });
+    expect(pencil).not.toHaveAttribute("aria-haspopup");
+    expect(screen.queryByRole("menuitem", { hidden: true })).toBeNull();
+    const click = vi.spyOn(fileInput(), "click");
+    await userEvent.click(pencil);
+    expect(click).toHaveBeenCalledOnce();
   });
 
-  it("offers Remove when there is a photo", () => {
+  it("gives the file rules in the pencil's tooltip when there is no menu", async () => {
+    setup();
+    await userEvent.hover(screen.getByRole("button", { name: "Edit photo" }));
+    expect(screen.getByRole("tooltip")).toHaveTextContent("PNG, JPEG or WebP, up to 5 MB.");
+  });
+
+  it("opens a menu to upload or remove when there is a photo, with the file rules", () => {
     setup({ src: PHOTO });
-    expect(screen.getByRole("button", { name: "Remove" })).toBeInTheDocument();
+    const pencil = screen.getByRole("button", { name: "Edit photo" });
+    expect(pencil).toHaveAttribute("aria-haspopup", "menu");
+    expect(
+      screen.getByRole("menuitem", { name: "Upload photo", hidden: true }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("menuitem", { name: "Remove photo", hidden: true }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("menu", { hidden: true })).toHaveTextContent(
+      "PNG, JPEG or WebP, up to 5 MB.",
+    );
+  });
+
+  it("opens the file picker from Upload photo", async () => {
+    setup({ src: PHOTO });
+    const click = vi.spyOn(fileInput(), "click");
+    await userEvent.click(screen.getByRole("menuitem", { name: "Upload photo", hidden: true }));
+    expect(click).toHaveBeenCalledOnce();
+  });
+
+  it("shows Uploading… under the avatar while the upload runs", async () => {
+    let finish!: (url: string) => void;
+    setup({ upload: vi.fn(() => new Promise<string>((r) => (finish = r))) });
+    await userEvent.upload(fileInput(), png());
+    expect(await screen.findByRole("status")).toHaveTextContent("Uploading…");
+    expect(screen.getByRole("button", { name: "Edit photo" })).toBeDisabled();
+    finish(PHOTO);
+    await waitFor(() => expect(screen.queryByRole("status")).toBeNull());
   });
 
   it("uploads a picked file and reports the new URL", async () => {
@@ -50,9 +87,9 @@ describe("AvatarUploadField", () => {
     await userEvent.upload(fileInput(), png(5 * 1024 * 1024 + 1));
     expect(screen.getByRole("alert")).toHaveTextContent("Photo must be 5 MB or smaller.");
     expect(props.upload).not.toHaveBeenCalled();
-    // The error takes the hint's id, so the button's description stays valid.
+    // The pencil is described by the error.
     const describedBy = screen
-      .getByRole("button", { name: "Change photo" })
+      .getByRole("button", { name: "Edit photo" })
       .getAttribute("aria-describedby");
     expect(document.getElementById(describedBy!)).toBe(screen.getByRole("alert"));
   });
@@ -62,19 +99,19 @@ describe("AvatarUploadField", () => {
     await userEvent.upload(fileInput(), png());
     expect(await screen.findByRole("alert")).toHaveTextContent("Couldn’t upload the photo.");
     expect(props.onChange).not.toHaveBeenCalled();
-    expect(screen.getByRole("button", { name: "Change photo" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Edit photo" })).toBeEnabled();
   });
 
   it("removes the photo and reports null", async () => {
     const props = setup({ src: PHOTO });
-    await userEvent.click(screen.getByRole("button", { name: "Remove" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Remove photo", hidden: true }));
     expect(props.remove).toHaveBeenCalledOnce();
     await waitFor(() => expect(props.onChange).toHaveBeenCalledWith(null));
   });
 
   it("shows an error when removal fails", async () => {
     const props = setup({ src: PHOTO, remove: vi.fn(async () => Promise.reject(new Error())) });
-    await userEvent.click(screen.getByRole("button", { name: "Remove" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Remove photo", hidden: true }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Couldn’t remove the photo.");
     expect(props.onChange).not.toHaveBeenCalled();
   });

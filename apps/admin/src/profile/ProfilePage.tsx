@@ -70,7 +70,7 @@ export function DetailsCard() {
       >
         <div className="kc-profile__who">
           <span className="kc-profile__name">{user.name}</span>
-          <Tag>{capitalise(user.role)}</Tag>
+          <Tag className="kc-profile__role">{capitalise(user.role)}</Tag>
         </div>
       </AvatarUploadField>
       {failed && <Banner variant="danger">We couldn&rsquo;t save your details. Try again.</Banner>}

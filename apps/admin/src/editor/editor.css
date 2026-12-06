@@ -91,19 +91,66 @@
     font-size: 0.875rem;
     color: var(--color-banner-danger-icon);
   }
+  /* Avatar with a pencil on its edge; status and errors line up under the avatar. */
   .kc-avatar-field {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
-    gap: var(--space-3);
+    column-gap: var(--space-4);
+    row-gap: var(--space-2);
+  }
+  .kc-avatar-field__avatar {
+    position: relative;
+    inline-size: max-content;
+  }
+  .kc-avatar-field__edit-wrap {
+    position: absolute;
+    inset-block-end: -0.25rem;
+    inset-inline-end: -0.25rem;
+
+    /* Grow the tooltip away from the avatar's left edge so it stays on screen. */
+    .kc-tooltip__bubble {
+      inset-inline-start: 0;
+      inset-inline-end: auto;
+    }
+
+    /* The open menu replaces the tooltip. */
+    &:has([aria-expanded="true"]) .kc-tooltip__bubble {
+      display: none;
+    }
+  }
+  .kc-avatar-field .kc-btn.kc-avatar-field__edit {
+    --kc-btn-height: 1.75rem;
+    --kc-btn-pad: 0;
+
+    inline-size: 1.75rem;
+    min-inline-size: 0;
+    min-block-size: 0;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--color-surface);
+
+    &:not(:hover, :active) {
+      --kc-btn-bg: var(--color-surface);
+    }
+
+    /* 44px touch target in both directions. */
+    &::after {
+      inset: -0.5rem;
+    }
+
+    &:focus-visible {
+      box-shadow: var(--focus-ring);
+    }
   }
   .kc-avatar-field__body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
+    min-inline-size: 0;
   }
-  .kc-avatar-field__actions {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
+  .kc-avatar-field__status {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  .kc-avatar-field__caption {
+    margin: 0;
+    padding: var(--space-1) var(--space-3) var(--space-2);
   }
 }

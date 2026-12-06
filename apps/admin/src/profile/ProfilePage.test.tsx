@@ -128,10 +128,12 @@ describe("Profile photo", () => {
     const fetchMock = mockApi({ "/admin/profile/photo": ok({ image: PHOTO }) });
     renderProfile();
     const c = await card(/your details/i);
-    expect(within(c).queryByRole("button", { name: "Remove" })).toBeNull();
+    expect(within(c).queryByRole("menuitem", { name: "Remove photo", hidden: true })).toBeNull();
     const file = new File(["x"], "me.png", { type: "image/png" });
     await userEvent.upload(within(c).getByLabelText("Profile photo"), file);
-    expect(await within(c).findByRole("button", { name: "Remove" })).toBeInTheDocument();
+    expect(
+      await within(c).findByRole("menuitem", { name: "Remove photo", hidden: true }),
+    ).toBeInTheDocument();
     const call = fetchMock.mock.calls.find(([url]) =>
       String(url).endsWith("/admin/profile/photo"),
     )!;
@@ -149,8 +151,10 @@ describe("Profile photo", () => {
     });
     renderProfile();
     const c = await card(/your details/i);
-    await userEvent.click(within(c).getByRole("button", { name: "Remove" }));
-    await waitFor(() => expect(within(c).queryByRole("button", { name: "Remove" })).toBeNull());
+    await userEvent.click(within(c).getByRole("menuitem", { name: "Remove photo", hidden: true }));
+    await waitFor(() =>
+      expect(within(c).queryByRole("menuitem", { name: "Remove photo", hidden: true })).toBeNull(),
+    );
     const call = fetchMock.mock.calls.find(([url]) =>
       String(url).endsWith("/admin/profile/photo"),
     )!;
