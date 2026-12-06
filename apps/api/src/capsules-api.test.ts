@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { lagosMonth, lagosMonthRange } from "@kcom/content";
 import { capsules } from "@kcom/db";
 import { createTestDb } from "@kcom/db/test-db";
 import { createApp } from "./app.js";
@@ -127,6 +128,32 @@ describe("admin capsule CRUD", () => {
       (await call("/admin/capsules?from=2026-12-01T00:00:00Z&to=2026-11-01T00:00:00Z", editor))
         .status,
     ).toBe(400);
+  });
+
+  it("counts live published capsules, and those from the current Lagos month", async () => {
+    const now = new Date();
+    const day = 24 * 3600 * 1000;
+    const [monthStart] = lagosMonthRange(lagosMonth(now));
+    const mk = (slug: string, status: "draft" | "scheduled" | "published", publishAt: Date) => ({
+      title: slug,
+      slug,
+      body: doc("b"),
+      status,
+      publishAt,
+    });
+    await db
+      .insert(capsules)
+      .values([
+        mk("this-month", "published", new Date(monthStart.getTime() + 1000)),
+        mk("last-month", "published", new Date(monthStart.getTime() - 1000)),
+        mk("older", "published", new Date(monthStart.getTime() - 40 * day)),
+        mk("draft", "draft", new Date(monthStart.getTime() + 2000)),
+        mk("scheduled", "scheduled", new Date(now.getTime() + 5 * day)),
+      ]);
+    const res = await call("/admin/capsules/count", editor);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ published: 3, publishedThisMonth: 1 });
+    expect((await call("/admin/capsules/count", null)).status).toBe(401);
   });
 
   it("404s on unknown ids and 400s on malformed ones", async () => {

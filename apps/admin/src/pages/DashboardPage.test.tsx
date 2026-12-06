@@ -34,6 +34,8 @@ function mockApi(data: {
       if (url.includes("/admin/activity")) return json({ items: data.activity ?? [] });
       if (url.includes("/admin/subscribers/count"))
         return json({ confirmed: 1284, addedThisMonth: 36 });
+      if (url.includes("/admin/capsules/count"))
+        return json({ published: 1240, publishedThisMonth: 18 });
       if (url.includes("/admin/events/upcoming"))
         return json(data.events ?? { total: 0, next: null });
       const all = data.capsules ?? [];
@@ -86,6 +88,10 @@ describe("dashboard", () => {
     renderPage();
     expect(await screen.findByText("1,284")).toBeTruthy();
     expect(screen.getByText("+36 this month")).toBeTruthy();
+    expect(screen.getByText("Published capsules")).toBeTruthy();
+    expect(screen.getByText("1,240")).toBeTruthy();
+    expect(screen.getByText("18 this month")).toBeTruthy();
+    expect(screen.queryByText("Tomorrow’s Capsule")).toBeNull();
     expect(screen.getByText("Grace A. subscribed")).toBeTruthy();
     expect(screen.getByText("09:12")).toBeTruthy();
     expect(screen.getByText("Yesterday")).toBeTruthy();
@@ -127,7 +133,7 @@ describe("dashboard", () => {
   it("shows an error in every panel when everything fails, without crashing the page", async () => {
     mockApi({ fail: true });
     renderPage();
-    expect(await screen.findAllByRole("alert")).toHaveLength(6);
+    expect(await screen.findAllByRole("alert")).toHaveLength(7);
     expect(screen.getByRole("heading", { name: /Good (morning|afternoon|evening)/ })).toBeTruthy();
     expect(screen.getByRole("link", { name: "New capsule" })).toBeTruthy();
   });
@@ -153,6 +159,25 @@ describe("dashboard", () => {
     expect((await screen.findByRole("alert")).textContent).toContain("Could not be loaded");
     expect(await screen.findByText(/No drafts/)).toBeTruthy();
     expect(screen.getByText("Nothing yet.")).toBeTruthy();
+  });
+
+  it("breaks only the published tile when its count fails, keeping the heads-up", async () => {
+    mockApi({ failing: ["/admin/capsules/count"] });
+    renderPage();
+    expect((await screen.findByRole("alert")).textContent).toContain("Could not be loaded");
+    expect(await screen.findByRole("link", { name: "Write it now" })).toBeTruthy();
+  });
+
+  it("shows an inline error with retry when tomorrow's capsule cannot be checked", async () => {
+    mockApi({ failing: ["/admin/capsules?"] });
+    renderPage();
+    expect((await screen.findAllByText("Couldn’t check tomorrow’s capsule."))[0]).toBeTruthy();
+    expect(screen.queryByText(/isn’t written yet/)).toBeNull();
+    // The endpoint recovers; retry shows the heads-up.
+    mockApi({});
+    fireEvent.click(screen.getAllByRole("button", { name: "Try again" })[0]!);
+    expect(await screen.findByRole("link", { name: "Write it now" })).toBeTruthy();
+    expect(screen.queryByText("Couldn’t check tomorrow’s capsule.")).toBeNull();
   });
 
   it("retries just the failed panel", async () => {

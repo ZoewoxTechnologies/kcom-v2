@@ -1,13 +1,14 @@
 import { useCallback, useState } from "react";
 import { Link } from "react-router";
-import { Badge, Banner, DEFAULT_TIME_ZONE, formatShortDateYear } from "@kcom/ui";
+import { Badge, Banner, Button, DEFAULT_TIME_ZONE, formatShortDateYear } from "@kcom/ui";
 import { capsuleEditPath, listDrafts } from "../capsules/api";
 import type { CapsuleSummary } from "../capsules/api";
 import { addDays, lagosDay, shortDayLabel } from "../capsules/days";
-import { AsyncPanel, AsyncTile } from "../dashboard/Async";
+import { Async, AsyncPanel, AsyncTile } from "../dashboard/Async";
 import {
   loadActivity,
   loadCapsulesOn,
+  loadPublished,
   loadSubscribers,
   loadUpcomingCapsules,
 } from "../dashboard/api";
@@ -40,8 +41,9 @@ export function DashboardPage() {
 
       <div className="kc-dash__stats">
         <SubscribersTile />
-        <TomorrowTile tomorrow={tomorrow} />
+        <PublishedTile />
         <EventsTile />
+        <TomorrowNotice tomorrow={tomorrow} />
       </div>
       <div className="kc-dash__panels">
         <ComingUpPanel today={today} />
@@ -65,14 +67,41 @@ function SubscribersTile() {
   );
 }
 
-/** The tile, plus a heads-up spanning the stats row when tomorrow's capsule is not written. */
-function TomorrowTile({ tomorrow }: { tomorrow: string }) {
+function PublishedTile() {
+  return (
+    <AsyncTile label="Published capsules" load={loadPublished}>
+      {(p) => (
+        <>
+          <span className="kc-stat__value">{p.published.toLocaleString("en")}</span>
+          <span className="kc-stat__note">{`${p.publishedThisMonth.toLocaleString("en")} this month`}</span>
+        </>
+      )}
+    </AsyncTile>
+  );
+}
+
+/** A heads-up spanning the stats row when tomorrow's capsule is not written, or that it could not be checked. */
+function TomorrowNotice({ tomorrow }: { tomorrow: string }) {
   const load = useCallback(() => loadCapsulesOn(tomorrow), [tomorrow]);
   return (
-    <AsyncTile
-      label="Tomorrow’s Capsule"
+    <Async
       load={load}
-      after={(capsules) =>
+      loading={null}
+      error={(retry) => (
+        <Banner
+          variant="danger"
+          className="kc-dash__notice"
+          action={
+            <Button variant="tertiary" size="sm" onClick={retry}>
+              Try again
+            </Button>
+          }
+        >
+          Couldn’t check tomorrow’s capsule.
+        </Banner>
+      )}
+    >
+      {(capsules) =>
         capsules.length === 0 && (
           <Banner
             className="kc-dash__notice"
@@ -87,16 +116,7 @@ function TomorrowTile({ tomorrow }: { tomorrow: string }) {
           </Banner>
         )
       }
-    >
-      {(capsules) => (
-        <>
-          <span className="kc-stat__value">
-            {capsules[0] ? cap(capsules[0].status) : "Not yet"}
-          </span>
-          <span className="kc-stat__note">Due by midnight WAT</span>
-        </>
-      )}
-    </AsyncTile>
+    </Async>
   );
 }
 

@@ -1,11 +1,13 @@
 import { Hono } from "hono";
-import { and, count, desc, eq, gte, lt, ne } from "drizzle-orm";
+import { and, count, desc, eq, gte, lt, lte, ne } from "drizzle-orm";
 import { z } from "zod";
 import {
   CAPSULE_LIMITS,
   formatLagosShortDate,
   lagosDate,
   lagosDayRange,
+  lagosMonth,
+  lagosMonthRange,
   nextLagosMidnight,
   slug,
 } from "@kcom/content";
@@ -172,6 +174,19 @@ export function adminCapsuleRoutes(db: CapsuleDb, events: CapsuleEvents) {
         db.select({ total: count() }).from(capsules).where(where),
       ]);
       return c.json({ items: rows.map(present), total: counted?.total ?? 0 });
+    })
+    .get("/count", async (c) => {
+      const now = new Date();
+      const [from, to] = lagosMonthRange(lagosMonth(now));
+      const live = and(eq(capsules.status, "published"), lte(capsules.publishAt, now));
+      const [[total], [month]] = await Promise.all([
+        db.select({ n: count() }).from(capsules).where(live),
+        db
+          .select({ n: count() })
+          .from(capsules)
+          .where(and(live, gte(capsules.publishAt, from), lt(capsules.publishAt, to))),
+      ]);
+      return c.json({ published: total!.n, publishedThisMonth: month!.n });
     })
     .get("/:id", validate("param", idParam), async (c) =>
       c.json(present(await byId(c.req.valid("param").id))),

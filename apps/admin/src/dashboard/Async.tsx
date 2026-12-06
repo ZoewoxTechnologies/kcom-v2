@@ -89,14 +89,11 @@ export function AsyncTile<T>({
   label,
   load,
   children,
-  after,
 }: {
   label: string;
   load: () => Promise<T>;
   /** Renders the inside of the loaded tile. */
   children: (data: T) => ReactNode;
-  /** Renders next to the loaded tile, outside it (for example a notice spanning the row). */
-  after?: (data: T) => ReactNode;
 }) {
   const shell = (body: ReactNode) => (
     <div className="kc-stat">
@@ -128,12 +125,7 @@ export function AsyncTile<T>({
         )
       }
     >
-      {(data) => (
-        <>
-          {shell(children(data))}
-          {after?.(data)}
-        </>
-      )}
+      {(data) => shell(children(data))}
     </Async>
   );
 }

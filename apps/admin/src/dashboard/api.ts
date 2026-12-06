@@ -11,6 +11,11 @@ export interface SubscriberCount {
   addedThisMonth: number;
 }
 
+export interface PublishedCount {
+  published: number;
+  publishedThisMonth: number;
+}
+
 export interface ActivityItem {
   at: string;
   text: string;
@@ -20,6 +25,7 @@ export interface ActivityItem {
 
 /** Each dashboard panel loads its own data, so one failing request only breaks that panel. */
 export const loadSubscribers = () => apiJson<SubscriberCount>("/admin/subscribers/count");
+export const loadPublished = () => apiJson<PublishedCount>("/admin/capsules/count");
 export const loadActivity = () =>
   apiJson<{ items: ActivityItem[] }>("/admin/activity").then((r) => r.items);
 export const loadUpcomingCapsules = (today: DayKey) =>
