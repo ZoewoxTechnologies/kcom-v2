@@ -34,6 +34,8 @@ function mockApi(data: {
       if (url.includes("/admin/activity")) return json({ items: data.activity ?? [] });
       if (url.includes("/admin/subscribers/count"))
         return json({ confirmed: 1284, addedThisMonth: 36 });
+      if (url.includes("/admin/capsules/count"))
+        return json({ published: 1240, publishedThisMonth: 18 });
       if (url.includes("/admin/events/upcoming"))
         return json(data.events ?? { total: 0, next: null });
       const all = data.capsules ?? [];
@@ -86,6 +88,10 @@ describe("dashboard", () => {
     renderPage();
     expect(await screen.findByText("1,284")).toBeTruthy();
     expect(screen.getByText("+36 this month")).toBeTruthy();
+    expect(screen.getByText("Published capsules")).toBeTruthy();
+    expect(screen.getByText("1,240")).toBeTruthy();
+    expect(screen.getByText("18 this month")).toBeTruthy();
+    expect(screen.queryByText("Tomorrow’s Capsule")).toBeNull();
     expect(screen.getByText("Grace A. subscribed")).toBeTruthy();
     expect(screen.getByText("09:12")).toBeTruthy();
     expect(screen.getByText("Yesterday")).toBeTruthy();
@@ -153,6 +159,13 @@ describe("dashboard", () => {
     expect((await screen.findByRole("alert")).textContent).toContain("Could not be loaded");
     expect(await screen.findByText(/No drafts/)).toBeTruthy();
     expect(screen.getByText("Nothing yet.")).toBeTruthy();
+  });
+
+  it("breaks only the published tile when its count fails, keeping the heads-up", async () => {
+    mockApi({ failing: ["/admin/capsules/count"] });
+    renderPage();
+    expect((await screen.findByRole("alert")).textContent).toContain("Could not be loaded");
+    expect(await screen.findByRole("link", { name: "Write it now" })).toBeTruthy();
   });
 
   it("retries just the failed panel", async () => {
