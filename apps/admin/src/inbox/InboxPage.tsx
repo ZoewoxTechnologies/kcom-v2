@@ -9,7 +9,7 @@ import {
   formatDate,
   formatShortDate,
   IconButton,
-  Pagination,
+  TablePagination,
   SegmentedControl,
   SelectField,
   SkeletonRows,
@@ -246,13 +246,13 @@ export function InboxPage() {
                         : "Messages sent from the contact page appear here."
                     }
                   />
-                  {data.total > pageSize && (
-                    <Pagination
-                      page={page}
-                      pageCount={Math.ceil(data.total / pageSize)}
-                      onPageChange={setPage}
-                    />
-                  )}
+                  <TablePagination
+                    page={page}
+                    pageSize={pageSize}
+                    total={data.total}
+                    onPageChange={setPage}
+                    onPageSizeChange={setPageSize}
+                  />
                 </>
               ) : (
                 <DataTable
