@@ -92,9 +92,10 @@ export {
   zoneAbbreviation,
 } from "./lib/friendly-date";
 export type { RelativeOptions, ZoneOptions } from "./lib/friendly-date";
-export { Skeleton, SkeletonCards, SkeletonRows } from "./react/Skeleton";
+export { Skeleton, SkeletonCards, SkeletonForm, SkeletonRows } from "./react/Skeleton";
 export type {
   SkeletonCardsProps,
+  SkeletonFormProps,
   SkeletonProps,
   SkeletonRowsProps,
   SkeletonShape,

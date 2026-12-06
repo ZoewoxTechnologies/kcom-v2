@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Banner, Button, SegmentedControl, SkeletonRows } from "@kcom/ui";
+import { Banner, Button, SegmentedControl, SkeletonForm } from "@kcom/ui";
 import { fetchSettings, saveGroup, type AllSettings, type GroupName } from "./api";
 import { OrderedList, type ListConfig } from "./OrderedList";
 import { SettingsForm, type FieldSpec } from "./SettingsForm";
@@ -113,7 +113,13 @@ export function SettingsPage() {
           Couldn&rsquo;t load settings
         </Banner>
       ) : data === null ? (
-        <SkeletonRows label="Loading settings" rows={5} />
+        <SkeletonForm
+          className="kc-settings__panel"
+          label="Loading settings"
+          fields={4}
+          heading
+          button
+        />
       ) : section === "team" || section === "arms" ? (
         <OrderedList
           key={section}
