@@ -1,10 +1,47 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import SignupState from "../../components/SignupState.astro";
+import { NAME_MAX, submitName } from "../../lib/subscriber-name";
+import { visitorIp } from "../../lib/signup";
+
+// The API's confirm redirect adds a short-lived signed token (?t=) that stands in for the
+// subscriber, so the optional name form never needs their email.
+let token = Astro.url.searchParams.get("t") ?? "";
+let saved: string | undefined;
+let error: string | undefined;
+let value = "";
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData().catch(() => null);
+  const field = (name: string) => {
+    const v = form?.get(name);
+    return typeof v === "string" ? v : "";
+  };
+  token = field("token");
+  value = field("name");
+  let socketAddress: string | undefined;
+  try {
+    socketAddress = Astro.clientAddress;
+  } catch {
+    /* no socket address available */
+  }
+  const result = await submitName(import.meta.env.PUBLIC_API_URL ?? process.env.PUBLIC_API_URL, {
+    token,
+    name: value,
+    clientIp: visitorIp(Astro.request.headers.get("x-forwarded-for"), socketAddress),
+  });
+  if (result.ok) saved = result.name;
+  else {
+    error = result.message;
+    Astro.response.status = result.status;
+  }
+}
+const canAddName = Boolean(token) || saved !== undefined;
 ---
 
 <BaseLayout title="You’re subscribed" current="/subscribe" hideSignup>
   <meta slot="head" name="robots" content="noindex" />
+  <meta slot="head" name="referrer" content="no-referrer" />
   <SignupState tone="success" icon="✓" title="You’re subscribed">
     Welcome. A Capstone Capsule will reach you every day just after midnight.
     <Fragment slot="extra">
@@ -14,11 +51,76 @@ import SignupState from "../../components/SignupState.astro";
       <a class="kc-btn kc-btn--primary kc-btn--md" href="/capsules/today">
         Read today’s Capsule
       </a>
+      {saved !== undefined && (
+        <p class="thanks" role="status">
+          Thanks, {saved}
+        </p>
+      )}
+      {saved === undefined && canAddName && (
+        <form class="name-form" method="post" action="/subscribe/confirmed" novalidate>
+          <input type="hidden" name="token" value={token} />
+          <label class="kc-label" for="subscriber-name">
+            Add your name (optional)
+          </label>
+          <div class="row">
+            <input
+              id="subscriber-name"
+              class="kc-input"
+              name="name"
+              type="text"
+              autocomplete="name"
+              maxlength={NAME_MAX}
+              value={value}
+              aria-invalid={error ? "true" : undefined}
+              aria-describedby={error ? "subscriber-name-error" : undefined}
+            />
+            <button type="submit" class="kc-btn kc-btn--secondary">
+              Save
+            </button>
+          </div>
+          <p class="kc-field__error" id="subscriber-name-error" role="alert" hidden={!error}>
+            {error}
+          </p>
+        </form>
+      )}
     </Fragment>
   </SignupState>
 </BaseLayout>
 <style>
   a.kc-btn {
     color: var(--color-on-primary);
+  }
+  .name-form,
+  .thanks {
+    inline-size: 100%;
+    margin: var(--space-3) 0 0;
+    padding-block-start: var(--space-4);
+    border-block-start: 1px solid var(--color-line);
+  }
+  .name-form {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    text-align: start;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .row .kc-input {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+  .thanks {
+    color: var(--color-muted);
+  }
+  .kc-field__error {
+    margin: 0;
+    font-size: 14px;
+    color: var(--color-error);
+  }
+  .kc-field__error[hidden] {
+    display: none;
   }
 </style>
