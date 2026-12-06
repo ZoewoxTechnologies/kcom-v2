@@ -129,6 +129,24 @@ describe("EventsPage", () => {
     expect(rows()[0]).toHaveTextContent("Old Retreat");
   });
 
+  it("pages the list by the chosen rows-per-page size", async () => {
+    localStorage.clear();
+    store = Array.from({ length: 12 }, (_, i) =>
+      make({
+        id: String(i + 1),
+        title: `Event ${i + 1}`,
+        slug: `e${i + 1}`,
+        startsAt: future(i + 1),
+      }),
+    );
+    setup();
+    await screen.findByText("Event 1");
+    expect(rows()).toHaveLength(12);
+    await chooseOption(userEvent, screen.getByLabelText("Rows"), "10");
+    await waitFor(() => expect(rows()).toHaveLength(10));
+    localStorage.clear();
+  });
+
   it("shows the nothing-selected panel until an event is opened", async () => {
     setup();
     await screen.findByText("Conference");

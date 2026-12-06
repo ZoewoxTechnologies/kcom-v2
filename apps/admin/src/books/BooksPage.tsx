@@ -10,6 +10,7 @@ import {
   TextField,
   Tooltip,
   UnsavedChangesPrompt,
+  usePageSize,
   useToast,
 } from "@kcom/ui";
 import type { DataTableColumn } from "@kcom/ui";
@@ -79,6 +80,8 @@ export function BooksPage() {
   const canWrite = !!user && can(user.role, "content:write");
   const [books, setBooks] = useState<BookRecord[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = usePageSize("books");
   /** "new", a book id, or null when nothing is selected. */
   const [selected, setSelected] = useState<string | "new" | null>(null);
   const guard = useRef<EditorGuard | null>(null);
@@ -105,6 +108,7 @@ export function BooksPage() {
     void load();
   }, [load]);
 
+  const current = Math.min(page, Math.max(1, Math.ceil((books?.length ?? 0) / pageSize)));
   const editing = selected && selected !== "new" ? books?.find((b) => b.id === selected) : null;
 
   const move = async (book: BookRecord, by: -1 | 1) => {
@@ -223,10 +227,17 @@ export function BooksPage() {
             <DataTable
               caption="Books"
               columns={columns}
-              rows={books}
+              rows={books.slice((current - 1) * pageSize, current * pageSize)}
               getRowId={(b) => b.id}
               selectedRowId={editing?.id ?? null}
               onRowClick={(b) => select(b.id)}
+              pagination={{
+                page: current,
+                pageSize,
+                total: books.length,
+                onPageChange: setPage,
+                onPageSizeChange: setPageSize,
+              }}
               emptyTitle="No books yet"
               emptyMessage="Create a book to see it here."
             />
