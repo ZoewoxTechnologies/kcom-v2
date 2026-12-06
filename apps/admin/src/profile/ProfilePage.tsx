@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { Banner, Button, Checkbox, Tag, TextField, useToast } from "@kcom/ui";
+import { Banner, Button, Checkbox, Spinner, Tag, TextField, useToast } from "@kcom/ui";
 import { useAuth } from "../auth/AuthProvider";
 import * as api from "../auth/api";
 import { AvatarUploadField } from "../editor";
@@ -229,7 +229,7 @@ export function SessionsCard({ refreshKey = 0 }: { refreshKey?: number }) {
           Couldn&rsquo;t load your devices
         </Banner>
       ) : sessions === null ? (
-        <p className="kc-profile__muted">Loading devices…</p>
+        <Spinner label="Loading devices" showLabel />
       ) : (
         <ul className="kc-profile__sessions">
           {sessions.map((s) => (

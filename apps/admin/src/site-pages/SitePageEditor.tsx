@@ -6,8 +6,9 @@ import {
   Checkbox,
   IconButton,
   SelectField,
-  TextField,
+  SkeletonRows,
   TextareaField,
+  TextField,
   useToast,
 } from "@kcom/ui";
 import { can } from "@kcom/permissions";
@@ -91,7 +92,12 @@ export function SitePageEditor() {
         <Link to="/pages">Back to pages</Link>
       </section>
     );
-  if (!loaded) return <p className="kc-admin-loading">Loading page…</p>;
+  if (!loaded)
+    return (
+      <div className="kc-admin-loading">
+        <SkeletonRows label="Loading page" rows={5} />
+      </div>
+    );
   return <Editor key={config.slug} config={config} initial={loaded.page} blocks={loaded.blocks} />;
 }
 

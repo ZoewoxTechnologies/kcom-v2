@@ -9,6 +9,7 @@ import { FormFieldsDemo } from "../demo/FormFieldsDemo";
 import { RichTextDemo } from "../demo/RichTextDemo";
 import { ToastDemo } from "../demo/ToastDemo";
 import { BannerDemo } from "../demo/BannerDemo";
+import { LoadingDemo } from "../demo/LoadingDemo";
 
 /** Component demos, public so review screenshots need no sign-in. */
 export function DemoPage() {
@@ -28,6 +29,7 @@ export function DemoPage() {
       <DateTimePickerDemo />
       <ToastDemo />
       <BannerDemo />
+      <LoadingDemo />
     </main>
   );
 }

@@ -39,6 +39,16 @@ export function formatShortDate(
   return fmt(toDate(d), timeZone, { day: "numeric", month: "short" });
 }
 
+/** "12 Nov '26". */
+export function formatShortDateYear(
+  d: Input,
+  { timeZone = viewerTimeZone() }: ZoneOptions = {},
+): string {
+  const date = toDate(d);
+  const year = fmt(date, timeZone, { year: "2-digit" });
+  return `${formatShortDate(date, { timeZone })} '${year}`;
+}
+
 /** "12 Nov 2026", or "12 Nov 2026, 09:12" with `time`. */
 export function formatDate(
   d: Input,

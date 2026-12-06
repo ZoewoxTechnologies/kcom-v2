@@ -22,11 +22,11 @@ export function comingUp(
   });
 }
 
-/** Drafts, soonest day first. */
+/** Drafts, newest publish date first; drafts sharing a date are ordered by id. */
 export const draftsOf = (capsules: CapsuleSummary[]) =>
   capsules
     .filter((c) => c.status === "draft")
-    .sort((a, b) => a.publishAt.localeCompare(b.publishAt));
+    .sort((a, b) => b.publishAt.localeCompare(a.publishAt) || a.id.localeCompare(b.id));
 
 /** "Good morning", "Good afternoon" or "Good evening" by the viewer's own local hour,
     so someone abroad is greeted for their time of day, not Lagos's. */

@@ -2,20 +2,21 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import {
   Badge,
+  Banner,
   Button,
+  Checkbox,
   ConfirmDialog,
-  SegmentedControl,
-  Tooltip,
-  UnsavedChangesPrompt,
   DataTable,
   DateTimePicker,
-  Checkbox,
+  DEFAULT_TIME_ZONE,
+  SegmentedControl,
   SelectField,
+  SkeletonRows,
   TextareaField,
   TextField,
-  DEFAULT_TIME_ZONE,
+  Tooltip,
+  UnsavedChangesPrompt,
   useToast,
-  Banner,
 } from "@kcom/ui";
 import type { DataTableColumn } from "@kcom/ui";
 import { EditorContainer, ImageUploadField, PanelSwap, useDirtyState } from "../editor";
@@ -219,7 +220,7 @@ export function EventsPage() {
               Couldn&rsquo;t load events
             </Banner>
           ) : events === null ? (
-            <p className="kc-events__loading">Loading events…</p>
+            <SkeletonRows label="Loading events" rows={6} />
           ) : (
             <DataTable
               caption="Events"
