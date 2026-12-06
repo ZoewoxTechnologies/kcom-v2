@@ -14,17 +14,12 @@ import {
   SelectField,
   SkeletonRows,
   Tooltip,
+  usePageSize,
   useToast,
 } from "@kcom/ui";
 import type { DataTableColumn } from "@kcom/ui";
 import { contactTopicLabels, contactTopics, type ContactTopic } from "@kcom/db/contact-topics";
-import {
-  listMessages,
-  PAGE_SIZE,
-  setMessageStatus,
-  type ContactMessage,
-  type MessageStatus,
-} from "./api";
+import { listMessages, setMessageStatus, type ContactMessage, type MessageStatus } from "./api";
 import { useIsPhone } from "../shell/useIsPhone";
 import { bumpUnread, refreshUnread } from "./unread";
 
@@ -90,6 +85,7 @@ export function InboxPage() {
   const [status, setStatus] = useState<StatusFilter>("all");
   const [topic, setTopic] = useState<ContactTopic | "">("");
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = usePageSize("inbox");
   const [data, setData] = useState<{ items: ContactMessage[]; total: number } | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -100,13 +96,14 @@ export function InboxPage() {
         await listMessages(
           { status: status === "all" ? undefined : status, topic: topic || undefined },
           page,
+          pageSize,
         ),
       );
       setLoadFailed(false);
     } catch {
       setLoadFailed(true);
     }
-  }, [status, topic, page]);
+  }, [status, topic, page, pageSize]);
   useEffect(() => {
     void load();
   }, [load]);
@@ -249,10 +246,10 @@ export function InboxPage() {
                         : "Messages sent from the contact page appear here."
                     }
                   />
-                  {data.total > PAGE_SIZE && (
+                  {data.total > pageSize && (
                     <Pagination
                       page={page}
-                      pageCount={Math.ceil(data.total / PAGE_SIZE)}
+                      pageCount={Math.ceil(data.total / pageSize)}
                       onPageChange={setPage}
                     />
                   )}
@@ -267,9 +264,10 @@ export function InboxPage() {
                   onRowClick={open}
                   pagination={{
                     page,
-                    pageSize: PAGE_SIZE,
+                    pageSize,
                     total: data.total,
                     onPageChange: setPage,
+                    onPageSizeChange: setPageSize,
                   }}
                   emptyTitle={filtered ? "No messages match" : "No messages yet"}
                   emptyMessage={

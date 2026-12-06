@@ -5,6 +5,7 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 import { ToastProvider } from "@kcom/ui";
 import type { UserRole } from "@kcom/permissions";
 import { BooksPage } from "./BooksPage";
+import { chooseOption } from "../test-select";
 import type { BookRecord } from "./api";
 
 const make = (over: Partial<BookRecord>): BookRecord => ({
@@ -89,6 +90,19 @@ describe("BooksPage", () => {
       expect.stringContaining("Beta"),
       expect.stringContaining("Gamma"),
     ]);
+  });
+
+  it("pages the list by the chosen rows-per-page size", async () => {
+    localStorage.clear();
+    store = Array.from({ length: 12 }, (_, i) =>
+      make({ id: String(i + 1), title: `Book ${i + 1}`, slug: `b${i + 1}`, position: i }),
+    );
+    setup();
+    await screen.findByText("Book 1");
+    expect(rows()).toHaveLength(12);
+    await chooseOption(userEvent, screen.getByLabelText("Rows"), "10");
+    await waitFor(() => expect(rows()).toHaveLength(10));
+    localStorage.clear();
   });
 
   it("moves a book down and saves the new order", async () => {
