@@ -13,6 +13,7 @@ import {
   SelectField,
   TextField,
   useToast,
+  usePageSize,
 } from "@kcom/ui";
 import type { DataTableColumn, DataTableSort } from "@kcom/ui";
 import { userRoles, type UserRole } from "@kcom/permissions";
@@ -28,7 +29,6 @@ import {
   type UserRecord,
 } from "./api";
 
-const PAGE_SIZE = 10;
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const SELF_HINT = "You can’t change your own role.";
 const LAST_ADMIN_HINT = "The only active admin can’t be demoted or deactivated.";
@@ -151,6 +151,7 @@ export function UsersPage() {
   const [failed, setFailed] = useState(false);
   const [q, setQ] = useState("");
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = usePageSize("users");
   const [sort, setSort] = useState<DataTableSort | null>({ key: "name", direction: "ascending" });
   const [inviting, setInviting] = useState(false);
   const [confirming, setConfirming] = useState<UserRecord | null>(null);
@@ -332,14 +333,21 @@ export function UsersPage() {
         <DataTable
           caption="Users"
           columns={columns}
-          rows={rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)}
+          rows={rows.slice((page - 1) * pageSize, page * pageSize)}
           getRowId={(u) => u.id}
           sort={sort}
           onSortChange={(s) => {
             setSort(s);
             setPage(1);
           }}
-          pagination={{ page, pageSize: PAGE_SIZE, total: rows.length, onPageChange: setPage }}
+          scroll="contained"
+          pagination={{
+            page,
+            pageSize,
+            total: rows.length,
+            onPageChange: setPage,
+            onPageSizeChange: setPageSize,
+          }}
           emptyTitle={users.length === 0 ? "No users yet" : "No users match"}
           emptyMessage={
             users.length === 0 ? "Invite someone to see them here." : "Try a different search."

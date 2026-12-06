@@ -1,12 +1,11 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { Badge, Banner, Button, DataTable, TextField, SelectField } from "@kcom/ui";
+import { Badge, Banner, Button, DataTable, TextField, SelectField, usePageSize } from "@kcom/ui";
 import type { DataTableColumn, DataTableSort } from "@kcom/ui";
 import { capsuleEditPath, useCapsules } from "./api";
 import type { CapsuleStatus, CapsuleSummary } from "./api";
 import { lagosDay } from "./days";
 
-const PAGE_SIZE = 10;
 const STATUSES: CapsuleStatus[] = ["draft", "scheduled", "published"];
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -21,6 +20,7 @@ export function CapsulesPage() {
   const [seriesId, setSeriesId] = useState("");
   const [date, setDate] = useState("");
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = usePageSize("capsules");
   const [sort, setSort] = useState<DataTableSort | null>({ key: "day", direction: "descending" });
 
   const rows = useMemo(() => {
@@ -137,14 +137,21 @@ export function CapsulesPage() {
         <DataTable
           caption="Capsules"
           columns={columns}
-          rows={rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)}
+          rows={rows.slice((page - 1) * pageSize, page * pageSize)}
           getRowId={(r) => r.id}
           sort={sort}
           onSortChange={(s) => {
             setSort(s);
             setPage(1);
           }}
-          pagination={{ page, pageSize: PAGE_SIZE, total: rows.length, onPageChange: setPage }}
+          scroll="contained"
+          pagination={{
+            page,
+            pageSize,
+            total: rows.length,
+            onPageChange: setPage,
+            onPageSizeChange: setPageSize,
+          }}
           onRowClick={(r) => navigate(capsuleEditPath(r.id))}
           emptyTitle="No capsules match"
           emptyMessage="Try a different search or filter."

@@ -49,7 +49,14 @@ export type {
   SortDirection,
   SortableThProps,
   TablePaginationProps,
+  TableScroll,
 } from "./react/DataTable";
+export {
+  DEFAULT_PAGE_SIZE,
+  PAGE_SIZE_OPTIONS,
+  readPageSize,
+  usePageSize,
+} from "./react/usePageSize";
 export { Pagination } from "./react/Pagination";
 export type { PaginationProps } from "./react/Pagination";
 export { Switch } from "./react/Switch";

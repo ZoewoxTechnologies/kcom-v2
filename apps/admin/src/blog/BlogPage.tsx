@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
-import { Badge, Banner, Button, DataTable, SelectField, TextField } from "@kcom/ui";
+import { Badge, Banner, Button, DataTable, SelectField, TextField, usePageSize } from "@kcom/ui";
 import type { DataTableColumn, DataTableSort } from "@kcom/ui";
 import { can } from "@kcom/permissions";
 import { useAuth } from "../auth/AuthProvider";
 import { listPosts, postEditPath, type PostRecord, type PostStatus } from "./api";
 
-const PAGE_SIZE = 10;
 const STATUSES: PostStatus[] = ["draft", "scheduled", "published"];
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -29,6 +28,7 @@ export function BlogPage() {
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = usePageSize("blog");
   const [sort, setSort] = useState<DataTableSort | null>({ key: "date", direction: "descending" });
 
   const load = useCallback(async () => {
@@ -128,14 +128,21 @@ export function BlogPage() {
         <DataTable
           caption="Blog posts"
           columns={columns}
-          rows={rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)}
+          rows={rows.slice((page - 1) * pageSize, page * pageSize)}
           getRowId={(p) => p.id}
           sort={sort}
           onSortChange={(s) => {
             setSort(s);
             setPage(1);
           }}
-          pagination={{ page, pageSize: PAGE_SIZE, total: rows.length, onPageChange: setPage }}
+          scroll="contained"
+          pagination={{
+            page,
+            pageSize,
+            total: rows.length,
+            onPageChange: setPage,
+            onPageSizeChange: setPageSize,
+          }}
           onRowClick={(p) => navigate(postEditPath(p.id))}
           emptyTitle={posts.length === 0 ? "No posts yet" : "No posts match"}
           emptyMessage={

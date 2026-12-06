@@ -46,6 +46,7 @@ beforeEach(() => {
     }),
   );
 });
+beforeEach(() => localStorage.clear());
 afterEach(() => vi.unstubAllGlobals());
 
 const renderPage = () =>
@@ -62,7 +63,16 @@ describe("SubscribersPage", () => {
     expect(screen.getByText("14 Nov 2026")).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: "All 1,312" })).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: "Pending 14" })).toBeInTheDocument();
-    expect(screen.getByText("Showing 1–25 of 1,312")).toBeInTheDocument();
+    expect(screen.getByText("Showing 1–20 of 1,312")).toBeInTheDocument();
+  });
+
+  it("asks the API for 20 rows, then the chosen size from page 1", async () => {
+    renderPage();
+    await screen.findByText("Grace Adeyemi");
+    expect(urls.at(-1)!.searchParams.get("limit")).toBe("20");
+    await userEvent.selectOptions(screen.getByRole("combobox"), "100");
+    await waitFor(() => expect(urls.at(-1)!.searchParams.get("limit")).toBe("100"));
+    expect(urls.at(-1)!.searchParams.get("offset")).toBe("0");
   });
 
   it("searches after a pause without a submit button", async () => {
