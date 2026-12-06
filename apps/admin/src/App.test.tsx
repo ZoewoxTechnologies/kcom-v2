@@ -131,6 +131,37 @@ describe("sign in", () => {
   });
 });
 
+describe("signed-out pages", () => {
+  it("sends a signed-in user from sign-in to the dashboard", async () => {
+    mockApi(user("editor"));
+    renderAt("/sign-in");
+    expect(
+      await screen.findByRole("heading", { name: /^good (morning|afternoon|evening)/i, level: 1 }),
+    ).toBeInTheDocument();
+    expect(screen.queryByLabelText("Password")).toBeNull();
+  });
+
+  it("sends a signed-in user from forgot-password to the dashboard", async () => {
+    mockApi(user("editor"));
+    renderAt("/forgot-password");
+    expect(
+      await screen.findByRole("heading", { name: /^good (morning|afternoon|evening)/i, level: 1 }),
+    ).toBeInTheDocument();
+  });
+
+  it("still shows forgot-password to visitors without a session", async () => {
+    mockApi(null);
+    renderAt("/forgot-password");
+    expect(await screen.findByRole("button", { name: /send/i })).toBeInTheDocument();
+  });
+
+  it("keeps reset-password reachable when signed in, for emailed reset and invite links", async () => {
+    mockApi(user("editor"));
+    renderAt("/reset-password?token=abc");
+    expect(await screen.findByLabelText(/new password/i)).toBeInTheDocument();
+  });
+});
+
 describe("account menu", () => {
   it("shows the role as a capitalised tag", async () => {
     mockApi(user("editor"));

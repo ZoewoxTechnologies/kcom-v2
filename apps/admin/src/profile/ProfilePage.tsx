@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { Avatar, Banner, Button, Checkbox, Tag, TextField, useToast } from "@kcom/ui";
+import { Banner, Button, Checkbox, Tag, TextField, useToast } from "@kcom/ui";
 import { useAuth } from "../auth/AuthProvider";
 import * as api from "../auth/api";
+import { AvatarUploadField } from "../editor";
 import type { DeviceSession } from "../auth/api";
 import { MIN_PASSWORD_LENGTH } from "../pages/ResetPasswordPage";
 import { deviceLabel, lastActive } from "./device";
@@ -27,7 +28,7 @@ export function ProfilePage() {
 }
 
 export function DetailsCard() {
-  const { user, updateName } = useAuth();
+  const { user, updateName, setImage } = useAuth();
   const { toast } = useToast();
   const saved = user?.name ?? "";
   const [name, setName] = useState(saved);
@@ -60,13 +61,18 @@ export function DetailsCard() {
       aria-labelledby="kc-profile-details"
     >
       <h2 id="kc-profile-details">Your details</h2>
-      <div className="kc-profile__who">
-        <Avatar name={user.name} size="lg" />
-        <div>
-          <div className="kc-profile__name">{user.name}</div>
-          <Tag>{capitalise(user.role)}</Tag>
+      <AvatarUploadField
+        name={user.name}
+        src={user.image ?? null}
+        upload={api.uploadProfilePhoto}
+        remove={api.removeProfilePhoto}
+        onChange={setImage}
+      >
+        <div className="kc-profile__who">
+          <span className="kc-profile__name">{user.name}</span>
+          <Tag className="kc-profile__role">{capitalise(user.role)}</Tag>
         </div>
-      </div>
+      </AvatarUploadField>
       {failed && <Banner variant="danger">We couldn&rsquo;t save your details. Try again.</Banner>}
       <TextField
         label="Name"

@@ -118,7 +118,7 @@ export function Shell() {
             align="end"
             triggerLabel="Account menu"
             hideChevron
-            trigger={<Avatar name={user.name} size="sm" />}
+            trigger={<Avatar name={user.name} src={user.image ?? undefined} size="sm" />}
           >
             <MenuLabel className="kc-admin__who">
               <strong>{user.name}</strong>

@@ -15,6 +15,7 @@ import { adminSeriesRoutes } from "./series.js";
 import { adminSubscriberRoutes } from "./admin-subscribers.js";
 import { adminContactRoutes } from "./admin-contact.js";
 import { adminUploadRoutes } from "./admin-uploads.js";
+import { adminProfilePhotoRoutes } from "./admin-profile-photo.js";
 import { adminSettingsRoutes } from "./settings.js";
 import type { CloudinaryConfig } from "../uploads/cloudinary.js";
 
@@ -43,5 +44,6 @@ export function adminRoutes(
     .route("/homepage", adminHomepageRoutes(db))
     .route("/settings", adminSettingsRoutes(db))
     .route("/contact-messages", adminContactRoutes(db))
-    .route("/uploads", adminUploadRoutes(cloudinary));
+    .route("/uploads", adminUploadRoutes(cloudinary))
+    .route("/profile/photo", adminProfilePhotoRoutes(db, cloudinary));
 }

@@ -27,16 +27,10 @@ export const draftsOf = (capsules: CapsuleSummary[]) =>
     .filter((c) => c.status === "draft")
     .sort((a, b) => a.publishAt.localeCompare(b.publishAt));
 
-/** "Good morning", "Good afternoon" or "Good evening" by the Lagos hour. */
+/** "Good morning", "Good afternoon" or "Good evening" by the viewer's own local hour,
+    so someone abroad is greeted for their time of day, not Lagos's. */
 export function greeting(now = new Date()): string {
-  const hour =
-    Number(
-      new Intl.DateTimeFormat("en-GB", {
-        hour: "numeric",
-        hour12: false,
-        timeZone: "Africa/Lagos",
-      }).format(now),
-    ) % 24;
+  const hour = now.getHours();
   return hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
 }
 

@@ -15,6 +15,14 @@ export function RequireAuth() {
   return <Outlet />;
 }
 
+/** Sends signed-in users to the dashboard, for pages only signed-out visitors need. */
+export function RequireSignedOut() {
+  const { status } = useAuth();
+  if (status === "loading") return <p className="kc-admin-loading">Loading…</p>;
+  if (status === "signed-in") return <Navigate to="/" replace />;
+  return <Outlet />;
+}
+
 /** Shows the friendly 403 page unless the user's role grants the permission. */
 export function RequirePermission({ permission }: { permission: Permission }) {
   const { user } = useAuth();

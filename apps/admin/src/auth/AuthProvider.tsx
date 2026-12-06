@@ -12,6 +12,8 @@ interface AuthValue {
   signOut(): Promise<void>;
   /** Saves a new name and updates the signed-in user everywhere it is shown. */
   updateName(name: string): Promise<void>;
+  /** Shows a photo the API has already saved (or null after removal) for the signed-in user. */
+  setImage(image: string | null): void;
 }
 
 const AuthContext = createContext<AuthValue | null>(null);
@@ -59,6 +61,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await api.signOut().catch(() => undefined);
         setUser(null);
         setStatus("signed-out");
+      },
+      setImage(image) {
+        setUser((prev) => (prev ? { ...prev, image } : prev));
       },
     }),
     [status, user, refresh],
