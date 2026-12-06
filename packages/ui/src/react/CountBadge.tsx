@@ -11,7 +11,8 @@ export interface CountBadgeProps extends HTMLAttributes<HTMLSpanElement> {
 /** Small pill with a count, for nav items and tabs. Renders nothing at zero.
     Import "@kcom/ui/badge.css". */
 export function CountBadge({ count, label, max = 99, className, ...rest }: CountBadgeProps) {
-  if (count <= 0) return null;
+  // Also covers a missing or null count, which compares false against 0.
+  if (!(count > 0)) return null;
   const classes = ["kc-count", className].filter(Boolean).join(" ");
   return (
     <span {...rest} className={classes}>
