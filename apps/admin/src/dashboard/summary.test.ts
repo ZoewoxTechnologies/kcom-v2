@@ -44,6 +44,16 @@ describe("draftsOf", () => {
   });
 });
 
+describe("draftsOf ties", () => {
+  it("orders drafts with the same publish date by id", () => {
+    const list = [
+      cap("b", "draft", "2026-11-20T00:00:00Z"),
+      cap("a", "draft", "2026-11-20T00:00:00Z"),
+    ];
+    expect(draftsOf(list).map((c) => c.id)).toEqual(["a", "b"]);
+  });
+});
+
 describe("greeting", () => {
   it("follows the viewer's local hour", () => {
     // Local-time dates, so these hold in any time zone.
