@@ -119,11 +119,6 @@ describe("calendar", () => {
     // Today (Lagos) and earlier gaps have no add link; days with a capsule neither.
     expect(within(dayCell("2026-11-19")).queryByRole("link")).toBeNull();
     expect(within(dayCell("2026-11-21")).queryByRole("link", { name: /\+ Add/ })).toBeNull();
-    expect(screen.getByRole("link", { name: "New capsule" })).toHaveAttribute(
-      "href",
-      "/capsules/new",
-    );
-    expect(screen.getByRole("link", { name: "List view" })).toHaveAttribute("href", "/capsules");
     expect(screen.getByRole("link", { name: /Draft idea/ })).toHaveAttribute("href", "/capsules/c");
   });
 
@@ -189,6 +184,19 @@ describe("calendar", () => {
     fireEvent.click(screen.getByRole("button", { name: "Move" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("2026-11-30 already has “Other”");
     expect(screen.getByLabelText("Day (WAT)")).toBeInTheDocument();
+  });
+
+  it("reschedules by drag inside the Capsules calendar view", async () => {
+    const { patches } = mockApi();
+    render(
+      <ToastProvider>
+        <MemoryRouter initialEntries={["/capsules?view=calendar"]}>
+          <CapsulesPage />
+        </MemoryRouter>
+      </ToastProvider>,
+    );
+    dragTo(await screen.findByRole("link", { name: /Late night/ }), "2026-11-24");
+    await waitFor(() => expect(patches).toHaveLength(1));
   });
 
   it("only drags scheduled capsules", async () => {

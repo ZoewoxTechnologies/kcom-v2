@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router";
+import { MemoryRouter, useNavigate } from "react-router";
 import { App } from "./App";
 import type { UserRole as Role } from "@kcom/permissions";
 
@@ -38,6 +38,11 @@ function mockApi(initial: Session, validPassword = "correct-horse-battery") {
 const user = (role: Role): Session => ({
   user: { id: "1", name: "Grace Adeyemi", email: "grace@example.com", role },
 });
+
+function BackButton() {
+  const navigate = useNavigate();
+  return <button onClick={() => void navigate(-1)}>Back</button>;
+}
 
 const renderAt = (path: string) =>
   render(
@@ -279,6 +284,53 @@ describe("role-aware menu", () => {
     renderAt("/");
     expect(await screen.findByRole("link", { name: "Users" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Settings" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Calendar" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Homepage sections" })).not.toBeInTheDocument();
+    const side = screen.getByRole("navigation").closest("aside")!;
+    expect(within(side).getAllByRole("link")).toHaveLength(10);
+  });
+
+  it("redirects the old calendar URL into Capsules", async () => {
+    mockApi(user("admin"));
+    renderAt("/calendar");
+    expect(await screen.findByRole("heading", { name: "Capsules" })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Calendar" })).toBeChecked();
+  });
+
+  it("switches Capsules between list and calendar", async () => {
+    mockApi(user("admin"));
+    renderAt("/capsules");
+    expect(await screen.findByRole("radio", { name: "List" })).toBeChecked();
+    await userEvent.click(screen.getByRole("radio", { name: "Calendar" }));
+    expect(screen.getByRole("radio", { name: "Calendar" })).toBeChecked();
+    expect(screen.getAllByRole("link", { name: "New capsule" })).toHaveLength(1);
+  });
+
+  it("goes back from the calendar to the list", async () => {
+    mockApi(user("admin"));
+    render(
+      <MemoryRouter initialEntries={["/capsules"]}>
+        <App />
+        <BackButton />
+      </MemoryRouter>,
+    );
+    await userEvent.click(await screen.findByRole("radio", { name: "Calendar" }));
+    expect(screen.getByRole("radio", { name: "Calendar" })).toBeChecked();
+    await userEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(screen.getByRole("radio", { name: "List" })).toBeChecked();
+  });
+
+  it("redirects the old homepage URL to the builder under Pages", async () => {
+    mockApi(user("admin"));
+    renderAt("/homepage");
+    expect(await screen.findByRole("heading", { name: "Homepage sections" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Pages" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("redirects homepage subpaths to the builder", async () => {
+    mockApi(user("admin"));
+    renderAt("/homepage/anything");
+    expect(await screen.findByRole("heading", { name: "Homepage sections" })).toBeInTheDocument();
   });
 
   it("hides admin-only items from an editor", async () => {

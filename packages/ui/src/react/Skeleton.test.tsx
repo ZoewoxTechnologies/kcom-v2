@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen } from "@testing-library/react";
-import { Skeleton, SkeletonCards, SkeletonRows } from "./Skeleton";
+import { Skeleton, SkeletonCards, SkeletonForm, SkeletonRows } from "./Skeleton";
 import { Spinner } from "./Spinner";
 
 beforeEach(() => vi.useFakeTimers());
@@ -11,6 +11,7 @@ const cases = [
   ["Skeleton", <Skeleton key="k" label="Loading devices" shape="circle" />],
   ["SkeletonRows", <SkeletonRows key="r" label="Loading devices" rows={3} />],
   ["SkeletonCards", <SkeletonCards key="c" label="Loading devices" cards={2} />],
+  ["SkeletonForm", <SkeletonForm key="f" label="Loading devices" fields={2} />],
 ] as const;
 
 describe.each(cases)("%s", (_name, element) => {
@@ -44,6 +45,9 @@ describe("options", () => {
     expect(rows.container.querySelectorAll(".kc-skeleton--circle")).toHaveLength(5);
     const cards = render(<SkeletonCards label="Loading" cards={2} delay={0} />);
     expect(cards.container.querySelectorAll(".kc-skeleton-card")).toHaveLength(2);
+    const form = render(<SkeletonForm label="Loading" fields={4} delay={0} />);
+    expect(form.container.querySelectorAll(".kc-skeleton-field")).toHaveLength(4);
+    expect(form.container.querySelectorAll(".kc-skeleton-input")).toHaveLength(4);
   });
 
   it("Spinner can show its label as text", () => {

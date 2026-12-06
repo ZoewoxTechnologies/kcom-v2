@@ -135,3 +135,51 @@ export function SkeletonCards({ label, cards = 3, delay, className, ...rest }: S
     </Region>
   );
 }
+
+export interface SkeletonFormProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
+  label: string;
+  /** How many fields: a short label bar over a taller input bar. */
+  fields?: number;
+  /** Add a small heading bar above the fields. */
+  heading?: boolean;
+  /** Add a button bar below the fields. */
+  button?: boolean;
+  delay?: number;
+}
+
+/** A card shaped like a form: one label bar and one input bar per field. */
+export function SkeletonForm({
+  label,
+  fields = 3,
+  heading = false,
+  button = false,
+  delay,
+  className,
+  ...rest
+}: SkeletonFormProps) {
+  return (
+    <Region
+      {...rest}
+      label={label}
+      delay={delay}
+      className={["kc-skeleton-form", className].filter(Boolean).join(" ")}
+    >
+      {heading && (
+        <span
+          className="kc-skeleton kc-skeleton--line kc-skeleton-heading"
+          style={sizeStyle("25%")}
+          aria-hidden="true"
+        />
+      )}
+      {Array.from({ length: fields }, (_, i) => (
+        <div key={i} className="kc-skeleton-field" aria-hidden="true">
+          <span className="kc-skeleton kc-skeleton--line" style={sizeStyle("30%")} />
+          <span className="kc-skeleton kc-skeleton--block kc-skeleton-input" />
+        </div>
+      ))}
+      {button && (
+        <span className="kc-skeleton kc-skeleton--block kc-skeleton-button" aria-hidden="true" />
+      )}
+    </Region>
+  );
+}
