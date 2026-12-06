@@ -136,11 +136,18 @@ describe("confirm and unsubscribe links", () => {
     const url = path(sent[0]!.confirmUrl);
     const res = await app.request(url);
     expect(res.status).toBe(302);
-    expect(res.headers.get("location")).toBe(`${WEB}/subscribe/confirmed`);
     const [row] = await rows();
+    const nameToken = new URL(res.headers.get("location")!).searchParams.get("t")!;
+    expect(res.headers.get("location")).toBe(
+      `${WEB}/subscribe/confirmed?t=${encodeURIComponent(nameToken)}`,
+    );
+    expect(verifySubscriberToken(SECRET, "name", nameToken)).toBe(row!.id);
+    expect(res.headers.get("location")).not.toContain("example.org");
     expect(row).toMatchObject({ status: "confirmed", confirmToken: null });
     expect(row!.confirmedAt).not.toBeNull();
-    expect((await app.request(url)).headers.get("location")).toBe(`${WEB}/subscribe/confirmed`);
+    expect((await app.request(url)).headers.get("location")).toContain(
+      `${WEB}/subscribe/confirmed?t=`,
+    );
   });
 
   it("sends a forged or garbage token to the expired page", async () => {
@@ -231,5 +238,61 @@ describe("turnstile bot check", () => {
     const down = vi.fn().mockRejectedValue(new Error("net"));
     expect(await turnstileBotCheck("sec", down as never)({ token: "t" })).toBe(false);
     err.mockRestore();
+  });
+});
+
+describe("POST /subscribers/name", () => {
+  const setName = (body: unknown, ip = "203.0.113.9") =>
+    app.request("/subscribers/name", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-forwarded-for": ip },
+      body: JSON.stringify(body),
+    });
+  const confirmed = async () => {
+    await signup({ email: "a@example.org" });
+    await app.request(path(sent[0]!.confirmUrl));
+    return signSubscriberToken(SECRET, "name", (await rows())[0]!.id);
+  };
+
+  it("saves a trimmed name for a confirmed subscriber", async () => {
+    const token = await confirmed();
+    expect((await setName({ token, name: "  Ada Lovelace  " })).status).toBe(204);
+    expect((await rows())[0]!.name).toBe("Ada Lovelace");
+  });
+
+  it("rejects empty, over-long and control-character names", async () => {
+    const token = await confirmed();
+    for (const name of ["   ", "x".repeat(101), "Ada\nLovelace"])
+      expect((await setName({ token, name })).status).toBe(400);
+    expect((await rows())[0]!.name).toBeNull();
+  });
+
+  it("rejects forged, wrong-purpose and expired tokens", async () => {
+    await confirmed();
+    const id = (await rows())[0]!.id;
+    const old = signSubscriberToken(SECRET, "name", id, Date.now() - 2 * 60 * 60 * 1000);
+    for (const token of [
+      "junk",
+      `${id}.9999999999999.forged`,
+      signSubscriberToken(SECRET, "unsubscribe", id),
+      old,
+    ])
+      expect((await setName({ token, name: "Ada" })).status).toBe(400);
+    expect((await rows())[0]!.name).toBeNull();
+  });
+
+  it("only works for a confirmed subscriber", async () => {
+    await signup({ email: "a@example.org" });
+    const token = signSubscriberToken(SECRET, "name", (await rows())[0]!.id);
+    expect((await setName({ token, name: "Ada" })).status).toBe(400);
+    expect((await rows())[0]!.name).toBeNull();
+  });
+
+  it("rate-limits per subscriber, whatever the caller address", async () => {
+    const token = await confirmed();
+    const codes: number[] = [];
+    for (let i = 0; i < 11; i++)
+      codes.push((await setName({ token, name: "Ada" }, `198.51.100.${i}`)).status);
+    expect(codes.at(-1)).toBe(429);
   });
 });
