@@ -7,6 +7,7 @@ import { nextLagosMidnight } from "@kcom/content";
 import type { UserRole } from "@kcom/permissions";
 import { CapsuleEditorPage } from "./CapsuleEditorPage";
 import type { CapsuleRecord } from "./api";
+import { chooseOption } from "../test-select";
 
 const role: UserRole = "admin";
 vi.mock("../auth/AuthProvider", () => ({
@@ -126,7 +127,9 @@ describe("CapsuleEditorPage", () => {
     expect(screen.getByLabelText(/Bible meditation/)).toHaveValue("Romans 12:1–8");
     expect(screen.getByLabelText(/Author/)).toHaveValue("A. Ilesanmi");
     await waitFor(() =>
-      expect(screen.getByRole("combobox", { name: /^Series/ })).toHaveValue("s1"),
+      expect(screen.getByRole("combobox", { name: /^Series/ })).toHaveTextContent(
+        "The Renewed Mind",
+      ),
     );
     expect(screen.getByLabelText(/Part number/)).toHaveValue("5");
     expect(screen.getByText("Draft")).toBeInTheDocument();
@@ -202,7 +205,8 @@ describe("CapsuleEditorPage", () => {
 
   it("creates a new series and sends its id with the capsule", async () => {
     setup("/capsules/c1");
-    await userEvent.selectOptions(
+    await chooseOption(
+      userEvent,
       await screen.findByRole("combobox", { name: /^Series/ }),
       "__new",
     );
@@ -217,7 +221,8 @@ describe("CapsuleEditorPage", () => {
 
   it("keeps the new series selected when the capsule save fails, so a retry doesn't create it twice", async () => {
     setup("/capsules/c1");
-    await userEvent.selectOptions(
+    await chooseOption(
+      userEvent,
       await screen.findByRole("combobox", { name: /^Series/ }),
       "__new",
     );
@@ -233,7 +238,8 @@ describe("CapsuleEditorPage", () => {
 
   it("gives a taken series name its own message", async () => {
     setup("/capsules/c1");
-    await userEvent.selectOptions(
+    await chooseOption(
+      userEvent,
       await screen.findByRole("combobox", { name: /^Series/ }),
       "__new",
     );

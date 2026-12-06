@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { ToastProvider } from "@kcom/ui";
 import { UsersPage } from "./UsersPage";
 import type { UserRecord } from "./api";
+import { chooseOption } from "../test-select";
 
 const make = (over: Partial<UserRecord>): UserRecord => ({
   id: "1",
@@ -89,7 +90,7 @@ describe("UsersPage", () => {
   it("changes a role", async () => {
     setup();
     await screen.findByText("ed@x.org");
-    await userEvent.selectOptions(screen.getByLabelText("Role for Ed"), "admin");
+    await chooseOption(userEvent, screen.getByLabelText("Role for Ed"), "admin");
     await waitFor(() =>
       expect(calls).toContainEqual({ method: "PATCH", path: "/2", body: { role: "admin" } }),
     );
@@ -137,7 +138,7 @@ describe("UsersPage", () => {
     setup();
     await screen.findByText("ed@x.org");
     refuseLastAdmin = true;
-    await userEvent.selectOptions(screen.getByLabelText("Role for Ed"), "admin");
+    await chooseOption(userEvent, screen.getByLabelText("Role for Ed"), "admin");
     expect(await screen.findByText("Keep at least one admin")).toBeInTheDocument();
   });
 });

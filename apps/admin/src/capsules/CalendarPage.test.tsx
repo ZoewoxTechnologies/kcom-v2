@@ -5,6 +5,7 @@ import { MemoryRouter } from "react-router";
 import { ToastProvider } from "@kcom/ui";
 import { CalendarPage } from "./CalendarPage";
 import { CapsulesPage } from "./CapsulesPage";
+import { chooseOption } from "../test-select";
 
 let role = "editor";
 vi.mock("../auth/AuthProvider", () => ({
@@ -296,15 +297,15 @@ describe("capsule list", () => {
     expect(screen.getByText("Draft idea")).toBeInTheDocument();
     await user.clear(screen.getByLabelText("Search"));
 
-    await user.selectOptions(screen.getByLabelText("Status"), "scheduled");
+    await chooseOption(user, screen.getByLabelText("Status"), "scheduled");
     expect(screen.getByText("Late night")).toBeInTheDocument();
     expect(screen.queryByText("Draft idea")).not.toBeInTheDocument();
-    await user.selectOptions(screen.getByLabelText("Status"), "");
+    await chooseOption(user, screen.getByLabelText("Status"), "");
 
-    await user.selectOptions(screen.getByLabelText("Series"), "s1");
+    await chooseOption(user, screen.getByLabelText("Series"), "s1");
     expect(screen.getByText("Draft idea")).toBeInTheDocument();
     expect(screen.queryByText("Published one")).not.toBeInTheDocument();
-    await user.selectOptions(screen.getByLabelText("Series"), "");
+    await chooseOption(user, screen.getByLabelText("Series"), "");
 
     // 23:30 UTC on the 20th is the 21st in Lagos.
     fireEvent.change(screen.getByLabelText("Date (WAT)"), { target: { value: "2026-11-21" } });

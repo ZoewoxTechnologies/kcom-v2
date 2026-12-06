@@ -6,6 +6,7 @@ import { ToastProvider } from "@kcom/ui";
 import { BlogPage } from "./BlogPage";
 import { BlogEditorPage } from "./BlogEditorPage";
 import type { PostRecord } from "./api";
+import { chooseOption } from "../test-select";
 
 const make = (over: Partial<PostRecord>): PostRecord => ({
   id: "1",
@@ -87,7 +88,7 @@ describe("BlogPage", () => {
     await screen.findByText("Grace notes");
     const rows = () => screen.getAllByRole("row").slice(1);
     expect(rows()[0]).toHaveTextContent("Grace notes");
-    await userEvent.selectOptions(screen.getByLabelText("Status"), "draft");
+    await chooseOption(userEvent, screen.getByLabelText("Status"), "draft");
     expect(rows()).toHaveLength(1);
     expect(rows()[0]).toHaveTextContent("Hello");
   });

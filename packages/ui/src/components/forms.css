@@ -126,6 +126,105 @@
     }
   }
 
+  /* The custom select's trigger is a button wearing the field look. */
+  button.kc-select__control {
+    display: block;
+    overflow: hidden;
+    text-align: start;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .kc-select__control--placeholder {
+    color: var(--color-muted);
+  }
+
+  /* Native validation anchor for a required select: invisible, but it can show the bubble. */
+  .kc-select__required {
+    position: absolute;
+    inset: auto 0 0 0;
+    inline-size: 100%;
+    block-size: 1px;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .kc-select__popup {
+    z-index: 150; /* above dialogs (100), below toasts (200) */
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    inline-size: var(--radix-popover-trigger-width);
+    min-inline-size: min(12rem, calc(100vw - 1rem));
+    max-block-size: min(20rem, var(--radix-popover-content-available-height));
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-field);
+    background: var(--color-raised);
+    color: var(--color-text);
+    box-shadow: var(--shadow-menu);
+    font: 400 var(--text-base) / 1.3 var(--font-body);
+
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
+  .kc-select__search {
+    flex: none;
+    padding: var(--space-2);
+    border-block-end: 1px solid var(--color-line);
+  }
+
+  .kc-select__list {
+    margin: 0;
+    padding: var(--space-1);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    list-style: none;
+  }
+
+  .kc-select__option {
+    display: flex;
+    align-items: center;
+    min-block-size: 2rem;
+    padding: var(--space-1) var(--space-3);
+    border-radius: calc(var(--radius-field) - 3px);
+    overflow-wrap: anywhere;
+    cursor: pointer;
+
+    &[data-active] {
+      background: var(--color-hover);
+    }
+
+    &[aria-selected="true"] {
+      font-weight: 700;
+    }
+
+    &[aria-disabled="true"] {
+      color: var(--color-muted);
+      cursor: not-allowed;
+    }
+  }
+
+  .kc-select__mark {
+    background: none;
+    color: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--color-gold);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+
+  .kc-select__empty {
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    color: var(--color-muted);
+  }
+
   /* Single-line controls share the button heights; textarea keeps its own. */
   .kc-input,
   .kc-select__control {

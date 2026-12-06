@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, Link, RouterProvider } from "react-router";
 import { ToastProvider } from "@kcom/ui";
 import { SitePagesPage } from "./SitePagesPage";
+import { chooseOption } from "../test-select";
 
 vi.mock("../auth/AuthProvider", () => ({
   useAuth: () => ({ user: { id: "u", name: "Grace", email: "g@x.org", role: "admin" } }),
@@ -124,7 +125,7 @@ describe("SitePagesPage", () => {
   it("requires a heading on a title band", async () => {
     setup("/pages/about");
     await screen.findByRole("button", { name: "Add block" });
-    await userEvent.selectOptions(screen.getByLabelText("Add a block"), "hero");
+    await chooseOption(userEvent, screen.getByLabelText("Add a block"), "hero");
     await userEvent.click(screen.getByRole("button", { name: "Add block" }));
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(await screen.findByText("Enter a heading.")).toBeInTheDocument();
