@@ -45,11 +45,26 @@ describe("draftsOf", () => {
 });
 
 describe("greeting", () => {
-  it("follows the Lagos hour", () => {
-    expect(greeting(new Date("2026-11-19T05:00:00Z"))).toBe("Good morning"); // 06:00
-    expect(greeting(new Date("2026-11-19T12:00:00Z"))).toBe("Good afternoon"); // 13:00
-    expect(greeting(new Date("2026-11-19T22:30:00Z"))).toBe("Good evening"); // 23:30
-    expect(greeting(new Date("2026-11-19T23:30:00Z"))).toBe("Good morning"); // 00:30
+  it("follows the viewer's local hour", () => {
+    // Local-time dates, so these hold in any time zone.
+    expect(greeting(new Date(2026, 10, 19, 6, 0))).toBe("Good morning");
+    expect(greeting(new Date(2026, 10, 19, 11, 59))).toBe("Good morning");
+    expect(greeting(new Date(2026, 10, 19, 12, 0))).toBe("Good afternoon");
+    expect(greeting(new Date(2026, 10, 19, 18, 0))).toBe("Good evening");
+    expect(greeting(new Date(2026, 10, 19, 23, 30))).toBe("Good evening");
+    expect(greeting(new Date(2026, 10, 20, 0, 30))).toBe("Good morning");
+  });
+
+  it("greets a viewer in Ontario for their evening, not Lagos's early morning", () => {
+    const tz = process.env.TZ;
+    process.env.TZ = "America/Toronto";
+    try {
+      // 21:33 in Toronto is 03:33 in Lagos.
+      expect(greeting(new Date("2026-12-06T02:33:00Z"))).toBe("Good evening");
+    } finally {
+      if (tz === undefined) delete process.env.TZ;
+      else process.env.TZ = tz;
+    }
   });
 });
 
