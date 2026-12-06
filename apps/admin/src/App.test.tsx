@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { App } from "./App";
@@ -279,6 +279,32 @@ describe("role-aware menu", () => {
     renderAt("/");
     expect(await screen.findByRole("link", { name: "Users" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Settings" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Calendar" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Homepage" })).not.toBeInTheDocument();
+    const side = screen.getByRole("navigation").closest("aside")!;
+    expect(within(side).getAllByRole("link").length).toBeGreaterThanOrEqual(10);
+  });
+
+  it("redirects the old calendar URL into Capsules", async () => {
+    mockApi(user("admin"));
+    renderAt("/calendar");
+    expect(await screen.findByRole("heading", { name: "Capsules" })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Calendar" })).toBeChecked();
+  });
+
+  it("switches Capsules between list and calendar", async () => {
+    mockApi(user("admin"));
+    renderAt("/capsules");
+    expect(await screen.findByRole("radio", { name: "List" })).toBeChecked();
+    await userEvent.click(screen.getByRole("radio", { name: "Calendar" }));
+    expect(screen.getByRole("radio", { name: "Calendar" })).toBeChecked();
+    expect(screen.getAllByRole("link", { name: "New capsule" })).toHaveLength(1);
+  });
+
+  it("redirects the old homepage URL to Pages", async () => {
+    mockApi(user("admin"));
+    renderAt("/homepage");
+    expect(await screen.findByRole("heading", { name: "Pages" })).toBeInTheDocument();
   });
 
   it("hides admin-only items from an editor", async () => {

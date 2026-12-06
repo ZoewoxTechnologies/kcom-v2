@@ -1,16 +1,18 @@
 import { useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import {
   Badge,
   Banner,
   Button,
   DataTable,
+  SegmentedControl,
   SelectField,
   SkeletonRows,
   TextField,
   usePageSize,
 } from "@kcom/ui";
 import type { DataTableColumn, DataTableSort } from "@kcom/ui";
+import { CalendarPage } from "./CalendarPage";
 import { capsuleEditPath, useCapsules } from "./api";
 import type { CapsuleStatus, CapsuleSummary } from "./api";
 import { lagosDay } from "./days";
@@ -20,8 +22,34 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 type Row = CapsuleSummary & { day: string; seriesTitle: string };
 
-/** Searchable, filterable list of every capsule. Dates are Africa/Lagos days. */
+type View = "list" | "calendar";
+const VIEWS = [
+  { value: "list", label: "List" },
+  { value: "calendar", label: "Calendar" },
+] as const;
+
+/** Capsules as a list or a month calendar, chosen by `?view=`. */
 export function CapsulesPage() {
+  const [params, setParams] = useSearchParams();
+  const view: View = params.get("view") === "calendar" ? "calendar" : "list";
+  const setView = (next: View) =>
+    setParams(next === "calendar" ? { view: "calendar" } : {}, { replace: true });
+  return (
+    <section className="kc-capsules">
+      <header className="kc-capsules__head">
+        <h1>Capsules</h1>
+        <SegmentedControl label="Capsule view" options={VIEWS} value={view} onChange={setView} />
+        <Link className="kc-btn kc-btn--primary" to="/capsules/new">
+          New capsule
+        </Link>
+      </header>
+      {view === "calendar" ? <CalendarPage /> : <CapsulesList />}
+    </section>
+  );
+}
+
+/** Searchable, filterable list of every capsule. Dates are Africa/Lagos days. */
+function CapsulesList() {
   const { capsules, series, state, reload } = useCapsules();
   const navigate = useNavigate();
   const [q, setQ] = useState("");
@@ -81,11 +109,7 @@ export function CapsulesPage() {
   ];
 
   return (
-    <section className="kc-capsules">
-      <header className="kc-capsules__head">
-        <h1>Capsules</h1>
-        <Link to="/calendar">View calendar</Link>
-      </header>
+    <>
       <form className="kc-capsules__filters" role="search" onSubmit={(e) => e.preventDefault()}>
         <TextField
           size="sm"
@@ -166,6 +190,6 @@ export function CapsulesPage() {
           emptyMessage="Try a different search or filter."
         />
       )}
-    </section>
+    </>
   );
 }

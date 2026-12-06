@@ -119,11 +119,6 @@ describe("calendar", () => {
     // Today (Lagos) and earlier gaps have no add link; days with a capsule neither.
     expect(within(dayCell("2026-11-19")).queryByRole("link")).toBeNull();
     expect(within(dayCell("2026-11-21")).queryByRole("link", { name: /\+ Add/ })).toBeNull();
-    expect(screen.getByRole("link", { name: "New capsule" })).toHaveAttribute(
-      "href",
-      "/capsules/new",
-    );
-    expect(screen.getByRole("link", { name: "List view" })).toHaveAttribute("href", "/capsules");
     expect(screen.getByRole("link", { name: /Draft idea/ })).toHaveAttribute("href", "/capsules/c");
   });
 

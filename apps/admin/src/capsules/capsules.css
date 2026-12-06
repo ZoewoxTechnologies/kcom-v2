@@ -15,7 +15,7 @@
     gap: var(--space-3);
   }
   .kc-capsules h1,
-  .kc-cal h1 {
+  .kc-cal h2 {
     margin: 0;
     font-family: var(--font-title);
     font-weight: 600;
@@ -115,7 +115,8 @@
     grid-column: 1 / -1;
     gap: 1px;
   }
-  a.kc-cal__new {
+  .kc-capsules__head a.kc-btn {
+    margin-inline-start: auto;
     text-decoration: none;
   }
   .kc-cal__item {

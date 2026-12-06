@@ -99,7 +99,7 @@ export function CalendarPage() {
   return (
     <section className="kc-cal">
       <header className="kc-cal__head">
-        <h1>{monthLabel(month)}</h1>
+        <h2>{monthLabel(month)}</h2>
         <div className="kc-cal__nav">
           <Button
             variant="tertiary"
@@ -120,9 +120,6 @@ export function CalendarPage() {
           >
             <Chevron direction="right" />
           </Button>
-          <Link className="kc-btn kc-btn--primary kc-cal__new" to={newCapsulePath()}>
-            New capsule
-          </Link>
         </div>
       </header>
       <div className="kc-cal__key">
@@ -132,7 +129,6 @@ export function CalendarPage() {
             {cap(s)}
           </Badge>
         ))}
-        <Link to="/capsules">List view</Link>
         <span className="kc-cal__hint">Drag a capsule to another day to reschedule</span>
       </div>
       {state === "error" && (
