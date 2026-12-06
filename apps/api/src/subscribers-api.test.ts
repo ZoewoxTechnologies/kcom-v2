@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { subscribers } from "@kcom/db";
+import { eq } from "drizzle-orm";
+import { activityLog, subscribers } from "@kcom/db";
 import { createTestDb } from "@kcom/db/test-db";
 import { createApp } from "./app.js";
 import { seedUser } from "./seed-users.js";
@@ -166,5 +167,105 @@ describe("GET /admin/subscribers/export.csv", () => {
       .trim()
       .split("\r\n");
     expect(pending).toHaveLength(2);
+  });
+});
+
+const send = (method: "POST" | "DELETE", path: string, cookie: string | null, body: unknown) =>
+  app.request(`/admin/subscribers${path}`, {
+    method,
+    headers: {
+      origin: ORIGIN,
+      "content-type": "application/json",
+      ...(cookie ? { cookie } : {}),
+    },
+    body: JSON.stringify(body),
+  });
+
+async function seedThree() {
+  const rows = await db
+    .insert(subscribers)
+    .values([
+      { email: "a@example.org", status: "confirmed", confirmedAt: new Date() },
+      { email: "b@example.org", status: "pending", confirmToken: "tok" },
+      { email: "c@example.org", status: "unsubscribed", unsubscribedAt: new Date(0) },
+    ])
+    .returning({ id: subscribers.id, email: subscribers.email });
+  return rows.map((r) => r.id);
+}
+
+describe("POST /admin/subscribers/unsubscribe", () => {
+  it("needs a session and is admin only", async () => {
+    const [a] = await seedThree();
+    expect((await send("POST", "/unsubscribe", null, { ids: [a] })).status).toBe(401);
+    expect((await send("POST", "/unsubscribe", editor, { ids: [a] })).status).toBe(403);
+    const [row] = await db.select().from(subscribers).where(eq(subscribers.id, a!));
+    expect(row!.status).toBe("confirmed");
+  });
+
+  it("unsubscribes confirmed and pending rows, skips unsubscribed ones and clears the token", async () => {
+    const ids = await seedThree();
+    const res = await send("POST", "/unsubscribe", admin, { ids });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ unsubscribed: 2 });
+    const rows = await db.select().from(subscribers);
+    expect(rows.every((r) => r.status === "unsubscribed" && r.confirmToken === null)).toBe(true);
+    const old = rows.find((r) => r.email === "c@example.org")!;
+    expect(old.unsubscribedAt!.getTime()).toBe(0);
+  });
+
+  it("records the action without any email address", async () => {
+    const ids = await seedThree();
+    await send("POST", "/unsubscribe", admin, { ids });
+    const [log] = await db.select().from(activityLog);
+    expect(log).toMatchObject({
+      action: "update",
+      entityType: "subscriber",
+      title: "Unsubscribed 2 subscribers",
+    });
+    expect(JSON.stringify(log)).not.toContain("example.org");
+  });
+
+  it("logs nothing when no row changed", async () => {
+    const ids = await seedThree();
+    await send("POST", "/unsubscribe", admin, { ids: [ids[2]] });
+    expect(await db.select().from(activityLog)).toHaveLength(0);
+  });
+
+  it("rejects empty, oversized and malformed id lists", async () => {
+    expect((await send("POST", "/unsubscribe", admin, { ids: [] })).status).toBe(400);
+    expect((await send("POST", "/unsubscribe", admin, {})).status).toBe(400);
+    expect((await send("POST", "/unsubscribe", admin, { ids: ["nope"] })).status).toBe(400);
+    const many = Array.from({ length: 101 }, () => crypto.randomUUID());
+    expect((await send("POST", "/unsubscribe", admin, { ids: many })).status).toBe(400);
+  });
+});
+
+describe("DELETE /admin/subscribers", () => {
+  it("needs a session and is admin only", async () => {
+    const [a] = await seedThree();
+    expect((await send("DELETE", "", null, { ids: [a] })).status).toBe(401);
+    expect((await send("DELETE", "", editor, { ids: [a] })).status).toBe(403);
+    expect(await db.select().from(subscribers)).toHaveLength(3);
+  });
+
+  it("deletes only the named rows and says how many", async () => {
+    const [a, b] = await seedThree();
+    const res = await send("DELETE", "", admin, { ids: [a, b, crypto.randomUUID()] });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ deleted: 2 });
+    const left = await db.select().from(subscribers);
+    expect(left.map((r) => r.email)).toEqual(["c@example.org"]);
+  });
+
+  it("records the deletion without any email address", async () => {
+    const ids = await seedThree();
+    await send("DELETE", "", admin, { ids: [ids[0]] });
+    const [log] = await db.select().from(activityLog);
+    expect(log).toMatchObject({
+      action: "delete",
+      entityType: "subscriber",
+      title: "Deleted 1 subscriber",
+    });
+    expect(JSON.stringify(log)).not.toContain("example.org");
   });
 });

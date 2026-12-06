@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { forwardRef, useId } from "react";
 import type { InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from "react";
 import { Select } from "./Select";
 import type { SelectProps } from "./Select";
@@ -178,14 +178,17 @@ export interface ChoiceProps extends Omit<InputHTMLAttributes<HTMLInputElement>,
   pill?: boolean;
 }
 
-export function Checkbox({ label, pill, className, ...rest }: ChoiceProps) {
+export const Checkbox = forwardRef<HTMLInputElement, ChoiceProps>(function Checkbox(
+  { label, pill, className, ...rest },
+  ref,
+) {
   return (
     <label className={cx("kc-choice", pill && "kc-choice--pill", className)}>
-      <input {...rest} type="checkbox" />
+      <input {...rest} ref={ref} type="checkbox" />
       <span>{label}</span>
     </label>
   );
-}
+});
 
 export function Radio({ label, pill, className, ...rest }: ChoiceProps) {
   return (

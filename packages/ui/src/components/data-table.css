@@ -1,7 +1,8 @@
 /* Data table for admin lists. Wrap a semantic <table class="kc-table"> in
    .kc-table-wrap (scrolls sideways on narrow screens). Sortable headers are
    <th aria-sort> holding a .kc-table__sort button. Selected rows use
-   data-selected="true" (announced by a hidden label in the first cell). The footer is .kc-table__foot (pair with pagination.css). Import after tokens.css. */
+   data-selected="true" (announced by a hidden label in the first cell, or by their checkbox
+   when a .kc-table__select column is present). The footer is .kc-table__foot (pair with pagination.css). Import after tokens.css. */
 /* Declared in every file so the layer order holds whichever stylesheet loads first. */
 @layer reset, tokens, base, components, utilities;
 @layer components {
@@ -88,6 +89,16 @@
 
     td:is(.kc-table__strong, :first-child:not(:only-child)) {
       font-weight: 600;
+    }
+  }
+
+  /* Checkbox column: just wide enough for the box and its 44px hit area. */
+  .kc-table :is(td, th).kc-table__select {
+    inline-size: 1%;
+    padding-inline-end: 0;
+
+    .kc-choice {
+      gap: 0;
     }
   }
 
