@@ -26,6 +26,15 @@
     align-items: flex-end;
     gap: var(--space-3);
   }
+  /* A long row of status options scrolls inside the page instead of widening it. */
+  .kc-subscribers__filters > * {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+  .kc-subscribers__filters .kc-segmented {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
   .kc-subscribers__filters .kc-field {
     flex: 1 1 16rem;
     max-inline-size: 22rem;

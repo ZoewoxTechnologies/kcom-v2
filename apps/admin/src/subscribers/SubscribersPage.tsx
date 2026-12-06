@@ -187,12 +187,19 @@ export function SubscribersPage() {
   ] as const;
 
   const columns: DataTableColumn<SubscriberRecord>[] = [
-    { key: "name", header: "Name", sortable: true, render: (s) => s.name ?? "—" },
+    {
+      key: "name",
+      header: "Name",
+      sortable: true,
+      hideOnPhone: true,
+      render: (s) => s.name ?? "—",
+    },
     { key: "email", header: "Email", sortable: true },
     {
       key: "joined",
       header: "Joined",
       sortable: true,
+      hideOnPhone: true,
       width: "9rem",
       render: (s) => formatJoined(s.subscribedAt),
     },

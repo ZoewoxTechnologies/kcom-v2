@@ -9,6 +9,7 @@ import {
   UnsavedChangesPrompt,
   useToast,
 } from "@kcom/ui";
+import { Link } from "react-router";
 import { can } from "@kcom/permissions";
 import { useAuth } from "../auth/AuthProvider";
 import { useDirtyState, useEditorGuard } from "../editor";
@@ -71,6 +72,9 @@ export function HomepagePage() {
   if (failed)
     return (
       <section className="kc-home">
+        <Link to="/pages" className="kc-home__back">
+          Back to pages
+        </Link>
         <h1>Homepage sections</h1>
         <Banner
           variant="danger"
@@ -166,6 +170,9 @@ function Builder({ initial, canEdit }: { initial: SectionRow[]; canEdit: boolean
 
   return (
     <section className="kc-home">
+      <Link to="/pages" className="kc-home__back">
+        Back to pages
+      </Link>
       <div className="kc-home__head">
         <h1>Homepage sections</h1>
         {canEdit && (

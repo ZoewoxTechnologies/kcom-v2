@@ -100,6 +100,13 @@
     background: var(--color-side);
     color: var(--color-on-side);
     border-inline-end: 1px solid var(--color-side-line);
+    /* Stays in view while a long page scrolls. */
+    position: sticky;
+    inset-block-start: 0;
+    block-size: 100dvh;
+    box-sizing: border-box;
+    overflow-y: auto;
+    align-self: flex-start;
   }
   .kc-admin__brand {
     display: flex;

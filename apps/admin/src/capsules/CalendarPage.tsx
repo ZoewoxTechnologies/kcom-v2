@@ -5,6 +5,7 @@ import { can } from "@kcom/permissions";
 import { Badge, Banner, Button, Dialog, DialogActions, TextField, useToast } from "@kcom/ui";
 import { ApiError } from "../api/client";
 import { useAuth } from "../auth/AuthProvider";
+import { useIsPhone } from "../shell/useIsPhone";
 import { capsuleEditPath, rescheduleCapsule, useCapsules } from "./api";
 import type { CapsuleSummary } from "./api";
 import {
@@ -51,6 +52,7 @@ export function CalendarPage() {
   const [moving, setMoving] = useState<CapsuleSummary | null>(null);
   const [moveDay, setMoveDay] = useState("");
   const [moveError, setMoveError] = useState<string | null>(null);
+  const phone = useIsPhone();
   const today = lagosDay(new Date());
   const minDay = firstSchedulableDay();
 
@@ -190,7 +192,7 @@ export function CalendarPage() {
                         onDragEnd={() => setDragId(null)}
                         title={`${c.title} (${c.status})`}
                       >
-                        {c.title}
+                        <span className="kc-cal__title">{c.title}</span>
                         <span className="kc-visually-hidden"> — {c.status}</span>
                       </Link>
                       {canMove && c.status === "scheduled" && (
@@ -220,6 +222,22 @@ export function CalendarPage() {
           </div>
         ))}
       </div>
+      {phone && (
+        <ul className="kc-cal__agenda" aria-label={`Capsules in ${monthLabel(month)}`}>
+          {capsules
+            .slice()
+            .sort((a, b) => a.publishAt.localeCompare(b.publishAt))
+            .map((c) => (
+              <li key={c.id} className="kc-cal__agenda-item">
+                <span className="kc-cal__agenda-day">{shortDayLabel(lagosDay(c.publishAt))}</span>
+                <Link to={capsuleEditPath(c.id)} className="kc-cal__agenda-title">
+                  {c.title}
+                </Link>
+                <Badge variant={c.status}>{cap(c.status)}</Badge>
+              </li>
+            ))}
+        </ul>
+      )}
       {moving && (
         <Dialog
           open
