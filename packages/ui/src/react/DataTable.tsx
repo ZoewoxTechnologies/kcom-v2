@@ -27,7 +27,7 @@ export function SortableTh({ direction = "none", onSort, children, ...rest }: So
 /** How a long table scrolls: with the page, or inside its card (sticky header, footer stays in view). */
 export type TableScroll = "page" | "contained";
 
-/** Scroll container for a <table className="kc-table" data-fit-phone={fitsPhone ? "true" : undefined}>. Put TablePagination inside it as a footer. */
+/** Scroll container for a <table className="kc-table">. Put TablePagination inside it as a footer. */
 export function TableWrap({
   children,
   scroll = "page",

@@ -208,7 +208,7 @@
   }
 
   /* Columns marked hideOnPhone drop out, and the table then fits the screen. */
-  @media (max-width: 40rem) {
+  @media (max-width: 47.99rem) {
     .kc-table .kc-table__phone-hide {
       display: none;
     }

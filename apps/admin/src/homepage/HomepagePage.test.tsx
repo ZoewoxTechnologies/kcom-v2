@@ -70,6 +70,12 @@ const order = () =>
     .map((li) => li.textContent);
 
 describe("HomepagePage", () => {
+  it("links back to the pages list", async () => {
+    setup();
+    await screen.findByText("Fixed at top");
+    expect(screen.getByRole("link", { name: "Back to pages" })).toHaveAttribute("href", "/pages");
+  });
+
   it("shows Today's Capsule as fixed with no handle or switch", async () => {
     setup();
     await screen.findByText("Fixed at top");

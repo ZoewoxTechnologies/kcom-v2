@@ -21,6 +21,19 @@ const rows: Row[] = [
 const noop = () => {};
 
 describe("DataTable", () => {
+  it("marks hideOnPhone columns on both header and cells and flags the table", () => {
+    const cols: DataTableColumn<Row>[] = [
+      { key: "name", header: "Name" },
+      { key: "age", header: "Age", hideOnPhone: true },
+    ];
+    const html = renderToStaticMarkup(
+      <DataTable caption="People" columns={cols} rows={rows} getRowId={(r) => r.id} />,
+    );
+    expect(html).toContain('data-fit-phone="true"');
+    expect(html.match(/kc-table__phone-hide/g)).toHaveLength(3); // th + 2 td
+    expect(html).toMatch(/<th[^>]*kc-table__phone-hide[^>]*>Age/);
+  });
+
   it("renders cells via key, accessor and render", () => {
     const html = renderToStaticMarkup(
       <DataTable caption="People" columns={columns} rows={rows} getRowId={(r) => r.id} />,

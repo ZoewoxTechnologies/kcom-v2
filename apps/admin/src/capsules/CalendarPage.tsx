@@ -191,6 +191,9 @@ export function CalendarPage() {
                         onDragStart={() => setDragId(c.id)}
                         onDragEnd={() => setDragId(null)}
                         title={`${c.title} (${c.status})`}
+                        // Phones show a dot here; the agenda list below carries the real links.
+                        aria-hidden={phone || undefined}
+                        tabIndex={phone ? -1 : undefined}
                       >
                         <span className="kc-cal__title">{c.title}</span>
                         <span className="kc-visually-hidden"> — {c.status}</span>
@@ -212,7 +215,7 @@ export function CalendarPage() {
                   ))}
                   {addable && (
                     <Link className="kc-cal__add" to={newCapsulePath(day)}>
-                      + Add
+                      <span className="kc-cal__add-label">+ Add</span>
                       <span className="kc-visually-hidden"> capsule on {fullDayLabel(day)}</span>
                     </Link>
                   )}
@@ -234,6 +237,19 @@ export function CalendarPage() {
                   {c.title}
                 </Link>
                 <Badge variant={c.status}>{cap(c.status)}</Badge>
+                {canMove && c.status === "scheduled" && (
+                  <Button
+                    variant="tertiary"
+                    className="kc-cal__agenda-move"
+                    aria-label={`Move ${c.title} to date`}
+                    onClick={() => {
+                      setMoving(c);
+                      setMoveDay(lagosDay(c.publishAt));
+                    }}
+                  >
+                    Move to date
+                  </Button>
+                )}
               </li>
             ))}
         </ul>

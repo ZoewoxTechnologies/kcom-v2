@@ -97,6 +97,29 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+describe("calendar on phones", () => {
+  it("lists capsules with their move action and hides the grid links from assistive tech", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: true,
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    mockApi();
+    renderPage(<CalendarPage />);
+    const list = await screen.findByRole("list", { name: /Capsules in/ });
+    expect(within(list).getByRole("link", { name: "Late night" })).toHaveAttribute(
+      "href",
+      "/capsules/b",
+    );
+    expect(within(list).getByRole("button", { name: "Move Late night to date" })).toBeVisible();
+    const dot = dayCell("2026-11-21").querySelector("a.kc-cal__capsule")!;
+    expect(dot).toHaveAttribute("aria-hidden", "true");
+    expect(dot).toHaveAttribute("tabindex", "-1");
+    vi.unstubAllGlobals();
+  });
+});
+
 describe("calendar", () => {
   it("loads only the visible Lagos month", async () => {
     const { urls } = mockApi();

@@ -31,9 +31,20 @@
     min-inline-size: 0;
     max-inline-size: 100%;
   }
+  /* On phones the status options wrap onto more rows rather than hide behind a scroll. */
   .kc-subscribers__filters .kc-segmented {
-    overflow-x: auto;
-    scrollbar-width: none;
+    flex-wrap: wrap;
+    border-radius: var(--radius);
+  }
+  /* Phones cut a long address with an ellipsis; the full address is in its title. */
+  @media (max-width: 47.99rem) {
+    .kc-subscribers__email {
+      display: block;
+      max-inline-size: min(11rem, 36vw);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
   }
   .kc-subscribers__filters .kc-field {
     flex: 1 1 16rem;

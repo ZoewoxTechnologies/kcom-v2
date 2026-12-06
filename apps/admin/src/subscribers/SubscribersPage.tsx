@@ -194,7 +194,16 @@ export function SubscribersPage() {
       hideOnPhone: true,
       render: (s) => s.name ?? "—",
     },
-    { key: "email", header: "Email", sortable: true },
+    {
+      key: "email",
+      header: "Email",
+      sortable: true,
+      render: (s) => (
+        <span className="kc-subscribers__email" title={s.email}>
+          {s.email}
+        </span>
+      ),
+    },
     {
       key: "joined",
       header: "Joined",

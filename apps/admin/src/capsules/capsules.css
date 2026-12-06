@@ -152,12 +152,17 @@
   .kc-cal__agenda-item {
     display: grid;
     grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+    grid-auto-flow: row;
     align-items: center;
     gap: var(--space-2);
     padding: var(--space-2) var(--space-3);
     background: var(--color-surface);
     border: 1px solid var(--color-line);
     border-radius: var(--radius);
+  }
+  .kc-cal__agenda-move {
+    grid-column: 2 / -1;
+    justify-self: start;
   }
   .kc-cal__agenda-day {
     color: var(--color-muted);
@@ -197,12 +202,38 @@
       padding: 0;
       border: 0;
       border-radius: 50%;
+      position: relative;
+    }
+    /* Keeps the touch target at 44px while the dot stays small. */
+    a.kc-cal__capsule::after {
+      content: "";
+      position: absolute;
+      inset: -0.875rem;
     }
     .kc-cal__title,
     .kc-cal__move,
-    a.kc-cal__add,
     .kc-cal__hint {
       display: none;
+    }
+    .kc-cal__day {
+      position: relative;
+    }
+    /* An empty day is one tap target: a "+" that opens a new capsule on that day. */
+    a.kc-cal__add {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-block-end: var(--space-1);
+    }
+    .kc-cal__add-label {
+      font-size: 0;
+    }
+    .kc-cal__add-label::before {
+      content: "+";
+      font-size: 1.125rem;
+      line-height: 1;
     }
     a.kc-cal__capsule--published {
       background: var(--color-sage);
