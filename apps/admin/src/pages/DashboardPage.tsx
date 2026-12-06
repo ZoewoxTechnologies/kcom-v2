@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { Link } from "react-router";
-import { Badge, Banner } from "@kcom/ui";
+import { Badge, Banner, Button } from "@kcom/ui";
 import { capsuleEditPath, listDrafts } from "../capsules/api";
 import type { CapsuleSummary } from "../capsules/api";
 import { addDays, lagosDay, shortDayLabel } from "../capsules/days";
@@ -80,11 +80,27 @@ function PublishedTile() {
   );
 }
 
-/** A heads-up spanning the stats row when tomorrow's capsule is not written. Silent if it can't load. */
+/** A heads-up spanning the stats row when tomorrow's capsule is not written, or that it could not be checked. */
 function TomorrowNotice({ tomorrow }: { tomorrow: string }) {
   const load = useCallback(() => loadCapsulesOn(tomorrow), [tomorrow]);
   return (
-    <Async load={load} loading={null} error={() => null}>
+    <Async
+      load={load}
+      loading={null}
+      error={(retry) => (
+        <Banner
+          variant="danger"
+          className="kc-dash__notice"
+          action={
+            <Button variant="tertiary" size="sm" onClick={retry}>
+              Try again
+            </Button>
+          }
+        >
+          Couldn’t check tomorrow’s capsule.
+        </Banner>
+      )}
+    >
       {(capsules) =>
         capsules.length === 0 && (
           <Banner
