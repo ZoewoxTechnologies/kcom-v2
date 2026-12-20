@@ -47,6 +47,7 @@ const verbs: Record<ActivityAction, string> = {
   publish: "published",
   unpublish: "unpublished",
   delete: "deleted",
+  restore: "restored",
 };
 
 /** First name and last initial, e.g. "Grace A."; "Someone" when no name was given. */

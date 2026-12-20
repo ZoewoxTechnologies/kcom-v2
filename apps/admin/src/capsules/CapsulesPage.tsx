@@ -18,11 +18,13 @@ import type { DataTableColumn, DataTableSort } from "@kcom/ui";
 import { can } from "@kcom/permissions";
 import { useAuth } from "../auth/AuthProvider";
 import { CalendarPage } from "./CalendarPage";
-import { capsuleEditPath, deleteCapsule, useCapsules } from "./api";
+import { ApiError } from "../api/client";
+import { capsuleEditPath, deleteCapsule, restoreCapsule, useCapsules } from "./api";
 import type { CapsuleStatus, CapsuleSummary } from "./api";
 import { lagosDay } from "./days";
 
 const STATUSES: CapsuleStatus[] = ["draft", "scheduled", "published"];
+const DELETED = "deleted";
 const noun = (n: number) => `${n} capsule${n === 1 ? "" : "s"}`;
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -60,16 +62,18 @@ export function CapsulesPage() {
 
 /** Searchable, filterable list of every capsule. Dates are Africa/Lagos days. */
 function CapsulesList() {
-  const { capsules, series, state, reload } = useCapsules();
+  const [status, setStatus] = useState("");
+  // "Deleted" is a view of its own: those capsules come from a separate request.
+  const showDeleted = status === DELETED;
+  const { capsules, series, state, reload } = useCapsules(undefined, showDeleted);
   const navigate = useNavigate();
   const { user } = useAuth();
   const { toast } = useToast();
-  const canDelete = !!user && can(user.role, "content:delete");
+  const canWrite = !!user && can(user.role, "content:write");
   const [selected, setSelected] = useState<ReadonlySet<string | number>>(new Set());
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [q, setQ] = useState("");
-  const [status, setStatus] = useState("");
   const [seriesId, setSeriesId] = useState("");
   const [date, setDate] = useState("");
   const [page, setPage] = useState(1);
@@ -88,7 +92,7 @@ function CapsulesList() {
       .filter(
         (c) =>
           (!needle || c.title.toLowerCase().includes(needle)) &&
-          (!status || c.status === status) &&
+          (!status || showDeleted || c.status === status) &&
           (!seriesId || c.seriesId === seriesId) &&
           (!date || c.day === date),
       );
@@ -97,7 +101,7 @@ function CapsulesList() {
     // Status sorts in workflow order (draft, scheduled, published), not alphabetically.
     const value = (r: Row) => (key === "status" ? String(STATUSES.indexOf(r.status)) : r[key]);
     return out.sort((a, b) => value(a).localeCompare(value(b)) * factor);
-  }, [capsules, series, q, status, seriesId, date, sort]);
+  }, [capsules, series, q, status, showDeleted, seriesId, date, sort]);
 
   // A selection belongs to the rows on screen, so it ends when they change.
   useEffect(() => setSelected(new Set()), [q, status, seriesId, date, page, pageSize, sort]);
@@ -117,6 +121,26 @@ function CapsulesList() {
       });
     setBusy(false);
     setConfirming(false);
+    setSelected(new Set());
+    reload();
+  };
+
+  const onRestore = async () => {
+    setBusy(true);
+    const results = await Promise.allSettled(selectedRows.map((r) => restoreCapsule(r.id)));
+    const failures = results.filter((r): r is PromiseRejectedResult => r.status === "rejected");
+    const done = results.length - failures.length;
+    if (done > 0) toast({ variant: "success", title: `Restored ${noun(done)}` });
+    if (failures.length > 0) {
+      const reason = failures[0]!.reason;
+      toast({
+        variant: "error",
+        title: `Couldn’t restore ${noun(failures.length)}`,
+        description:
+          reason instanceof ApiError && reason.status === 409 ? reason.message : "Try again.",
+      });
+    }
+    setBusy(false);
     setSelected(new Set());
     reload();
   };
@@ -170,6 +194,7 @@ function CapsulesList() {
               {cap(s)}
             </option>
           ))}
+          {canWrite && <option value={DELETED}>Deleted</option>}
         </SelectField>
         <SelectField
           size="sm"
@@ -209,9 +234,15 @@ function CapsulesList() {
         <>
           {selectedRows.length > 0 && (
             <BulkBar count={selectedRows.length} onClear={() => setSelected(new Set())}>
-              <Button variant="secondary" onClick={() => setConfirming(true)}>
-                Delete
-              </Button>
+              {showDeleted ? (
+                <Button variant="secondary" disabled={busy} onClick={onRestore}>
+                  Restore
+                </Button>
+              ) : (
+                <Button variant="secondary" onClick={() => setConfirming(true)}>
+                  Delete
+                </Button>
+              )}
             </BulkBar>
           )}
           <DataTable
@@ -232,16 +263,20 @@ function CapsulesList() {
               onPageChange: setPage,
               onPageSizeChange: setPageSize,
             }}
-            onRowClick={(r) => navigate(capsuleEditPath(r.id))}
-            {...(canDelete && {
+            onRowClick={showDeleted ? undefined : (r) => navigate(capsuleEditPath(r.id))}
+            {...(canWrite && {
               selection: {
                 selected,
                 onChange: setSelected,
                 rowLabel: (r: Row) => `Select ${r.title}`,
               },
             })}
-            emptyTitle="No capsules match"
-            emptyMessage="Try a different search or filter."
+            emptyTitle={showDeleted ? "No deleted capsules" : "No capsules match"}
+            emptyMessage={
+              showDeleted
+                ? "Capsules you delete appear here, and can be restored."
+                : "Try a different search or filter."
+            }
           />
         </>
       )}
@@ -252,11 +287,11 @@ function CapsulesList() {
         busy={busy}
         title={
           selectedRows.length === 1
-            ? `Delete “${selectedRows[0]!.title}” permanently?`
-            : `Delete ${noun(selectedRows.length)} permanently?`
+            ? `Delete “${selectedRows[0]!.title}”?`
+            : `Delete ${noun(selectedRows.length)}?`
         }
-        message="This removes the capsule for good. Old-site links to it will go to the capsule list instead. It can’t be undone."
-        confirmLabel="Delete permanently"
+        message="It leaves the site and the lists, and its link goes to the capsule list. You can bring it back from the Deleted view."
+        confirmLabel="Delete"
         onConfirm={() => void onDelete()}
       />
     </>

@@ -7,14 +7,12 @@ export type UserRole = (typeof userRoles)[number];
  * additionally shows the ones senders marked private. Editors and admins both have those two for
  * now; a narrower prayer-team role comes later. `subscribers:export` downloads the subscriber CSV
  * and `subscribers:manage` unsubscribes or permanently deletes subscribers; both are admin only.
- * `content:delete` permanently deletes capsules and is admin only.
  * Routes and menu items declare which of these they need.
  */
 export const permissions = [
   "content:read",
   "content:write",
   "content:publish",
-  "content:delete",
   "users:manage",
   "settings:manage",
   "inbox:read",

@@ -68,7 +68,8 @@ async function listAll<T>(path: string, query = ""): Promise<T[]> {
  * The list page still loads everything and filters in the browser; server-side
  * search and series filters are a follow-up.
  */
-export function listCapsules(month?: string) {
+export function listCapsules(month?: string, deleted = false) {
+  if (deleted) return listAll<CapsuleSummary>("/capsules", "deleted=true&");
   if (!month) return listAll<CapsuleSummary>("/capsules");
   const [from, to] = lagosMonthRange(month);
   const q = new URLSearchParams({ from: from.toISOString(), to: to.toISOString() });
@@ -93,14 +94,14 @@ export async function rescheduleCapsule(id: string, publishAt: Date): Promise<Ca
 }
 
 /** Series plus capsules (all, or one Lagos month); `replace` swaps in an updated capsule. */
-export function useCapsules(month?: string) {
+export function useCapsules(month?: string, deleted = false) {
   const [capsules, setCapsules] = useState<CapsuleSummary[]>([]);
   const [series, setSeries] = useState<SeriesSummary[]>([]);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
 
   const load = useCallback(() => {
     setState("loading");
-    Promise.all([listCapsules(month), listSeries()]).then(
+    Promise.all([listCapsules(month, deleted), listSeries()]).then(
       ([c, s]) => {
         setCapsules(c);
         setSeries(s);
@@ -108,7 +109,7 @@ export function useCapsules(month?: string) {
       },
       () => setState("error"),
     );
-  }, [month]);
+  }, [month, deleted]);
   useEffect(load, [load]);
 
   const replace = (next: CapsuleSummary) =>
@@ -133,6 +134,10 @@ export const createSeries = (title: string) =>
     body: JSON.stringify({ title, slug: slugify(title) }),
   });
 
-/** Permanently deletes a capsule; old-site redirects that led to it now lead to /capsules. */
+/** Deletes a capsule: it leaves the site and the lists, and can be restored from the Deleted view. */
 export const deleteCapsule = (id: string) =>
   apiJson<void>(`/admin/capsules/${id}`, { method: "DELETE" });
+
+/** Brings a deleted capsule back as it was. */
+export const restoreCapsule = (id: string) =>
+  apiJson<CapsuleRecord>(`/admin/capsules/${id}/restore`, { method: "POST" });
