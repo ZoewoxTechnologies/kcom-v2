@@ -155,6 +155,20 @@
       "when": 1797746736672,
       "tag": "0021_capsules_soft_delete",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797833136672,
+      "tag": "0022_ministry_name_singular",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797919536672,
+      "tag": "0023_prof_title",
+      "breakpoints": true
     }
   ]
 }

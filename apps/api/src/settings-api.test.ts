@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { authorName, spouseName } from "@kcom/brand";
 import { ministryArms, teamMembers } from "@kcom/db";
 import { createTestDb } from "@kcom/db/test-db";
 import { createApp } from "./app.js";
@@ -63,8 +64,8 @@ beforeEach(async () => {
 describe("settings", () => {
   it("migrations seed the old site's team and arms as rich text", () => {
     expect(seeded.team.map((m) => [m.name, m.role])).toEqual([
-      ["Dr. Adetokunbo O. Ilesanmi", "President"],
-      ["Dr. Oluwatoyin O. Ilesanmi", "Vice President"],
+      [authorName, "President"],
+      [spouseName, "Vice President"],
       ["Dr. Faith I. Ilesanmi", null],
     ]);
     expect(

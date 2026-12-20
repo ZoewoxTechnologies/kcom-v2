@@ -8,4 +8,7 @@ export const ministryAcronym = "KCOM";
 
 export const authorName = "Prof. Adetokunbo O. Ilesanmi";
 
+/** As shown on the site's team page. */
+export const spouseName = "Prof. Oluwatoyin O. Ilesanmi";
+
 export const quarterlyScriptName = "Heart-to-Heart (Champions’ Choice)";
