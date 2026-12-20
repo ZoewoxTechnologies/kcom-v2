@@ -112,4 +112,51 @@ describe("migrator", () => {
       rmSync(dir, { recursive: true, force: true });
     }
   });
+  it("changes the vice president's title to Prof. and is safe to re-run", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "kcom-migrations-"));
+    try {
+      cpSync(full, dir, { recursive: true });
+      const journalPath = join(dir, "meta", "_journal.json");
+      const journal = JSON.parse(readFileSync(journalPath, "utf8")) as {
+        entries: { tag: string }[];
+      };
+      const target = journal.entries.findIndex((e) => e.tag === "0023_vice_president_title");
+      expect(target).toBeGreaterThan(0);
+      writeFileSync(
+        journalPath,
+        JSON.stringify({ ...journal, entries: journal.entries.slice(0, target) }),
+      );
+
+      const pg = new PGlite();
+      const db = drizzle(pg);
+      await migrate(db, { migrationsFolder: dir });
+      await pg.query(
+        "insert into contact_messages (name, email, topic, message) values ('V', 'v@example.org', 'partnership', 'Thank Dr. Oluwatoyin')",
+      );
+      const old = async () =>
+        (
+          await pg.query<{ n: number }>(
+            "select count(*)::int as n from team_members where name like 'Dr. Oluwatoyin%' or bio::text like '%Dr. Oluwatoyin%'",
+          )
+        ).rows[0]!.n;
+      expect(await old()).toBeGreaterThan(0);
+
+      await migrate(db, { migrationsFolder: full });
+      expect(await old()).toBe(0);
+      const row = await pg.query<{ name: string }>(
+        "select name from team_members where name like '%Oluwatoyin%'",
+      );
+      expect(row.rows[0]!.name).toBe("Prof. Oluwatoyin O. Ilesanmi");
+      const msg = await pg.query<{ message: string }>("select message from contact_messages");
+      expect(msg.rows[0]!.message).toBe("Thank Dr. Oluwatoyin");
+
+      await pg.exec(readFileSync(join(full, "0023_vice_president_title.sql"), "utf8"));
+      const again = await pg.query<{ name: string }>(
+        "select name from team_members where name like '%Oluwatoyin%'",
+      );
+      expect(again.rows[0]!.name).toBe("Prof. Oluwatoyin O. Ilesanmi");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });
