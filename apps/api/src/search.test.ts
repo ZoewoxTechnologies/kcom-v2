@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
-import { blogPosts, books, capsules, events, series } from "@kcom/db";
+import { blogPosts, books, capsules, events, ministryArms, series, teamMembers } from "@kcom/db";
 import { createTestDb } from "@kcom/db/test-db";
 import { createApp } from "./app.js";
 import { segments, SEARCH_LIMIT, SEARCH_RATE_LIMIT } from "./routes/search.js";
@@ -35,6 +35,9 @@ const search = async (q: string, ip = "10.0.0.1") => {
 beforeEach(async () => {
   db = await createTestDb();
   app = createApp(db, { corsOrigins: [] });
+  // Migrations seed the team and arms; their text is part of the search index, so start empty.
+  await db.delete(teamMembers);
+  await db.delete(ministryArms);
 });
 
 describe("GET /search", () => {
@@ -182,11 +185,39 @@ describe("GET /search", () => {
       scriptureRef: "Romans 12:2",
     });
     expect((await search("Romans 12")).hits.map((h) => h.url)).toEqual(["/capsules/r"]);
-    expect((await search("intercession")).hits.map((h) => h.url)).toContain("/about/team");
-    expect((await search("fire")).hits.map((h) => h.url)).toContain("/about/team");
-    expect((await search("ibadan")).hits.map((h) => h.url)).not.toContain("/about/team");
     expect((await search("mandate")).hits[0]).toMatchObject({ type: "Page", url: "/about" });
     expect((await search("partnership")).hits.map((h) => h.url)).toContain("/partner");
+  });
+
+  it("builds the team page entry from the team and arms settings", async () => {
+    const urls = async (q: string) => (await search(q)).hits.map((h) => h.url);
+    // Empty lists still leave the page's own intro searchable.
+    expect(await urls("vibrant")).toEqual(["/about/team"]);
+    expect(await urls("president")).toEqual([]);
+    const [member] = await db
+      .insert(teamMembers)
+      .values({
+        name: "Dr. Jane Doe",
+        role: "President",
+        bio: doc("Loves Ibadan mornings"),
+        position: 0,
+      })
+      .returning();
+    await db
+      .insert(ministryArms)
+      .values({ name: "Fire Force", description: doc("Intercession ministry"), position: 0 });
+    for (const q of ["jane", "president", "ibadan", "intercession", "fire"]) {
+      expect(await urls(q)).toContain("/about/team");
+    }
+    const [hit] = (await search("ibadan")).hits;
+    expect(hit).toMatchObject({ type: "Page", title: "Ministry Team & Arms" });
+    // Editing a bio changes what matches: the old text is gone, the new text is found.
+    await db
+      .update(teamMembers)
+      .set({ bio: doc("Teaches in Lagos") })
+      .where(sql`id = ${member!.id}`);
+    expect(await urls("ibadan")).toEqual([]);
+    expect(await urls("lagos")).toEqual(["/about/team"]);
   });
 
   it("returns excerpts as plain-text segments with the matches flagged", async () => {

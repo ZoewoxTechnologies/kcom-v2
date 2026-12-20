@@ -4,7 +4,7 @@ import { z } from "zod";
 import type { CapsuleDb } from "@kcom/db";
 import { DEFAULT_TRUSTED_PROXY_HOPS, requestClientIp } from "../client-ip.js";
 import { overLimit, type RateLimit } from "../rate-limit.js";
-import { aboutPages } from "../search-pages.js";
+import { aboutPages, teamPage } from "../search-pages.js";
 import { validate } from "../validate.js";
 
 export const SEARCH_LIMIT = 50;
@@ -62,8 +62,15 @@ export function searchRoutes(db: CapsuleDb, trustedProxyHops = DEFAULT_TRUSTED_P
         429,
       );
     }
+    // The team page text comes from the Settings lists, so edits show up in search at once.
+    const teamContent = sql`concat_ws(' ', ${teamPage.intro}::text,
+      (select string_agg(concat_ws(' ', m.name, m.role, kcom_rich_text(m.bio)), ' ' order by m.position, m.created_at) from team_members m),
+      (select string_agg(concat_ws(' ', a.name, kcom_rich_text(a.description)), ' ' order by a.position, a.created_at) from ministry_arms a))`;
     const pages = sql.join(
-      aboutPages.map((p) => sql`(${p.url}::text, ${p.title}::text, ${p.content}::text)`),
+      [
+        ...aboutPages.map((p) => sql`(${p.url}::text, ${p.title}::text, ${p.content}::text)`),
+        sql`(${teamPage.url}::text, ${teamPage.title}::text, ${teamContent}::text)`,
+      ],
       sql`, `,
     );
     const result = await db.execute(sql`
