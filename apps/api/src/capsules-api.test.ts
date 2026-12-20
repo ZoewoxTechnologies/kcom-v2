@@ -481,7 +481,7 @@ describe("deleting a capsule", () => {
     expect(await db.select().from(capsules)).toHaveLength(1);
   });
 
-  it("sends redirects that pointed at it to /capsules and leaves others alone", async () => {
+  it("sends redirects to it, and its own address, to /capsules and leaves others alone", async () => {
     const id = await make({ slug: "gone", title: "Gone" });
     await make({ slug: "kept", title: "Kept" });
     await db.insert(redirects).values([
@@ -495,6 +495,7 @@ describe("deleting a capsule", () => {
       (await db.select().from(redirects)).map((r) => [r.fromPath, r.toPath]),
     );
     expect(rows).toEqual({
+      "/capsules/gone": "/capsules",
       "/node/1": "/capsules",
       "/content/gone": "/capsules",
       "/node/2": "/capsules/kept",

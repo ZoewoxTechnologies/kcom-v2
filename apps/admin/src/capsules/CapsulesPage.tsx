@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router";
 import {
   Badge,
   Banner,
+  BulkBar,
   Button,
   ConfirmDialog,
   DataTable,
@@ -133,6 +134,7 @@ function CapsulesList() {
       key: "seriesTitle",
       header: "Series",
       sortable: true,
+      hideOnPhone: true,
       render: (r) =>
         r.seriesTitle ? `${r.seriesTitle}${r.partNumber ? ` · Part ${r.partNumber}` : ""}` : "—",
     },
@@ -142,7 +144,7 @@ function CapsulesList() {
       sortable: true,
       render: (r) => <Badge variant={r.status}>{cap(r.status)}</Badge>,
     },
-    { key: "day", header: "Date (WAT)", sortable: true },
+    { key: "day", header: "Date (WAT)", sortable: true, hideOnPhone: true },
   ];
 
   return (
@@ -206,12 +208,11 @@ function CapsulesList() {
       ) : (
         <>
           {selectedRows.length > 0 && (
-            <div className="kc-capsules__bulk" role="region" aria-label="Bulk actions">
-              <span className="kc-capsules__bulk-count">{selectedRows.length} selected</span>
+            <BulkBar count={selectedRows.length} onClear={() => setSelected(new Set())}>
               <Button variant="secondary" onClick={() => setConfirming(true)}>
                 Delete
               </Button>
-            </div>
+            </BulkBar>
           )}
           <DataTable
             caption="Capsules"

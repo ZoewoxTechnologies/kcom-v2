@@ -260,16 +260,26 @@ export function adminCapsuleRoutes(db: CapsuleDb, events: CapsuleEvents) {
     .delete("/:id", requireCan("content:delete"), validate("param", idParam), async (c) => {
       const { id } = c.req.valid("param");
       const existing = await byId(id);
-      const rows = await db
-        .delete(capsules)
-        .where(eq(capsules.id, id))
-        .returning({ id: capsules.id });
-      if (rows.length === 0) throw notFound("capsule");
-      // Old-site redirects that led to this capsule now lead to the capsule list instead of a 404.
-      await db
-        .update(redirects)
-        .set({ toPath: "/capsules" })
-        .where(sql`rtrim(lower(${redirects.toPath}), '/') = ${`/capsules/${existing.slug}`}`);
+      const own = `/capsules/${existing.slug}`;
+      const deleted = await db.transaction(async (tx) => {
+        const rows = await tx
+          .delete(capsules)
+          .where(eq(capsules.id, id))
+          .returning({ id: capsules.id });
+        if (rows.length === 0) return false;
+        // Old-site redirects that led to this capsule, and the capsule's own address, now lead
+        // to the capsule list instead of a 404.
+        await tx
+          .update(redirects)
+          .set({ toPath: "/capsules" })
+          .where(sql`rtrim(lower(${redirects.toPath}), '/') = ${own}`);
+        await tx
+          .insert(redirects)
+          .values({ fromPath: own, toPath: "/capsules" })
+          .onConflictDoUpdate({ target: redirects.fromPath, set: { toPath: "/capsules" } });
+        return true;
+      });
+      if (!deleted) throw notFound("capsule");
       await logActivity(db, c, {
         action: "delete",
         entityType: "capsule",
