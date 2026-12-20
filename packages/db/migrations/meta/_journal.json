@@ -152,8 +152,15 @@
     {
       "idx": 21,
       "version": "7",
-      "when": 1797745410609,
-      "tag": "0021_books_pdf_url",
+      "when": 1797746736672,
+      "tag": "0021_capsules_soft_delete",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797748093976,
+      "tag": "0022_books_pdf_url",
       "breakpoints": true
     }
   ]

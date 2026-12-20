@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { desc, ilike } from "drizzle-orm";
+import { and, desc, ilike, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { blogPosts, capsules, events, type CapsuleDb } from "@kcom/db";
 import type { AuthEnv } from "../require-permission.js";
@@ -23,7 +23,7 @@ export function adminSearchRoutes(db: CapsuleDb) {
       db
         .select({ id: capsules.id, title: capsules.title, status: capsules.status })
         .from(capsules)
-        .where(ilike(capsules.title, pattern))
+        .where(and(ilike(capsules.title, pattern), isNull(capsules.deletedAt)))
         .orderBy(desc(capsules.publishAt), desc(capsules.createdAt))
         .limit(PER_KIND),
       db

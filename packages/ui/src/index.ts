@@ -37,6 +37,8 @@ export { CountBadge } from "./react/CountBadge";
 export type { CountBadgeProps } from "./react/CountBadge";
 export { ButtonLink } from "./react/ButtonLink";
 export type { ButtonLinkProps } from "./react/ButtonLink";
+export { BulkBar } from "./react/BulkBar";
+export type { BulkBarProps } from "./react/BulkBar";
 export { IconButton } from "./react/IconButton";
 export type { IconButtonProps } from "./react/IconButton";
 export { CompactList } from "./react/CompactList";

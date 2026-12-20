@@ -79,15 +79,17 @@ export const capsules = pgTable(
     publishAt: timestamp("publish_at", { withTimezone: true }).notNull(),
     legacyNid: integer("legacy_nid").unique(),
     legacyPath: text("legacy_path"),
+    /** Set when an admin deletes the capsule; null while it exists. Restoring clears it. */
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   (t) => [
     uniqueIndex("capsules_legacy_path_idx").on(t.legacyPath),
-    // One published or scheduled capsule per Africa/Lagos calendar day.
+    // One published or scheduled capsule per Africa/Lagos calendar day; deleted ones don't count.
     uniqueIndex("capsules_one_per_lagos_day_idx")
       .on(sql`((${t.publishAt} AT TIME ZONE 'Africa/Lagos')::date)`)
-      .where(sql`${t.status} <> 'draft'`),
+      .where(sql`${t.status} <> 'draft' AND ${t.deletedAt} IS NULL`),
     index("capsules_status_publish_at_idx").on(t.status, t.publishAt),
     check("capsules_slug_format", sql`${t.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`),
     check("capsules_title_not_blank", sql`btrim(${t.title}) <> ''`),
@@ -449,7 +451,14 @@ export const ministryArms = pgTable("ministry_arms", {
   updatedAt: updatedAt(),
 });
 
-export const activityActions = ["create", "update", "publish", "unpublish", "delete"] as const;
+export const activityActions = [
+  "create",
+  "update",
+  "publish",
+  "unpublish",
+  "delete",
+  "restore",
+] as const;
 export type ActivityAction = (typeof activityActions)[number];
 
 /**
@@ -475,7 +484,7 @@ export const activityLog = pgTable(
     index("activity_log_item_idx").on(t.userId, t.entityType, t.entityId, t.at),
     check(
       "activity_log_action_valid",
-      sql`${t.action} IN ('create', 'update', 'publish', 'unpublish', 'delete')`,
+      sql`${t.action} IN ('create', 'update', 'publish', 'unpublish', 'delete', 'restore')`,
     ),
   ],
 );

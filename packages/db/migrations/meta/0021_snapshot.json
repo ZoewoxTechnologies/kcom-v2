@@ -1,5 +1,5 @@
 {
-  "id": "13eba730-2d14-4238-95a8-165e0bf9d4ba",
+  "id": "6cf94f86-8657-4031-90a7-b391fdf9c716",
   "prevId": "40d7d4cb-279f-4c3a-99ff-a108b6f42ef5",
   "version": "7",
   "dialect": "postgresql",
@@ -245,7 +245,7 @@
       "checkConstraints": {
         "activity_log_action_valid": {
           "name": "activity_log_action_valid",
-          "value": "\"activity_log\".\"action\" IN ('create', 'update', 'publish', 'unpublish', 'delete')"
+          "value": "\"activity_log\".\"action\" IN ('create', 'update', 'publish', 'unpublish', 'delete', 'restore')"
         }
       },
       "isRLSEnabled": false
@@ -458,12 +458,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "pdf_url": {
-          "name": "pdf_url",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "published_year": {
           "name": "published_year",
           "type": "integer",
@@ -651,6 +645,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -693,7 +693,7 @@
             }
           ],
           "isUnique": true,
-          "where": "\"capsules\".\"status\" <> 'draft'",
+          "where": "\"capsules\".\"status\" <> 'draft' AND \"capsules\".\"deleted_at\" IS NULL",
           "concurrently": false,
           "method": "btree",
           "with": {}

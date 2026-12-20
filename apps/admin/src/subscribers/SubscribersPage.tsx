@@ -2,10 +2,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Badge,
   Banner,
+  BulkBar,
   Button,
   ConfirmDialog,
   DataTable,
-  IconButton,
   Menu,
   MenuItem,
   Tooltip,
@@ -55,7 +55,6 @@ const icon = (paths: string[]) => (
   </svg>
 );
 const MORE = ["M12 5v.01", "M12 12v.01", "M12 19v.01"];
-const CLOSE = ["M6 6l12 12", "M18 6L6 18"];
 
 /** An action waiting on the confirmation dialog. */
 interface Pending {
@@ -297,8 +296,7 @@ export function SubscribersPage() {
         </Banner>
       )}
       {selectedRows.length > 0 && (
-        <div className="kc-subscribers__bulk" role="region" aria-label="Bulk actions">
-          <span className="kc-subscribers__bulk-count">{fmt(selectedRows.length)} selected</span>
+        <BulkBar count={selectedRows.length} onClear={() => setSelected(new Set())}>
           <Button
             variant="secondary"
             disabled={selectedRows.every((r) => r.status === "unsubscribed")}
@@ -312,12 +310,7 @@ export function SubscribersPage() {
           >
             Delete
           </Button>
-          <IconButton
-            label="Clear selection"
-            icon={icon(CLOSE)}
-            onClick={() => setSelected(new Set())}
-          />
-        </div>
+        </BulkBar>
       )}
       {failed ? (
         <Banner

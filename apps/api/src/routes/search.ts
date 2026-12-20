@@ -43,6 +43,9 @@ const live = (alias: string) =>
   sql.raw(
     `${alias}.status = 'published' and (${alias}.publish_at is null or ${alias}.publish_at <= now())`,
   );
+/** Capsules can also be soft-deleted. */
+const liveCapsule = (alias: string) =>
+  sql`${live(alias)} and ${sql.raw(`${alias}.deleted_at is null`)}`;
 
 /**
  * Public site search: published content only, ranked by Postgres full-text search (titles first),
@@ -72,7 +75,7 @@ export function searchRoutes(db: CapsuleDb, trustedProxyHops = DEFAULT_TRUSTED_P
             kcom_rich_text(c.scripture_text), kcom_rich_text(c.prayer), kcom_join_text(c.decrees)) as body,
           kcom_capsule_tsv(c.title, c.scripture_ref, c.bible_meditation, c.body, c.scripture_text, c.prayer, c.decrees) as tsv
         from capsules c left join series s on s.id = c.series_id
-        where ${live("c")}
+        where ${liveCapsule("c")}
           and kcom_capsule_tsv(c.title, c.scripture_ref, c.bible_meditation, c.body, c.scripture_text, c.prayer, c.decrees) @@ (select tsq from q)
         union all
         select 'Blog', '/blog/' || b.slug, b.title, b.date::text, null,
@@ -96,7 +99,7 @@ export function searchRoutes(db: CapsuleDb, trustedProxyHops = DEFAULT_TRUSTED_P
         select 'Series', '/series/' || r.slug, r.title, null, r.title,
           coalesce(r.description, ''), kcom_series_tsv(r.title, r.description)
         from series r
-        where exists (select 1 from capsules c where c.series_id = r.id and ${live("c")})
+        where exists (select 1 from capsules c where c.series_id = r.id and ${liveCapsule("c")})
           and kcom_series_tsv(r.title, r.description) @@ (select tsq from q)
         union all
         select 'Page', p.url, p.title, 'About', null, p.content,
