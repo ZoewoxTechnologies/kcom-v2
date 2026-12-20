@@ -290,7 +290,7 @@ function CapsulesList() {
             ? `Delete “${selectedRows[0]!.title}”?`
             : `Delete ${noun(selectedRows.length)}?`
         }
-        message="It leaves the site and the lists, and its link goes to the capsule list. You can bring it back from the Deleted view."
+        message={`${selectedRows.length === 1 ? "It leaves" : "They leave"} the site and the lists, and ${selectedRows.length === 1 ? "its link goes" : "their links go"} to the capsule list. You can bring ${selectedRows.length === 1 ? "it" : "them"} back from the Deleted view.`}
         confirmLabel="Delete"
         onConfirm={() => void onDelete()}
       />

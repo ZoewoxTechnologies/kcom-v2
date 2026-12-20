@@ -109,6 +109,11 @@ describe("deleting capsules from the list", () => {
     await userEvent.click(screen.getByRole("button", { name: "Delete" }));
     const dialog = await screen.findByRole("alertdialog");
     expect(within(dialog).getByText("Delete “First”?")).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(
+        /It leaves the site.*its link goes to the capsule list.*bring it back/,
+      ),
+    ).toBeInTheDocument();
     await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
     expect(deletes).toEqual([]);
     expect(screen.getByText("First")).toBeInTheDocument();
@@ -121,6 +126,11 @@ describe("deleting capsules from the list", () => {
     await userEvent.click(screen.getByRole("button", { name: "Delete" }));
     const dialog = await screen.findByRole("alertdialog");
     expect(within(dialog).getByText("Delete 2 capsules?")).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(
+        /They leave the site.*their links go to the capsule list.*bring them back/,
+      ),
+    ).toBeInTheDocument();
     await userEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
     await waitFor(() => expect(deletes.sort()).toEqual(["a", "b"]));
     expect(await screen.findByText("No capsules match")).toBeInTheDocument();
