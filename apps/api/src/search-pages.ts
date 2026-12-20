@@ -1,5 +1,5 @@
 /** Static site pages (About, Partner). Their copy lives in the site's page templates, so the searchable text is kept here. */
-import { ministryName, vicePresidentName } from "@kcom/brand";
+import { authorName, ministryName, spouseName } from "@kcom/brand";
 export const aboutPages = [
   {
     url: "/about",
@@ -10,7 +10,7 @@ export const aboutPages = [
   {
     url: "/about/team",
     title: "Ministry Team & Arms",
-    content: `The KCOM team and ministry arms. Dr. Adetokunbo O. Ilesanmi, President. ${vicePresidentName}, Vice President. Dr. Faith I. Ilesanmi, Ministry Secretary and Director of Youth Ministry. KCOM Salt and Light Training Institute (KCOM SALTI). Faith-Intercession Revival Force (F-I-R-E Force, FIRE Force).`,
+    content: `The KCOM team and ministry arms. ${authorName}, President. ${spouseName}, Vice President. Dr. Faith I. Ilesanmi, Ministry Secretary and Director of Youth Ministry. KCOM Salt and Light Training Institute (KCOM SALTI). Faith-Intercession Revival Force (F-I-R-E Force, FIRE Force).`,
   },
   {
     url: "/partner",

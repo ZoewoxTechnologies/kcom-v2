@@ -112,7 +112,7 @@ describe("migrator", () => {
       rmSync(dir, { recursive: true, force: true });
     }
   });
-  it("changes the vice president's title to Prof. and is safe to re-run", async () => {
+  it("changes both Ilesanmis' title to Prof. in every variant and is safe to re-run", async () => {
     const dir = mkdtempSync(join(tmpdir(), "kcom-migrations-"));
     try {
       cpSync(full, dir, { recursive: true });
@@ -120,7 +120,7 @@ describe("migrator", () => {
       const journal = JSON.parse(readFileSync(journalPath, "utf8")) as {
         entries: { tag: string }[];
       };
-      const target = journal.entries.findIndex((e) => e.tag === "0023_vice_president_title");
+      const target = journal.entries.findIndex((e) => e.tag === "0023_prof_title");
       expect(target).toBeGreaterThan(0);
       writeFileSync(
         journalPath,
@@ -133,28 +133,54 @@ describe("migrator", () => {
       await pg.query(
         "insert into contact_messages (name, email, topic, message) values ('V', 'v@example.org', 'partnership', 'Thank Dr. Oluwatoyin')",
       );
-      const old = async () =>
+      const variants = [
+        "Dr. Adetokunbo O. Ilesanmi",
+        "Dr Adetokunbo",
+        "Dr. Tokunbo",
+        "Dr Tokunbo",
+        "Dr Toyin",
+        "Dr. Toyin",
+        "Dr Oluwatoyin",
+        "Dr. Oluwatoyin",
+      ];
+      await pg.query(
+        "insert into team_members (name, position, bio) values ('Variants', 98, $1::jsonb)",
+        [JSON.stringify({ type: "doc", content: [{ type: "text", text: variants.join("; ") }] })],
+      );
+      const left = async () =>
         (
           await pg.query<{ n: number }>(
-            "select count(*)::int as n from team_members where name like 'Dr. Oluwatoyin%' or bio::text like '%Dr. Oluwatoyin%'",
+            "select count(*)::int as n from team_members where name ~ '\\mDr\\.? (Adetokunbo|Tokunbo|Toyin|Oluwatoyin)' or bio::text ~ '\\mDr\\.? (Adetokunbo|Tokunbo|Toyin|Oluwatoyin)'",
           )
         ).rows[0]!.n;
-      expect(await old()).toBeGreaterThan(0);
+      expect(await left()).toBeGreaterThan(0);
 
       await migrate(db, { migrationsFolder: full });
-      expect(await old()).toBe(0);
-      const row = await pg.query<{ name: string }>(
-        "select name from team_members where name like '%Oluwatoyin%'",
+      expect(await left()).toBe(0);
+      const names = await pg.query<{ name: string }>(
+        "select name from team_members where name ~ 'Adetokunbo|Oluwatoyin' order by position",
       );
-      expect(row.rows[0]!.name).toBe("Prof. Oluwatoyin O. Ilesanmi");
+      expect(names.rows.map((r) => r.name)).toEqual([
+        "Prof. Adetokunbo O. Ilesanmi",
+        "Prof. Oluwatoyin O. Ilesanmi",
+      ]);
+      const bio = await pg.query<{ bio: unknown }>(
+        "select bio from team_members where position = 98",
+      );
+      expect(JSON.stringify(bio.rows[0]!.bio)).toContain(
+        "Prof. Adetokunbo O. Ilesanmi; Prof. Adetokunbo; Prof. Tokunbo; Prof. Tokunbo; Prof. Toyin; Prof. Toyin; Prof. Oluwatoyin; Prof. Oluwatoyin",
+      );
+      const other = await pg.query<{ name: string }>(
+        "select name from team_members where name like '%Faith%'",
+      );
+      expect(other.rows[0]!.name).toBe("Dr. Faith I. Ilesanmi");
       const msg = await pg.query<{ message: string }>("select message from contact_messages");
       expect(msg.rows[0]!.message).toBe("Thank Dr. Oluwatoyin");
 
-      await pg.exec(readFileSync(join(full, "0023_vice_president_title.sql"), "utf8"));
-      const again = await pg.query<{ name: string }>(
-        "select name from team_members where name like '%Oluwatoyin%'",
-      );
-      expect(again.rows[0]!.name).toBe("Prof. Oluwatoyin O. Ilesanmi");
+      const before = await pg.query("select name, bio from team_members order by position");
+      await pg.exec(readFileSync(join(full, "0023_prof_title.sql"), "utf8"));
+      const again = await pg.query("select name, bio from team_members order by position");
+      expect(again.rows).toEqual(before.rows);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
