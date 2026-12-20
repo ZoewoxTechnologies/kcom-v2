@@ -1,23 +1,28 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import {
   Badge,
   Banner,
   Button,
+  ConfirmDialog,
   DataTable,
   SegmentedControl,
   SelectField,
   SkeletonRows,
   TextField,
   usePageSize,
+  useToast,
 } from "@kcom/ui";
 import type { DataTableColumn, DataTableSort } from "@kcom/ui";
+import { can } from "@kcom/permissions";
+import { useAuth } from "../auth/AuthProvider";
 import { CalendarPage } from "./CalendarPage";
-import { capsuleEditPath, useCapsules } from "./api";
+import { capsuleEditPath, deleteCapsule, useCapsules } from "./api";
 import type { CapsuleStatus, CapsuleSummary } from "./api";
 import { lagosDay } from "./days";
 
 const STATUSES: CapsuleStatus[] = ["draft", "scheduled", "published"];
+const noun = (n: number) => `${n} capsule${n === 1 ? "" : "s"}`;
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 type Row = CapsuleSummary & { day: string; seriesTitle: string };
@@ -56,6 +61,12 @@ export function CapsulesPage() {
 function CapsulesList() {
   const { capsules, series, state, reload } = useCapsules();
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const canDelete = !!user && can(user.role, "content:delete");
+  const [selected, setSelected] = useState<ReadonlySet<string | number>>(new Set());
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("");
   const [seriesId, setSeriesId] = useState("");
@@ -86,6 +97,28 @@ function CapsulesList() {
     const value = (r: Row) => (key === "status" ? String(STATUSES.indexOf(r.status)) : r[key]);
     return out.sort((a, b) => value(a).localeCompare(value(b)) * factor);
   }, [capsules, series, q, status, seriesId, date, sort]);
+
+  // A selection belongs to the rows on screen, so it ends when they change.
+  useEffect(() => setSelected(new Set()), [q, status, seriesId, date, page, pageSize, sort]);
+  const selectedRows = rows.filter((r) => selected.has(r.id));
+
+  const onDelete = async () => {
+    setBusy(true);
+    const results = await Promise.allSettled(selectedRows.map((r) => deleteCapsule(r.id)));
+    const failed = results.filter((r) => r.status === "rejected").length;
+    const done = results.length - failed;
+    if (done > 0) toast({ variant: "success", title: `Deleted ${noun(done)}` });
+    if (failed > 0)
+      toast({
+        variant: "error",
+        title: `Couldn’t delete ${noun(failed)}`,
+        description: "Try again.",
+      });
+    setBusy(false);
+    setConfirming(false);
+    setSelected(new Set());
+    reload();
+  };
 
   const filter =
     <T,>(set: (v: T) => void) =>
@@ -171,29 +204,60 @@ function CapsulesList() {
       ) : state === "loading" ? (
         <SkeletonRows label="Loading capsules" rows={6} />
       ) : (
-        <DataTable
-          caption="Capsules"
-          columns={columns}
-          rows={rows.slice((page - 1) * pageSize, page * pageSize)}
-          getRowId={(r) => r.id}
-          sort={sort}
-          onSortChange={(s) => {
-            setSort(s);
-            setPage(1);
-          }}
-          scroll="contained"
-          pagination={{
-            page,
-            pageSize,
-            total: rows.length,
-            onPageChange: setPage,
-            onPageSizeChange: setPageSize,
-          }}
-          onRowClick={(r) => navigate(capsuleEditPath(r.id))}
-          emptyTitle="No capsules match"
-          emptyMessage="Try a different search or filter."
-        />
+        <>
+          {selectedRows.length > 0 && (
+            <div className="kc-capsules__bulk" role="region" aria-label="Bulk actions">
+              <span className="kc-capsules__bulk-count">{selectedRows.length} selected</span>
+              <Button variant="secondary" onClick={() => setConfirming(true)}>
+                Delete
+              </Button>
+            </div>
+          )}
+          <DataTable
+            caption="Capsules"
+            columns={columns}
+            rows={rows.slice((page - 1) * pageSize, page * pageSize)}
+            getRowId={(r) => r.id}
+            sort={sort}
+            onSortChange={(s) => {
+              setSort(s);
+              setPage(1);
+            }}
+            scroll="contained"
+            pagination={{
+              page,
+              pageSize,
+              total: rows.length,
+              onPageChange: setPage,
+              onPageSizeChange: setPageSize,
+            }}
+            onRowClick={(r) => navigate(capsuleEditPath(r.id))}
+            {...(canDelete && {
+              selection: {
+                selected,
+                onChange: setSelected,
+                rowLabel: (r: Row) => `Select ${r.title}`,
+              },
+            })}
+            emptyTitle="No capsules match"
+            emptyMessage="Try a different search or filter."
+          />
+        </>
       )}
+      <ConfirmDialog
+        open={confirming}
+        onOpenChange={(o) => !o && !busy && setConfirming(false)}
+        variant="danger"
+        busy={busy}
+        title={
+          selectedRows.length === 1
+            ? `Delete “${selectedRows[0]!.title}” permanently?`
+            : `Delete ${noun(selectedRows.length)} permanently?`
+        }
+        message="This removes the capsule for good. Old-site links to it will go to the capsule list instead. It can’t be undone."
+        confirmLabel="Delete permanently"
+        onConfirm={() => void onDelete()}
+      />
     </>
   );
 }

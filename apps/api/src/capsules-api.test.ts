@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { lagosMonth, lagosMonthRange } from "@kcom/content";
-import { capsules } from "@kcom/db";
+import { activityLog, capsules, redirects } from "@kcom/db";
 import { createTestDb } from "@kcom/db/test-db";
 import { createApp } from "./app.js";
 import { rolePermissions } from "./permissions.js";
@@ -92,7 +92,7 @@ describe("admin capsule CRUD", () => {
       total: number;
     };
     expect([list.items.length, list.total]).toEqual([1, 1]);
-    expect((await call(`/admin/capsules/${row.id}`, editor, "DELETE")).status).toBe(204);
+    expect((await call(`/admin/capsules/${row.id}`, admin, "DELETE")).status).toBe(204);
     expect((await call(`/admin/capsules/${row.id}`, editor)).status).toBe(404);
   });
 
@@ -161,7 +161,7 @@ describe("admin capsule CRUD", () => {
     expect((await call(`/admin/capsules/${missing}`, editor, "PATCH", { title: "x" })).status).toBe(
       404,
     );
-    expect((await call(`/admin/capsules/${missing}`, editor, "DELETE")).status).toBe(404);
+    expect((await call(`/admin/capsules/${missing}`, admin, "DELETE")).status).toBe(404);
     expect((await call("/admin/capsules/nope", editor)).status).toBe(400);
   });
 
@@ -460,6 +460,60 @@ describe("series", () => {
   });
 });
 
+describe("deleting a capsule", () => {
+  const make = async (over: Record<string, unknown> = {}) =>
+    ((await (await call("/admin/capsules", admin, "POST", valid(over))).json()) as { id: string })
+      .id;
+
+  it("is admin only, whatever the status", async () => {
+    const draft = await make();
+    const live = await make({
+      slug: "live",
+      status: "published",
+      publishAt: "2026-01-01T00:00:00Z",
+    });
+    for (const id of [draft, live]) {
+      expect((await call(`/admin/capsules/${id}`, editor, "DELETE")).status).toBe(403);
+      expect((await call(`/admin/capsules/${id}`, null, "DELETE")).status).toBe(401);
+    }
+    expect((await call(`/admin/capsules/${live}`, admin, "DELETE")).status).toBe(204);
+    expect((await call(`/capsules/live`, null)).status).toBe(404);
+    expect(await db.select().from(capsules)).toHaveLength(1);
+  });
+
+  it("sends redirects that pointed at it to /capsules and leaves others alone", async () => {
+    const id = await make({ slug: "gone", title: "Gone" });
+    await make({ slug: "kept", title: "Kept" });
+    await db.insert(redirects).values([
+      { fromPath: "/node/1", toPath: "/capsules/gone" },
+      { fromPath: "/content/gone", toPath: "/capsules/gone/", status: 302 },
+      { fromPath: "/node/2", toPath: "/capsules/kept" },
+      { fromPath: "/node/3", toPath: "/capsules/gone-not" },
+    ]);
+    expect((await call(`/admin/capsules/${id}`, admin, "DELETE")).status).toBe(204);
+    const rows = Object.fromEntries(
+      (await db.select().from(redirects)).map((r) => [r.fromPath, r.toPath]),
+    );
+    expect(rows).toEqual({
+      "/node/1": "/capsules",
+      "/content/gone": "/capsules",
+      "/node/2": "/capsules/kept",
+      "/node/3": "/capsules/gone-not",
+    });
+  });
+
+  it("records the deletion in the activity log, and nothing when it fails", async () => {
+    const id = await make({ title: "Doomed" });
+    const missing = "00000000-0000-4000-8000-000000000000";
+    expect((await call(`/admin/capsules/${missing}`, admin, "DELETE")).status).toBe(404);
+    expect((await call(`/admin/capsules/${id}`, editor, "DELETE")).status).toBe(403);
+    expect((await call(`/admin/capsules/${id}`, admin, "DELETE")).status).toBe(204);
+    const deleted = (await db.select().from(activityLog)).filter((r) => r.action === "delete");
+    expect(deleted).toHaveLength(1);
+    expect(deleted[0]).toMatchObject({ entityType: "capsule", entityId: id, title: "Doomed" });
+  });
+});
+
 describe("publish permission for a writer without it", () => {
   const original = rolePermissions.editor;
   const live = { status: "published", publishAt: "2026-01-01T00:00:00Z" };
@@ -486,7 +540,7 @@ describe("publish permission for a writer without it", () => {
         })
       ).status,
     ).toBe(200);
-    expect((await call(`/admin/capsules/${id}`, editor, "DELETE")).status).toBe(204);
+    expect((await call(`/admin/capsules/${id}`, editor, "DELETE")).status).toBe(403);
   });
 
   it("cannot create a non-draft or move a draft out of draft", async () => {

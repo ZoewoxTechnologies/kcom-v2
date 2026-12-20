@@ -132,3 +132,7 @@ export const createSeries = (title: string) =>
     method: "POST",
     body: JSON.stringify({ title, slug: slugify(title) }),
   });
+
+/** Permanently deletes a capsule; old-site redirects that led to it now lead to /capsules. */
+export const deleteCapsule = (id: string) =>
+  apiJson<void>(`/admin/capsules/${id}`, { method: "DELETE" });

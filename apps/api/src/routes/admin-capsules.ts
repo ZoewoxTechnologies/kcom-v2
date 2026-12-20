@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { and, count, desc, eq, gte, lt, lte, ne } from "drizzle-orm";
+import { and, count, desc, eq, gte, lt, lte, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import {
   CAPSULE_LIMITS,
@@ -11,7 +11,7 @@ import {
   nextLagosMidnight,
   slug,
 } from "@kcom/content";
-import { capsules, type CapsuleDb } from "@kcom/db";
+import { capsules, redirects, type CapsuleDb } from "@kcom/db";
 import {
   assertCanChange,
   findById,
@@ -257,15 +257,19 @@ export function adminCapsuleRoutes(db: CapsuleDb, events: CapsuleEvents) {
         rethrowWriteError(err, CAPSULE_ERRORS);
       }
     })
-    .delete("/:id", write, validate("param", idParam), async (c) => {
+    .delete("/:id", requireCan("content:delete"), validate("param", idParam), async (c) => {
       const { id } = c.req.valid("param");
       const existing = await byId(id);
-      assertCanChange(c, existing.status);
       const rows = await db
         .delete(capsules)
         .where(eq(capsules.id, id))
         .returning({ id: capsules.id });
       if (rows.length === 0) throw notFound("capsule");
+      // Old-site redirects that led to this capsule now lead to the capsule list instead of a 404.
+      await db
+        .update(redirects)
+        .set({ toPath: "/capsules" })
+        .where(sql`rtrim(lower(${redirects.toPath}), '/') = ${`/capsules/${existing.slug}`}`);
       await logActivity(db, c, {
         action: "delete",
         entityType: "capsule",
