@@ -74,7 +74,7 @@ describe("GET /search", () => {
       url: "/capsules/walking",
       series: "Harvest Series",
     });
-    expect(hits.find((h) => h.type === "Book")).toMatchObject({ url: "/books", date: "2020" });
+    expect(hits.find((h) => h.type === "Book")).toMatchObject({ url: "/books/gb", date: "2020" });
     expect(hits.find((h) => h.type === "Blog")).toMatchObject({
       url: "/blog/notes",
       date: "2026-02-03",

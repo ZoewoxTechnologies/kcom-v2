@@ -6,6 +6,35 @@ export const imageUploadConfig = {
   maxBytes: 5 * 1024 * 1024,
 } as const;
 
+/** PDF upload rules, shared so the API and the admin UI agree. PDFs are stored as Cloudinary raw files. */
+export const pdfUploadConfig = {
+  contentType: "application/pdf",
+  /** Largest accepted file, in bytes. Kept within Cloudinary's raw file limit on free plans. */
+  maxBytes: 10 * 1024 * 1024,
+} as const;
+
+const RAW_MARKER = "/raw/upload/";
+
+/**
+ * True for an https Cloudinary raw file delivery URL (exact host match), the
+ * only kind of stored PDF URL. With a `cloudName`, the path must also start
+ * with `/<cloudName>/raw/upload/`.
+ */
+export function isCloudinaryPdfUrl(value: string, cloudName?: string): boolean {
+  try {
+    const u = new URL(value);
+    return (
+      u.protocol === "https:" &&
+      u.hostname === CLOUDINARY_HOST &&
+      (cloudName
+        ? u.pathname.startsWith(`/${cloudName}${RAW_MARKER}`)
+        : u.pathname.includes(RAW_MARKER))
+    );
+  } catch {
+    return false;
+  }
+}
+
 export type ImageContentType = keyof typeof imageUploadConfig.allowedTypes;
 
 export type ImageTransform = {

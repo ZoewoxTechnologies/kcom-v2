@@ -15,6 +15,7 @@ const make = (over: Partial<BookRecord>): BookRecord => ({
   description: null,
   coverUrl: null,
   purchaseUrl: null,
+  pdfUrl: null,
   position: 0,
   status: "draft",
   ...over,
@@ -134,6 +135,24 @@ describe("BooksPage", () => {
     await screen.findByText("Alpha");
     expect(screen.getByRole("button", { name: "Move Alpha up" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Move Gamma down" })).toBeDisabled();
+  });
+
+  it("shows an attached PDF and removing it saves pdfUrl as null", async () => {
+    store[0] = make({
+      id: "1",
+      title: "Alpha",
+      pdfUrl: "https://res.cloudinary.com/x/raw/upload/a.pdf",
+    });
+    setup();
+    await screen.findByText("Alpha");
+    await userEvent.click(screen.getByRole("row", { name: /Alpha/ }));
+    const editor = await screen.findByRole("region", { name: "Editing" });
+    expect(within(editor).getByRole("link", { name: "View current PDF" })).toBeInTheDocument();
+    await userEvent.click(within(editor).getAllByRole("button", { name: "Remove" }).at(-1)!);
+    await userEvent.click(within(editor).getByRole("button", { name: "Save draft" }));
+    await waitFor(() =>
+      expect(calls.find((c) => c.method === "PATCH")?.body).toMatchObject({ pdfUrl: null }),
+    );
   });
 
   it("creates and publishes a book at the end of the list", async () => {

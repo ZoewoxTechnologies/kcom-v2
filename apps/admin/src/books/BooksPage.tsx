@@ -18,7 +18,14 @@ import { can } from "@kcom/permissions";
 import { slugify } from "@kcom/content";
 import { ApiError } from "../api/client";
 import { useAuth } from "../auth/AuthProvider";
-import { EditorContainer, ImageUploadField, PanelSwap, useDirtyState } from "../editor";
+import {
+  EditorContainer,
+  FileUploadField,
+  ImageUploadField,
+  PanelSwap,
+  useDirtyState,
+} from "../editor";
+import { uploadPdf, validatePdfFile } from "../richtext/uploadImage";
 import { emptyRichText, isEmptyRichText, RichTextEditor } from "../richtext/RichTextEditor";
 import type { RichTextDoc } from "../richtext/RichTextEditor";
 import {
@@ -36,15 +43,23 @@ interface Form {
   coverUrl: string | null;
   description: RichTextDoc;
   purchaseUrl: string;
+  pdfUrl: string | null;
 }
 
-const blank: Form = { title: "", coverUrl: null, description: emptyRichText, purchaseUrl: "" };
+const blank: Form = {
+  title: "",
+  coverUrl: null,
+  description: emptyRichText,
+  purchaseUrl: "",
+  pdfUrl: null,
+};
 
 const toForm = (b: BookRecord): Form => ({
   title: b.title,
   coverUrl: b.coverUrl,
   description: b.description ?? emptyRichText,
   purchaseUrl: b.purchaseUrl ?? "",
+  pdfUrl: b.pdfUrl,
 });
 
 /** A description with no text at all is stored as null. */
@@ -329,6 +344,7 @@ function BookEditor({ book, nextPosition, guard, onClose, onSaved, onDelete }: E
       title: v.title.trim(),
       coverUrl: v.coverUrl,
       purchaseUrl: v.purchaseUrl.trim() || null,
+      pdfUrl: v.pdfUrl,
       description: isEmptyRichText(v.description) ? null : v.description,
       status,
     };
@@ -474,6 +490,17 @@ function BookEditor({ book, nextPosition, guard, onClose, onSaved, onDelete }: E
           error={errors.purchaseUrl}
           value={v.purchaseUrl}
           onChange={(e) => set({ purchaseUrl: e.target.value })}
+        />
+        <FileUploadField
+          label="PDF"
+          optional
+          noun="PDF"
+          accept="application/pdf"
+          help="The “Download PDF” button on the book page appears once a PDF is attached."
+          value={v.pdfUrl}
+          onChange={(pdfUrl) => set({ pdfUrl })}
+          upload={uploadPdf}
+          validate={validatePdfFile}
         />
       </div>
     </EditorContainer>

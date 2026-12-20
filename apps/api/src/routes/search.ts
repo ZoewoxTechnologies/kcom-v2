@@ -88,7 +88,7 @@ export function searchRoutes(db: CapsuleDb, trustedProxyHops = DEFAULT_TRUSTED_P
         from events e
         where e.status = 'published' and kcom_event_tsv(e.title, e.place, e.description, e.programme) @@ (select tsq from q)
         union all
-        select 'Book', '/books', k.title, k.published_year::text, null,
+        select 'Book', '/books/' || k.slug, k.title, k.published_year::text, null,
           kcom_rich_text(k.description), kcom_book_tsv(k.title, k.description)
         from books k
         where ${live("k")} and kcom_book_tsv(k.title, k.description) @@ (select tsq from q)

@@ -6,6 +6,8 @@ export type CloudinaryConfig = {
   apiSecret: string;
   /** Optional name of a signed upload preset (folder, allowed formats, max size) set up in Cloudinary. */
   uploadPreset?: string;
+  /** Optional signed preset for PDF (raw file) uploads; kept apart because the image preset restricts formats. */
+  documentUploadPreset?: string;
 };
 
 /** Reads Cloudinary settings from env; undefined when not fully configured. */
@@ -16,8 +18,15 @@ export function cloudinaryFromEnv(
   const apiKey = env.CLOUDINARY_API_KEY;
   const apiSecret = env.CLOUDINARY_API_SECRET;
   const uploadPreset = env.CLOUDINARY_UPLOAD_PRESET;
+  const documentUploadPreset = env.CLOUDINARY_DOCUMENT_UPLOAD_PRESET;
   return cloudName && apiKey && apiSecret
-    ? { cloudName, apiKey, apiSecret, ...(uploadPreset ? { uploadPreset } : {}) }
+    ? {
+        cloudName,
+        apiKey,
+        apiSecret,
+        ...(uploadPreset ? { uploadPreset } : {}),
+        ...(documentUploadPreset ? { documentUploadPreset } : {}),
+      }
     : undefined;
 }
 

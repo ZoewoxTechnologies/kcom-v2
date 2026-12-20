@@ -200,6 +200,20 @@ const sampleBooks: Book[] = [
   slug: slugOf(title),
   title,
   description: "Sample description of the book, for layout purposes.",
+  descriptionDoc: {
+    type: "doc",
+    content: [
+      {
+        type: "paragraph",
+        content: [
+          { type: "text", text: "Sample description of the book, " },
+          { type: "text", text: "for layout purposes", marks: [{ type: "italic" }] },
+          { type: "text", text: "." },
+        ],
+      },
+    ],
+  },
+  pdfUrl: i === 1 ? "https://example.com/sample.pdf" : null,
   coverUrl: null,
   purchaseUrl: i % 3 === 0 ? null : "https://example.com/buy",
   publishedYear: 2012 + i,
@@ -314,6 +328,9 @@ export function createSampleSource(now: () => Date = () => new Date()): DataSour
     },
     async pageBySlug(slug) {
       return slug === "privacy" ? samplePrivacyPolicy : null;
+    },
+    async bookBySlug(slug) {
+      return sampleBooks.find((b) => b.slug === slug) ?? null;
     },
     async blogPostBySlug(slug) {
       return sampleBlogPosts.find((b) => b.slug === slug) ?? null;

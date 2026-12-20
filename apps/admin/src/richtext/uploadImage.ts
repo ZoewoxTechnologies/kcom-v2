@@ -1,4 +1,4 @@
-import { imageUploadConfig, type ImageContentType } from "@kcom/media";
+import { imageUploadConfig, pdfUploadConfig, type ImageContentType } from "@kcom/media";
 
 const apiUrl = () => (import.meta.env.VITE_API_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
@@ -27,6 +27,14 @@ export function validateImageFile(file: File, noun = "Image"): string | null {
   return null;
 }
 
+/** Checks a PDF against the shared upload rules; returns an error message or null. */
+export function validatePdfFile(file: File): string | null {
+  const rule = `Use a PDF file, up to ${Math.round(pdfUploadConfig.maxBytes / 1024 / 1024)} MB.`;
+  if (file.type !== pdfUploadConfig.contentType) return rule;
+  if (file.size > pdfUploadConfig.maxBytes) return `The file is too large. ${rule}`;
+  return null;
+}
+
 /** Signs with the API, then posts straight to Cloudinary. Resolves to the secure image URL and its size. */
 export async function uploadImage(
   file: File,
@@ -34,16 +42,36 @@ export async function uploadImage(
 ): Promise<UploadedImage> {
   const invalid = validateImageFile(file);
   if (invalid) throw new UploadError(invalid);
+  return signedUpload(file, onProgress);
+}
+
+/** Same signed flow for a PDF. Resolves to the secure file URL in `src`. */
+export async function uploadPdf(
+  file: File,
+  onProgress?: (fraction: number) => void,
+): Promise<UploadedImage> {
+  const invalid = validatePdfFile(file);
+  if (invalid) throw new UploadError(invalid);
+  return signedUpload(file, onProgress);
+}
+
+async function signedUpload(
+  file: File,
+  onProgress?: (fraction: number) => void,
+): Promise<UploadedImage> {
   const signRes = await fetch(`${apiUrl()}/admin/uploads/sign`, {
     method: "POST",
     credentials: "include",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ contentType: file.type as ImageContentType, size: file.size }),
+    body: JSON.stringify({
+      contentType: file.type as ImageContentType | typeof pdfUploadConfig.contentType,
+      size: file.size,
+    }),
   });
   if (!signRes.ok) {
     throw new UploadError(
       signRes.status === 503
-        ? "Image uploads are not set up yet."
+        ? "Uploads are not set up yet."
         : "Could not start the upload. Try again.",
     );
   }

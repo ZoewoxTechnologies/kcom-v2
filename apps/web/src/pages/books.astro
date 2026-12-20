@@ -5,7 +5,7 @@ import BookCover from "../components/BookCover.astro";
 import SegmentedLinks from "@kcom/ui/astro/SegmentedLinks.astro";
 import "@kcom/ui/segmented-control.css";
 import { data } from "../lib/data";
-import { featuredBook, hasKinds, kindFilters, parseKind } from "../lib/books";
+import { bookPath, featuredBook, hasKinds, kindFilters, parseKind } from "../lib/books";
 
 const all = await data.listBooks();
 const kind = parseKind(Astro.url.searchParams.get("kind"));
@@ -33,7 +33,9 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
         </div>
         <div class="hero-text">
           <span class="kicker">Featured book</span>
-          <h2 id="featured">{featured.title}</h2>
+          <h2 id="featured">
+            <a href={bookPath(featured)}>{featured.title}</a>
+          </h2>
           {featured.author && <span class="meta">{featured.author}</span>}
           {featured.description && <p>{featured.description}</p>}
           {(featured.purchaseUrl || featured.sampleUrl) && (
@@ -82,17 +84,10 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
       <ul class="grid">
         {books.map((b) => (
           <li>
-            {b.purchaseUrl ? (
-              <a class="book-link" href={b.purchaseUrl} rel="noopener">
-                <BookCover coverUrl={b.coverUrl} />
-                <h3 class="book-title">{b.title}</h3>
-              </a>
-            ) : (
-              <>
-                <BookCover coverUrl={b.coverUrl} />
-                <h3>{b.title}</h3>
-              </>
-            )}
+            <a class="book-link" href={bookPath(b)}>
+              <BookCover coverUrl={b.coverUrl} />
+              <h3 class="book-title">{b.title}</h3>
+            </a>
             {(b.kind || b.publishedYear) && (
               <span class="meta">{[b.kind, b.publishedYear].filter(Boolean).join(" · ")}</span>
             )}
@@ -137,6 +132,13 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
     font-variant: small-caps;
     font-weight: 700;
     color: var(--d-kicker);
+  }
+  .hero-text h2 a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .hero-text h2 a:hover {
+    text-decoration: underline;
   }
   .hero-text h2 {
     margin: 0;

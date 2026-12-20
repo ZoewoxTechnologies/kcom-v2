@@ -1,5 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { absoluteUrl, capsuleJsonLd, escapeXml, renderRobots, renderRss, renderSitemap, rfc822, siteOrigin, sitemapEntries, staticPaths, truncate } from "./seo";
+import {
+  absoluteUrl,
+  capsuleJsonLd,
+  escapeXml,
+  renderRobots,
+  renderRss,
+  renderSitemap,
+  rfc822,
+  siteOrigin,
+  sitemapEntries,
+  staticPaths,
+  truncate,
+} from "./seo";
 
 const origin = "https://example.org";
 
@@ -23,21 +35,37 @@ describe("urls", () => {
 
 describe("sitemap", () => {
   const src = {
-    capsules: [{ slug: "grace-1", displayDate: "2026-11-01" }, { slug: "grace-1", displayDate: "2026-11-01" }],
+    capsules: [
+      { slug: "grace-1", displayDate: "2026-11-01" },
+      { slug: "grace-1", displayDate: "2026-11-01" },
+    ],
     series: [{ slug: "grace", lastDate: "2026-11-01" }],
     posts: [{ slug: "hello", date: "2026-10-01" }],
     events: [{ slug: "conf", startsAt: "2026-12-05T09:00:00Z" }],
+    books: [{ slug: "rock-of-ages" }],
   };
   it("lists every public URL once", () => {
     const paths = sitemapEntries(src).map((e) => e.path);
-    for (const p of [...staticPaths, "/capsules/grace-1", "/series/grace", "/blog/hello", "/events/conf"]) expect(paths).toContain(p);
+    for (const p of [
+      ...staticPaths,
+      "/capsules/grace-1",
+      "/series/grace",
+      "/blog/hello",
+      "/events/conf",
+      "/books/rock-of-ages",
+    ])
+      expect(paths).toContain(p);
     expect(new Set(paths).size).toBe(paths.length);
   });
   it("renders valid urlset XML with lastmod", () => {
     const xml = renderSitemap(origin, sitemapEntries(src));
     expect(xml).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
-    expect(xml).toContain("<url><loc>https://example.org/capsules/grace-1</loc><lastmod>2026-11-01</lastmod></url>");
-    expect(xml).toContain("<loc>https://example.org/events/conf</loc><lastmod>2026-12-05</lastmod>");
+    expect(xml).toContain(
+      "<url><loc>https://example.org/capsules/grace-1</loc><lastmod>2026-11-01</lastmod></url>",
+    );
+    expect(xml).toContain(
+      "<loc>https://example.org/events/conf</loc><lastmod>2026-12-05</lastmod>",
+    );
   });
   it("points robots.txt at the sitemap", () => {
     expect(renderRobots(origin)).toContain("Sitemap: https://example.org/sitemap.xml");
@@ -46,10 +74,16 @@ describe("sitemap", () => {
 
 describe("rss", () => {
   it("renders an RSS 2.0 feed with escaped items", () => {
-    const xml = renderRss(origin, { title: "T & Co", description: "d", selfPath: "/rss.xml", homePath: "/capsules" }, [{ title: "A <b>", path: "/capsules/a", date: "2026-11-02", description: "x & y" }]);
+    const xml = renderRss(
+      origin,
+      { title: "T & Co", description: "d", selfPath: "/rss.xml", homePath: "/capsules" },
+      [{ title: "A <b>", path: "/capsules/a", date: "2026-11-02", description: "x & y" }],
+    );
     expect(xml).toContain('<rss version="2.0"');
     expect(xml).toContain("<title>T &amp; Co</title>");
-    expect(xml).toContain('<atom:link href="https://example.org/rss.xml" rel="self" type="application/rss+xml" />');
+    expect(xml).toContain(
+      '<atom:link href="https://example.org/rss.xml" rel="self" type="application/rss+xml" />',
+    );
     expect(xml).toContain("<title>A &lt;b&gt;</title>");
     expect(xml).toContain('<guid isPermaLink="true">https://example.org/capsules/a</guid>');
     expect(xml).toContain(`<pubDate>${rfc822("2026-11-02")}</pubDate>`);
@@ -59,7 +93,10 @@ describe("rss", () => {
 
 describe("json-ld", () => {
   it("describes a capsule as an Article", () => {
-    const ld = capsuleJsonLd({ slug: "a", title: "A", displayDate: "2026-11-02", scriptureRef: "John 1:1" }, origin) as Record<string, unknown>;
+    const ld = capsuleJsonLd(
+      { slug: "a", title: "A", displayDate: "2026-11-02", scriptureRef: "John 1:1" },
+      origin,
+    ) as Record<string, unknown>;
     expect(ld["@type"]).toBe("Article");
     expect(ld.mainEntityOfPage).toBe("https://example.org/capsules/a");
   });

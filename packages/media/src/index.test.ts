@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { imageSrcSet, imageUrl, isCloudinaryImageUrl } from "./index.js";
+import { imageSrcSet, imageUrl, isCloudinaryImageUrl, isCloudinaryPdfUrl } from "./index.js";
 
 const url = "https://res.cloudinary.com/demo/image/upload/v123/kcom/a.png";
 
@@ -36,5 +36,20 @@ describe("imageUrl", () => {
   });
   it("builds a srcset", () => {
     expect(imageSrcSet(url, [320, 640])).toContain("w_320,f_auto,q_auto/v123/kcom/a.png 320w, ");
+  });
+});
+
+describe("isCloudinaryPdfUrl", () => {
+  const pdf = "https://res.cloudinary.com/demo/raw/upload/v123/kcom/book.pdf";
+  it("accepts a raw file URL on Cloudinary only", () => {
+    expect(isCloudinaryPdfUrl(pdf)).toBe(true);
+    expect(isCloudinaryPdfUrl(url)).toBe(false);
+    expect(isCloudinaryPdfUrl("https://evil.test/res.cloudinary.com/raw/upload/a.pdf")).toBe(false);
+    expect(isCloudinaryPdfUrl("http://res.cloudinary.com/demo/raw/upload/a.pdf")).toBe(false);
+    expect(isCloudinaryPdfUrl("javascript:alert(1)")).toBe(false);
+  });
+  it("pins the cloud name when given", () => {
+    expect(isCloudinaryPdfUrl(pdf, "demo")).toBe(true);
+    expect(isCloudinaryPdfUrl(pdf, "other")).toBe(false);
   });
 });

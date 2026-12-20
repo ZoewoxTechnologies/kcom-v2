@@ -1,18 +1,21 @@
 import { Hono } from "hono";
 import { z } from "zod";
-import { imageUploadConfig } from "@kcom/media";
+import { imageUploadConfig, pdfUploadConfig } from "@kcom/media";
 import { HttpError } from "../errors.js";
 import { requireCan, type AuthEnv } from "../require-permission.js";
 import { validate } from "../validate.js";
 import { signParams, type CloudinaryConfig } from "../uploads/cloudinary.js";
 
-const { allowedTypes, maxBytes } = imageUploadConfig;
+const { allowedTypes } = imageUploadConfig;
 
 /** Signing requests allowed per user per window. */
 const RATE_LIMIT = { max: 20, windowMs: 60_000 };
 
 const signBody = z.strictObject({
-  contentType: z.enum(Object.keys(allowedTypes) as [string, ...string[]]),
+  contentType: z.enum([...Object.keys(allowedTypes), pdfUploadConfig.contentType] as unknown as [
+    string,
+    ...string[],
+  ]),
   size: z.number().int().positive(),
 });
 
@@ -46,7 +49,10 @@ export function adminUploadRoutes(cloudinary: CloudinaryConfig | undefined) {
     requireCan("content:write"),
     validate("json", signBody),
     (c) => {
-      const { size } = c.req.valid("json");
+      const { size, contentType } = c.req.valid("json");
+      const isPdf = contentType === pdfUploadConfig.contentType;
+      const maxBytes = isPdf ? pdfUploadConfig.maxBytes : imageUploadConfig.maxBytes;
+      const preset = isPdf ? cloudinary?.documentUploadPreset : cloudinary?.uploadPreset;
       if (size > maxBytes) {
         throw new HttpError(422, "file_too_large", `file must be at most ${maxBytes} bytes`);
       }
@@ -62,10 +68,10 @@ export function adminUploadRoutes(cloudinary: CloudinaryConfig | undefined) {
       const params = {
         context: `uploaded_by=${c.var.user.id}`,
         timestamp: Math.floor(now / 1000),
-        ...(cloudinary.uploadPreset ? { upload_preset: cloudinary.uploadPreset } : {}),
+        ...(preset ? { upload_preset: preset } : {}),
       };
       return c.json({
-        uploadUrl: `https://api.cloudinary.com/v1_1/${cloudinary.cloudName}/image/upload`,
+        uploadUrl: `https://api.cloudinary.com/v1_1/${cloudinary.cloudName}/${isPdf ? "raw" : "image"}/upload`,
         apiKey: cloudinary.apiKey,
         signature: signParams(params, cloudinary.apiSecret),
         params,

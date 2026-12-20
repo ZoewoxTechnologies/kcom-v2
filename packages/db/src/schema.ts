@@ -224,6 +224,8 @@ export const books = pgTable("books", {
   description: jsonb("description").$type<RichText>(),
   coverUrl: text("cover_url"),
   purchaseUrl: text("purchase_url"),
+  /** Optional downloadable PDF of the book, hosted on Cloudinary. */
+  pdfUrl: text("pdf_url"),
   publishedYear: integer("published_year"),
   /** Drupal node id for books imported from the old site; null for books made in the admin. */
   legacyNid: integer("legacy_nid").unique(),

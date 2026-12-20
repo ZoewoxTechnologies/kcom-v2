@@ -1,11 +1,28 @@
 import { siteName } from "./site";
-import type { BlogPostSummary, CapsuleListItem, EventSummary, SeriesSummary } from "./data/types";
+import type {
+  BlogPostSummary,
+  Book,
+  CapsuleListItem,
+  EventSummary,
+  SeriesSummary,
+} from "./data/types";
 
 export const siteDescription =
   "Daily prophetic capsules, teaching and intercession from Kingdom Capstone Outreach Ministries: revelation, restoration, revival.";
 
 /** Pages that exist without any content from the API. */
-export const staticPaths = ["/", "/capsules", "/series", "/blog", "/events", "/books", "/about", "/about/team", "/partner", "/contact"] as const;
+export const staticPaths = [
+  "/",
+  "/capsules",
+  "/series",
+  "/blog",
+  "/events",
+  "/books",
+  "/about",
+  "/about/team",
+  "/partner",
+  "/contact",
+] as const;
 
 const trim = (s: string) => s.replace(/\/+$/, "");
 
@@ -13,9 +30,16 @@ const trim = (s: string) => s.replace(/\/+$/, "");
  * The public origin: always PUBLIC_SITE_URL in production, and a missing value throws. The request's
  * Host header is only trusted in development, since cached responses must never carry a spoofed origin.
  */
-export function siteOrigin(configured: string | undefined, requestOrigin: string, prod = false): string {
+export function siteOrigin(
+  configured: string | undefined,
+  requestOrigin: string,
+  prod = false,
+): string {
   if (configured) return trim(configured);
-  if (prod) throw new Error("PUBLIC_SITE_URL is not set. Production needs the site's public origin for canonical and Open Graph URLs.");
+  if (prod)
+    throw new Error(
+      "PUBLIC_SITE_URL is not set. Production needs the site's public origin for canonical and Open Graph URLs.",
+    );
   return trim(requestOrigin);
 }
 
@@ -26,7 +50,12 @@ export function absoluteUrl(origin: string, path: string): string {
 }
 
 export function escapeXml(s: string): string {
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+  return s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
 }
 
 /** Cut at a word boundary, ending in an ellipsis, so descriptions stay within search-result length. */
@@ -47,6 +76,7 @@ export interface SitemapSources {
   series: Pick<SeriesSummary, "slug" | "lastDate">[];
   posts: Pick<BlogPostSummary, "slug" | "date">[];
   events: Pick<EventSummary, "slug" | "startsAt">[];
+  books?: Pick<Book, "slug">[];
 }
 
 /** Every public URL, de-duplicated and in a stable order. */
@@ -57,6 +87,7 @@ export function sitemapEntries(src: SitemapSources): SitemapEntry[] {
     ...src.series.map((s) => ({ path: `/series/${s.slug}`, lastmod: s.lastDate })),
     ...src.posts.map((p) => ({ path: `/blog/${p.slug}`, lastmod: p.date })),
     ...src.events.map((e) => ({ path: `/events/${e.slug}`, lastmod: e.startsAt.slice(0, 10) })),
+    ...(src.books ?? []).map((b) => ({ path: `/books/${encodeURIComponent(b.slug)}` })),
   ];
   const seen = new Set<string>();
   return out.filter((e) => !seen.has(e.path) && !!seen.add(e.path));
@@ -64,7 +95,10 @@ export function sitemapEntries(src: SitemapSources): SitemapEntry[] {
 
 export function renderSitemap(origin: string, entries: SitemapEntry[]): string {
   const urls = entries
-    .map((e) => `  <url><loc>${escapeXml(absoluteUrl(origin, e.path))}</loc>${e.lastmod ? `<lastmod>${e.lastmod}</lastmod>` : ""}</url>`)
+    .map(
+      (e) =>
+        `  <url><loc>${escapeXml(absoluteUrl(origin, e.path))}</loc>${e.lastmod ? `<lastmod>${e.lastmod}</lastmod>` : ""}</url>`,
+    )
     .join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
@@ -109,7 +143,10 @@ export function renderRss(origin: string, info: FeedInfo, items: FeedItem[]): st
 export { siteName };
 
 /** schema.org Article for a capsule page. */
-export function capsuleJsonLd(c: { slug: string; title: string; displayDate: string; scriptureRef: string | null }, origin: string): object {
+export function capsuleJsonLd(
+  c: { slug: string; title: string; displayDate: string; scriptureRef: string | null },
+  origin: string,
+): object {
   return {
     "@context": "https://schema.org",
     "@type": "Article",
