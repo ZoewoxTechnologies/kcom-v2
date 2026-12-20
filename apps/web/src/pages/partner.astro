@@ -1,4 +1,5 @@
 ---
+import { ministryName } from "@kcom/brand";
 import PageBanner from "../components/PageBanner.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import "@kcom/ui/tooltip.css";
@@ -14,7 +15,7 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 
 <BaseLayout
   title="Partner With Us"
-  description="Stand with Kingdom Capstone Outreach Ministries as a prayer, prosperity or project partner."
+  description={`Stand with ${ministryName} as a prayer, prosperity or project partner.`}
   current="/partner"
 >
   <PageBanner
@@ -36,10 +37,10 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
           Nothing is more life changing than the partnership of people who share the same vision,
           draw from the same inspiration, agree on the same goals, and have the passion to see them
           accomplished. Partnership is a relationship of the heart that transpires when people share
-          a common vision. <strong>Kingdom Capstone Outreach Ministry (KCOM)</strong> is open to
-          every born-again Christian who is willing to serve the Lord and is committed to the Word
-          of God, irrespective of age, gender, colour, or country. As a dynamic and functional
-          Ministry, <strong>KCOM</strong> welcomes active Partners in one or more of three areas of
+          a common vision. <strong>{ministryName} (KCOM)</strong> is open to every born-again
+          Christian who is willing to serve the Lord and is committed to the Word of God,
+          irrespective of age, gender, colour, or country. As a dynamic and functional Ministry,{" "}
+          <strong>KCOM</strong> welcomes active Partners in one or more of three areas of
           partnership:
         </p>
       </section>
@@ -105,10 +106,10 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
         <section aria-labelledby="prosper">
           <h2 id="prosper">Positioned to Prosper</h2>
           <p>
-            As a Partner with Kingdom Capstone Outreach Ministry <strong>(KCOM)</strong> you will
-            take your place alongside Dr. Ilesanmi and other ministers and Team-members in an
-            exciting and life-changing vision. KCOM Partners are positioned to prosper and reach new
-            levels of growth, through fresh prophetic insights, destiny-moulding messages, powerful
+            As a Partner with {ministryName} <strong>(KCOM)</strong> you will take your place
+            alongside Prof. Ilesanmi and other ministers and Team-members in an exciting and
+            life-changing vision. KCOM Partners are positioned to prosper and reach new levels of
+            growth, through fresh prophetic insights, destiny-moulding messages, powerful
             life-transforming principles, and wisdom nuggets. What a privilege, to expand your
             spiritual gifting while helping others do the same.
           </p>

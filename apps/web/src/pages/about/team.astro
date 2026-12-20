@@ -1,4 +1,5 @@
 ---
+import { ministryName } from "@kcom/brand";
 // The team and arms are edited in admin Settings. Search indexes the names, roles and arm
 // names from apps/api/src/search-pages.ts; update it when those change.
 import AboutLayout from "../../components/AboutLayout.astro";
@@ -12,11 +13,11 @@ const [team, arms] = await Promise.all([data.listTeam(), data.listArms()]);
 
 <AboutLayout
   title="Ministry Team & Arms"
-  description="The team and ministry arms of Kingdom Capstone Outreach Ministries."
+  description={`The team and ministry arms of ${ministryName}.`}
 >
   <p class="lead">
-    <strong>Kingdom Capstone Outreach Ministry</strong> is composed of a vibrant team. Below is a
-    list of some members of the KCOM team.
+    <strong>{ministryName}</strong> is composed of a vibrant team. Below is a list of some members
+    of the KCOM team.
   </p>
   <ul class="team">
     {team.map((p) => (
@@ -44,9 +45,9 @@ const [team, arms] = await Promise.all([data.listTeam(), data.listArms()]);
   </ul>
   <h2>Ministry Arms</h2>
   <p class="lead">
-    <strong>Kingdom Capstone Outreach Ministry</strong> is composed of a number of arms carrying out
-    various functions. This is aimed at the perfection of the church and equipping the saints for
-    the work of the ministry.
+    <strong>{ministryName}</strong> is composed of a number of arms carrying out various functions.
+    This is aimed at the perfection of the church and equipping the saints for the work of the
+    ministry.
   </p>
   <ul class="arms">
     {arms.map((a) => (

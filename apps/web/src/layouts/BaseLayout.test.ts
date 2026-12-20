@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import BaseLayout from "./BaseLayout.astro";
 import { navItems } from "../lib/nav";
 import { footerColumns } from "../lib/site";
+import { ministryName } from "@kcom/brand";
 
 describe("BaseLayout", () => {
   it("renders header, nav, small CTA and footer around the page", async () => {
@@ -22,7 +23,7 @@ describe("BaseLayout", () => {
     expect(html).toContain("page body");
     expect(html).toContain("<footer");
     expect(html).toContain(`© ${new Date().getFullYear()}`);
-    expect(html).toContain("<title>Test | Kingdom Capstone Outreach Ministries</title>");
+    expect(html).toContain(`<title>Test | ${ministryName}</title>`);
   });
   it("links the search button, offers the Dark theme and omits placeholder contact text", async () => {
     const container = await AstroContainer.create();

@@ -16,6 +16,7 @@ import { useIsPhone } from "./useIsPhone";
 import { useUnreadCount } from "../inbox/unread";
 import { AdminSearch } from "../search/AdminSearch";
 import { navFor, navItemFor } from "./nav";
+import { ministryName } from "@kcom/brand";
 
 const capitalise = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 
@@ -74,11 +75,7 @@ export function Shell() {
       >
         <div className="kc-admin__side-inner">
           {siteUrl ? (
-            <a
-              className="kc-admin__brand"
-              href={siteUrl}
-              aria-label="Kingdom Capstone Outreach Ministries site"
-            >
+            <a className="kc-admin__brand" href={siteUrl} aria-label={`${ministryName} site`}>
               {brand}
             </a>
           ) : (

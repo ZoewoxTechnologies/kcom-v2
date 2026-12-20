@@ -159,8 +159,22 @@
     {
       "idx": 22,
       "version": "7",
-      "when": 1797748093976,
-      "tag": "0022_books_pdf_url",
+      "when": 1797833136672,
+      "tag": "0022_ministry_name_singular",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797919536672,
+      "tag": "0023_prof_title",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797777433121,
+      "tag": "0024_books_pdf_url",
       "breakpoints": true
     }
   ]

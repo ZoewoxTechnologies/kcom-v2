@@ -1,8 +1,8 @@
 import { siteName } from "./site";
 import type { BlogPostSummary, CapsuleListItem, EventSummary, SeriesSummary } from "./data/types";
+import { ministryName } from "@kcom/brand";
 
-export const siteDescription =
-  "Daily prophetic capsules, teaching and intercession from Kingdom Capstone Outreach Ministries: revelation, restoration, revival.";
+export const siteDescription = `Daily prophetic capsules, teaching and intercession from ${ministryName}: revelation, restoration, revival.`;
 
 /** Pages that exist without any content from the API. */
 export const staticPaths = [

@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { ministryName } from "@kcom/brand";
 
 type Recipient = { email: string; name: string };
 
@@ -101,8 +102,8 @@ export function createResendMailer({
       send({
         to: email,
         subject: "Confirm your subscription",
-        text: `Please confirm your subscription to Kingdom Capstone Outreach Ministries:\n\n${confirmUrl}\n\nThe link expires in 48 hours. If you did not sign up, ignore this email and nothing will happen.`,
-        html: `<p>Please confirm your subscription to Kingdom Capstone Outreach Ministries:</p><p><a href="${escapeHtml(confirmUrl)}">Confirm my subscription</a></p><p>The link expires in 48 hours. If you did not sign up, ignore this email and nothing will happen.</p>`,
+        text: `Please confirm your subscription to ${ministryName}:\n\n${confirmUrl}\n\nThe link expires in 48 hours. If you did not sign up, ignore this email and nothing will happen.`,
+        html: `<p>Please confirm your subscription to ${ministryName}:</p><p><a href="${escapeHtml(confirmUrl)}">Confirm my subscription</a></p><p>The link expires in 48 hours. If you did not sign up, ignore this email and nothing will happen.</p>`,
       }),
     async sendContactAlert(m) {
       if (!contactNotificationEmail) return;

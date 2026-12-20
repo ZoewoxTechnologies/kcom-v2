@@ -1,5 +1,5 @@
 {
-  "id": "8a29c571-8aab-4cdf-9e09-526c97861a3b",
+  "id": "6581d63b-ee85-4a85-a4ee-5da3720dee2c",
   "prevId": "6cf94f86-8657-4031-90a7-b391fdf9c716",
   "version": "7",
   "dialect": "postgresql",
@@ -454,12 +454,6 @@
         },
         "purchase_url": {
           "name": "purchase_url",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "pdf_url": {
-          "name": "pdf_url",
           "type": "text",
           "primaryKey": false,
           "notNull": false

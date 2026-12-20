@@ -1,4 +1,5 @@
 ---
+import { ministryName } from "@kcom/brand";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import PageBanner from "../../components/PageBanner.astro";
 import EventImage from "../../components/EventImage.astro";
@@ -16,7 +17,7 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
 
 <BaseLayout
   title="Events"
-  description="Conferences, conventions, services and seminars from Kingdom Capstone Outreach Ministries."
+  description={`Conferences, conventions, services and seminars from ${ministryName}.`}
   current="/events"
 >
   <PageBanner

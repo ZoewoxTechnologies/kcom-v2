@@ -12,6 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@kcom/brand": "workspace:*",
     "@kcom/content": "workspace:*",
     "@kcom/db": "workspace:*",
     "@kcom/media": "workspace:*",

@@ -1,4 +1,5 @@
 ---
+import { ministryName } from "@kcom/brand";
 import PageBanner from "../components/PageBanner.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import BookCover from "../components/BookCover.astro";
@@ -18,14 +19,10 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
 
 <BaseLayout
   title="Books"
-  description="Books and mini-books from Kingdom Capstone Outreach Ministries."
+  description={`Books and mini-books from ${ministryName}.`}
   current="/books"
 >
-  <PageBanner
-    section="books"
-    title="Books"
-    intro="Books and mini-books from Kingdom Capstone Outreach Ministries."
-  />
+  <PageBanner section="books" title="Books" intro={`Books and mini-books from ${ministryName}.`} />
   <div class="books">
     {featured && (
       <section class="hero" aria-labelledby="featured">
