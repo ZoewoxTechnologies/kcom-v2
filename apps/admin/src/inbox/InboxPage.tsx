@@ -22,6 +22,7 @@ import { contactTopicLabels, contactTopics, type ContactTopic } from "@kcom/db/c
 import { listMessages, setMessageStatus, type ContactMessage, type MessageStatus } from "./api";
 import { useIsPhone } from "../shell/useIsPhone";
 import { bumpUnread, refreshUnread } from "./unread";
+import { ministryName } from "@kcom/brand";
 
 type StatusFilter = "all" | MessageStatus;
 
@@ -35,7 +36,7 @@ export const topicLabel = (t: ContactTopic) => contactTopicLabels[t];
 
 /** A mailto: link that replies to the sender with the topic as the subject. */
 export const replyHref = (m: Pick<ContactMessage, "email" | "topic">) =>
-  `mailto:${m.email}?subject=${encodeURIComponent(`Re: your ${m.topic} message to Kingdom Capstone Outreach Ministries`)}`;
+  `mailto:${m.email}?subject=${encodeURIComponent(`Re: your ${m.topic} message to ${ministryName}`)}`;
 
 const icon = (path: string) => (
   <svg

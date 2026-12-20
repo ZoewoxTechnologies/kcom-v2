@@ -1,4 +1,6 @@
-export const siteName = "Kingdom Capstone Outreach Ministries";
+import { ministryName } from "@kcom/brand";
+
+export const siteName = ministryName;
 
 export function pageTitle(title?: string): string {
   return title ? `${title} | ${siteName}` : siteName;

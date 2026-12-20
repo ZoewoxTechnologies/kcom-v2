@@ -17,6 +17,7 @@
     "@astrojs/node": "^11.1.14",
     "@fontsource/cormorant-garamond": "^5.3.0",
     "@fontsource/nunito-sans": "^5.3.0",
+    "@kcom/brand": "workspace:*",
     "@kcom/content": "workspace:*",
     "@kcom/db": "workspace:*",
     "@kcom/media": "workspace:*",

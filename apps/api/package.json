@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
+    "@kcom/brand": "workspace:*",
     "@kcom/content": "workspace:*",
     "@kcom/db": "workspace:*",
     "@kcom/media": "workspace:*",
