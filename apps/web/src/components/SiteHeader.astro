@@ -1,4 +1,5 @@
 ---
+import { ministryNameLines } from "@kcom/brand";
 import Menu from "@kcom/ui/astro/Menu.astro";
 import { navItems, isCurrent } from "../lib/nav";
 import { siteName } from "../lib/site";
@@ -39,7 +40,8 @@ const quote = scriptureText
   <a class="brand" href="/">
     <img src="/logo.png" alt="" width="48" height="48" />
     <span>
-      Kingdom Capstone<span class="line2">Outreach Ministries</span>
+      {ministryNameLines[0]}
+      <span class="line2">{ministryNameLines[1]}</span>
     </span>
     <span class="sr-only">{siteName}</span>
   </a>

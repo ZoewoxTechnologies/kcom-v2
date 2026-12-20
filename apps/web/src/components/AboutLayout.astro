@@ -1,4 +1,5 @@
 ---
+import { ministryName } from "@kcom/brand";
 import PageBanner from "./PageBanner.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { aboutLinks } from "../lib/about";
@@ -14,12 +15,7 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 ---
 
 <BaseLayout title={title} description={description} current="/about">
-  <PageBanner
-    section="about"
-    kicker="About Kingdom Capstone Outreach Ministries"
-    title={title}
-    intro={intro}
-  >
+  <PageBanner section="about" kicker={`About ${ministryName}`} title={title} intro={intro}>
     <div class="band-quote">
       <slot name="band" />
     </div>

@@ -1,4 +1,5 @@
 ---
+import { ministryNameLines } from "@kcom/brand";
 import { footerColumns, siteName } from "../lib/site";
 import { footerContact } from "../lib/footer-contact";
 import { formatPhone, phoneHref } from "../lib/phone";
@@ -13,7 +14,8 @@ const year = new Date().getFullYear();
       <div class="brand">
         <img src="/logo.png" alt="" width="44" height="44" />
         <span>
-          Kingdom Capstone<span class="line2">Outreach Ministries</span>
+          {ministryNameLines[0]}
+          <span class="line2">{ministryNameLines[1]}</span>
         </span>
       </div>
       <div class="rule"></div>

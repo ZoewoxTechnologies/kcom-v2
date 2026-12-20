@@ -13,6 +13,7 @@ import type {
   SeriesSummary,
   RichTextDoc,
 } from "./types";
+import { authorName, ministryName } from "@kcom/brand";
 
 /** One-paragraph rich text for sample entries. */
 const sampleDoc = (text: string): RichTextDoc => ({
@@ -204,7 +205,7 @@ const sampleBooks: Book[] = [
   purchaseUrl: i % 3 === 0 ? null : "https://example.com/buy",
   publishedYear: 2012 + i,
   kind: (["Book", "Mini-book", "Mini-book", "New Year message"] as const)[i % 4],
-  author: "Dr. Adetokunbo O. Ilesanmi",
+  author: authorName,
   sampleUrl: i === 1 ? "https://example.com/sample" : null,
 }));
 
@@ -478,9 +479,7 @@ const samplePrivacyPolicy: StaticPage = {
   body: {
     type: "doc",
     content: [
-      para(
-        "Kingdom Capstone Outreach Ministries respects your privacy. This page explains what we collect and why.",
-      ),
+      para(`${ministryName} respects your privacy. This page explains what we collect and why.`),
       h2("What we collect"),
       para(
         "If you subscribe to the daily Capstone Capsule we keep your email address. If you write to us through the contact form we keep your name, email address and message.",

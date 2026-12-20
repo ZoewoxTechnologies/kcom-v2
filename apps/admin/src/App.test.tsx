@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter, useNavigate } from "react-router";
 import { App } from "./App";
 import type { UserRole as Role } from "@kcom/permissions";
+import { ministryName } from "@kcom/brand";
 
 type Session = { user: { id: string; name: string; email: string; role: Role } } | null;
 
@@ -195,7 +196,7 @@ describe("logo link", () => {
     mockApi(user("editor"));
     renderAt("/");
     const link = await screen.findByRole("link", {
-      name: "Kingdom Capstone Outreach Ministries site",
+      name: `${ministryName} site`,
       hidden: true,
     });
     expect(link).toHaveAttribute("href", "https://site.example");
@@ -210,7 +211,7 @@ describe("logo link", () => {
     await screen.findByRole("button", { name: /account menu/i });
     expect(
       screen.queryByRole("link", {
-        name: "Kingdom Capstone Outreach Ministries site",
+        name: `${ministryName} site`,
         hidden: true,
       }),
     ).toBeNull();

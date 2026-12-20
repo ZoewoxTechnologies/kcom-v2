@@ -1,4 +1,5 @@
 const TZ = "Africa/Lagos";
+import { ministryName } from "@kcom/brand";
 const fmt = (iso: string, opts: Intl.DateTimeFormatOptions) =>
   // en-GB puts a comma after the weekday; the design has none.
   new Intl.DateTimeFormat("en-GB", { timeZone: TZ, ...opts })
@@ -77,7 +78,7 @@ export function calendarHref(e: {
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Kingdom Capstone Outreach Ministries//Events//EN",
+    `PRODID:-//${ministryName}//Events//EN`,
     "BEGIN:VEVENT",
     `UID:${e.slug}@kingdomcapstone`,
     `DTSTAMP:${icsStamp(e.startsAt)}`,

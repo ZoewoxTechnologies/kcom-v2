@@ -14,10 +14,11 @@ import { logActivity } from "../activity.js";
 import { HttpError } from "../errors.js";
 import { requireCan, type AuthEnv } from "../require-permission.js";
 import { validate } from "../validate.js";
+import { ministryName } from "@kcom/brand";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-const DEFAULT_SITE_NAME = "Kingdom Capstone Outreach Ministries";
+const DEFAULT_SITE_NAME = ministryName;
 
 /** Trimmed text; blank becomes null so a cleared field reads as unset. */
 const text = (max: number) =>
