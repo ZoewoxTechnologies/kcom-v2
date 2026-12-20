@@ -8,6 +8,7 @@ import { overLimit } from "../rate-limit.js";
 import type { Mailer } from "../mailer.js";
 import { signSubscriberToken, verifySubscriberToken } from "../subscriber-tokens.js";
 import type { BotCheck } from "./contact.js";
+import { ministryName } from "@kcom/brand";
 
 /** Pages on the web site the confirm and unsubscribe links land on. */
 const pages = {
@@ -219,7 +220,7 @@ export function subscriberRoutes(
         return c.html(
           `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unsubscribe</title>` +
             `<body style="font-family:system-ui,sans-serif;max-width:32rem;margin:4rem auto;padding:0 1rem">` +
-            `<h1>Unsubscribe</h1><p>Stop receiving email from Kingdom Capstone Outreach Ministries?</p>` +
+            `<h1>Unsubscribe</h1><p>Stop receiving email from ${ministryName}?</p>` +
             `<form method="post" action="${api}/subscribers/unsubscribe?token=${encodeURIComponent(token)}"><button type="submit">Unsubscribe</button></form></body>`,
         );
       })

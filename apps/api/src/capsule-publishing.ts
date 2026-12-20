@@ -1,4 +1,4 @@
-import { and, eq, lte } from "drizzle-orm";
+import { and, eq, isNull, lte } from "drizzle-orm";
 import { capsules, type CapsuleDb } from "@kcom/db";
 
 export type CapsuleRow = typeof capsules.$inferSelect;
@@ -38,7 +38,13 @@ export async function publishDueCapsules(db: CapsuleDb, events: CapsuleEvents, n
   const rows = await db
     .update(capsules)
     .set({ status: "published" })
-    .where(and(eq(capsules.status, "scheduled"), lte(capsules.publishAt, now)))
+    .where(
+      and(
+        eq(capsules.status, "scheduled"),
+        lte(capsules.publishAt, now),
+        isNull(capsules.deletedAt),
+      ),
+    )
     .returning();
   for (const row of rows) await events.emitPublished(row);
   return rows;

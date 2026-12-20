@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { and, count, desc, eq, gte, lt, lte, ne } from "drizzle-orm";
+import { and, count, desc, eq, gte, isNotNull, isNull, lt, lte, ne } from "drizzle-orm";
 import { z } from "zod";
 import {
   CAPSULE_LIMITS,
@@ -74,6 +74,8 @@ const updateBody = z
 const listQuery = z
   .object({
     status: fields.status.optional(),
+    /** `true` lists only deleted capsules (for restoring); otherwise they are left out. */
+    deleted: z.enum(["true", "false"]).default("false"),
     from: z.coerce.date().optional(),
     to: z.coerce.date().optional(),
     ...pagination(),
@@ -135,7 +137,12 @@ const invalid = (message: string) => new HttpError(422, "invalid_transition", me
 /** Editor/admin endpoints: full access to capsules including drafts and scheduled ones. */
 export function adminCapsuleRoutes(db: CapsuleDb, events: CapsuleEvents) {
   const write = requireCan("content:write");
-  const byId = (id: string) => findById(db, capsules, id, "capsule");
+  /** A capsule that has not been deleted; a deleted one is a 404 outside the Deleted view. */
+  const byId = async (id: string) => {
+    const row = await findById(db, capsules, id, "capsule");
+    if (row.deletedAt) throw notFound("capsule");
+    return row;
+  };
 
   /** One published or scheduled capsule per Lagos day (also enforced by a unique index). */
   async function assertDayFree(publishAt: Date, exceptId?: string) {
@@ -146,6 +153,7 @@ export function adminCapsuleRoutes(db: CapsuleDb, events: CapsuleEvents) {
       .where(
         and(
           ne(capsules.status, "draft"),
+          isNull(capsules.deletedAt),
           gte(capsules.publishAt, from),
           lt(capsules.publishAt, to),
           exceptId ? ne(capsules.id, exceptId) : undefined,
@@ -157,8 +165,9 @@ export function adminCapsuleRoutes(db: CapsuleDb, events: CapsuleEvents) {
 
   return new Hono<AuthEnv>()
     .get("/", validate("query", listQuery), async (c) => {
-      const { status, from, to, limit, offset } = c.req.valid("query");
+      const { status, deleted, from, to, limit, offset } = c.req.valid("query");
       const where = and(
+        deleted === "true" ? isNotNull(capsules.deletedAt) : isNull(capsules.deletedAt),
         status ? eq(capsules.status, status) : undefined,
         from ? gte(capsules.publishAt, from) : undefined,
         to ? lt(capsules.publishAt, to) : undefined,
@@ -178,7 +187,11 @@ export function adminCapsuleRoutes(db: CapsuleDb, events: CapsuleEvents) {
     .get("/count", async (c) => {
       const now = new Date();
       const [from, to] = lagosMonthRange(lagosMonth(now));
-      const live = and(eq(capsules.status, "published"), lte(capsules.publishAt, now));
+      const live = and(
+        eq(capsules.status, "published"),
+        lte(capsules.publishAt, now),
+        isNull(capsules.deletedAt),
+      );
       const [[total], [month]] = await Promise.all([
         db.select({ n: count() }).from(capsules).where(live),
         db
@@ -261,9 +274,11 @@ export function adminCapsuleRoutes(db: CapsuleDb, events: CapsuleEvents) {
       const { id } = c.req.valid("param");
       const existing = await byId(id);
       assertCanChange(c, existing.status);
+      // A soft delete: the row stays, hidden everywhere, and can be restored.
       const rows = await db
-        .delete(capsules)
-        .where(eq(capsules.id, id))
+        .update(capsules)
+        .set({ deletedAt: new Date() })
+        .where(and(eq(capsules.id, id), isNull(capsules.deletedAt)))
         .returning({ id: capsules.id });
       if (rows.length === 0) throw notFound("capsule");
       await logActivity(db, c, {
@@ -273,5 +288,32 @@ export function adminCapsuleRoutes(db: CapsuleDb, events: CapsuleEvents) {
         title: existing.title,
       });
       return c.body(null, 204);
+    })
+    .post("/:id/restore", write, validate("param", idParam), async (c) => {
+      const { id } = c.req.valid("param");
+      const existing = await findById(db, capsules, id, "capsule");
+      if (!existing.deletedAt) return c.json(present(existing));
+      assertCanChange(c, existing.status);
+      // A scheduled capsule whose time passed while deleted comes back as a draft, so restoring
+      // never publishes it (and emails subscribers) by surprise.
+      const stale = existing.status === "scheduled" && existing.publishAt <= new Date();
+      const status = stale ? "draft" : existing.status;
+      if (status !== "draft") await assertDayFree(existing.publishAt, id);
+      try {
+        const [row] = await db
+          .update(capsules)
+          .set({ deletedAt: null, status })
+          .where(eq(capsules.id, id))
+          .returning();
+        await logActivity(db, c, {
+          action: "restore",
+          entityType: "capsule",
+          entityId: id,
+          title: existing.title,
+        });
+        return c.json(present(row!));
+      } catch (err) {
+        rethrowWriteError(err, CAPSULE_ERRORS);
+      }
     });
 }

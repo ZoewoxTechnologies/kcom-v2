@@ -1,0 +1,22 @@
+/* Bulk-action bar shown above a table while rows are checked. Import after tokens.css. */
+@layer reset, tokens, base, components, utilities;
+@layer components {
+  .kc-bulk-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+    background: var(--color-raised);
+  }
+  .kc-bulk-bar > :not(.kc-bulk-bar__count) {
+    flex: none;
+  }
+  .kc-bulk-bar__count {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+}

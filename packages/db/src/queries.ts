@@ -25,7 +25,7 @@ export async function latestCapsule(db: CapsuleDb) {
   const [row] = await db
     .select()
     .from(schema.capsules)
-    .where(and(eq(schema.capsules.status, "published"), lte(schema.capsules.publishAt, sql`now()`)))
+    .where(isLive(schema.capsules))
     .orderBy(desc(schema.capsules.publishAt), desc(schema.capsules.createdAt))
     .limit(1);
   return row ?? null;
@@ -36,7 +36,7 @@ export async function earliestCapsule(db: CapsuleDb) {
   const [row] = await db
     .select()
     .from(schema.capsules)
-    .where(and(eq(schema.capsules.status, "published"), lte(schema.capsules.publishAt, sql`now()`)))
+    .where(isLive(schema.capsules))
     .orderBy(asc(schema.capsules.publishAt), asc(schema.capsules.createdAt))
     .limit(1);
   return row ?? null;
@@ -46,13 +46,7 @@ export async function capsuleBySlug(db: CapsuleDb, slug: string) {
   const [row] = await db
     .select()
     .from(schema.capsules)
-    .where(
-      and(
-        eq(schema.capsules.slug, slug),
-        eq(schema.capsules.status, "published"),
-        lte(schema.capsules.publishAt, sql`now()`),
-      ),
-    )
+    .where(and(eq(schema.capsules.slug, slug), isLive(schema.capsules)))
     .limit(1);
   return row ?? null;
 }
@@ -68,10 +62,19 @@ export type CapsuleFilters = {
 
 /**
  * Public-read filter for any publishable table: status is published and the
- * publish time has passed (a null publish time counts as live).
+ * publish time has passed (a null publish time counts as live). A table with a `deletedAt`
+ * column also needs it to be null.
  */
-export const isLive = (table: { status: AnyPgColumn; publishAt: AnyPgColumn }) =>
-  and(eq(table.status, "published"), or(isNull(table.publishAt), lte(table.publishAt, sql`now()`)));
+export const isLive = (table: {
+  status: AnyPgColumn;
+  publishAt: AnyPgColumn;
+  deletedAt?: AnyPgColumn;
+}) =>
+  and(
+    eq(table.status, "published"),
+    or(isNull(table.publishAt), lte(table.publishAt, sql`now()`)),
+    table.deletedAt ? isNull(table.deletedAt) : undefined,
+  );
 
 /** Published, already-live capsules, newest first. Never returns drafts or future capsules. */
 export async function listPublishedCapsules(
