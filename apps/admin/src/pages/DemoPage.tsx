@@ -5,6 +5,7 @@ import { DialogDemo } from "../demo/DialogDemo";
 import { EditorKitDemo } from "../demo/EditorKitDemo";
 import { MenuDemo } from "../demo/MenuDemo";
 import { DateTimePickerDemo } from "../demo/DateTimePickerDemo";
+import { FileUploadDemo } from "../demo/FileUploadDemo";
 import { FormFieldsDemo } from "../demo/FormFieldsDemo";
 import { RichTextDemo } from "../demo/RichTextDemo";
 import { ToastDemo } from "../demo/ToastDemo";
@@ -24,6 +25,7 @@ export function DemoPage() {
       <EditorKitDemo />
       <MenuDemo />
       <FormFieldsDemo />
+      <FileUploadDemo />
       <RichTextDemo />
       <AvatarBadgeTagDemo />
       <DateTimePickerDemo />

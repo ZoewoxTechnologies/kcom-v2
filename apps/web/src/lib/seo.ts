@@ -1,11 +1,5 @@
 import { siteName } from "./site";
-import type {
-  BlogPostSummary,
-  Book,
-  CapsuleListItem,
-  EventSummary,
-  SeriesSummary,
-} from "./data/types";
+import type { BlogPostSummary, CapsuleListItem, EventSummary, SeriesSummary } from "./data/types";
 
 export const siteDescription =
   "Daily prophetic capsules, teaching and intercession from Kingdom Capstone Outreach Ministries: revelation, restoration, revival.";
@@ -76,7 +70,6 @@ export interface SitemapSources {
   series: Pick<SeriesSummary, "slug" | "lastDate">[];
   posts: Pick<BlogPostSummary, "slug" | "date">[];
   events: Pick<EventSummary, "slug" | "startsAt">[];
-  books?: Pick<Book, "slug">[];
 }
 
 /** Every public URL, de-duplicated and in a stable order. */
@@ -87,7 +80,6 @@ export function sitemapEntries(src: SitemapSources): SitemapEntry[] {
     ...src.series.map((s) => ({ path: `/series/${s.slug}`, lastmod: s.lastDate })),
     ...src.posts.map((p) => ({ path: `/blog/${p.slug}`, lastmod: p.date })),
     ...src.events.map((e) => ({ path: `/events/${e.slug}`, lastmod: e.startsAt.slice(0, 10) })),
-    ...(src.books ?? []).map((b) => ({ path: `/books/${encodeURIComponent(b.slug)}` })),
   ];
   const seen = new Set<string>();
   return out.filter((e) => !seen.has(e.path) && !!seen.add(e.path));

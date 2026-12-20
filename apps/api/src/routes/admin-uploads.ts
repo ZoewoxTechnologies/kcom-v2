@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { Hono } from "hono";
 import { z } from "zod";
 import { imageUploadConfig, pdfUploadConfig } from "@kcom/media";
@@ -56,7 +57,7 @@ export function adminUploadRoutes(cloudinary: CloudinaryConfig | undefined) {
       if (size > maxBytes) {
         throw new HttpError(422, "file_too_large", `file must be at most ${maxBytes} bytes`);
       }
-      if (!cloudinary) {
+      if (!cloudinary || (isPdf && !preset)) {
         throw new HttpError(503, "uploads_unavailable", "uploads are not configured");
       }
       const now = Date.now();
@@ -68,6 +69,8 @@ export function adminUploadRoutes(cloudinary: CloudinaryConfig | undefined) {
       const params = {
         context: `uploaded_by=${c.var.user.id}`,
         timestamp: Math.floor(now / 1000),
+        // A random name ending in .pdf, so the stored URL can be checked and the file downloads as a PDF.
+        ...(isPdf ? { public_id: `${randomUUID()}.pdf` } : {}),
         ...(preset ? { upload_preset: preset } : {}),
       };
       return c.json({

@@ -180,6 +180,7 @@ describe("/admin/books CRUD", () => {
     for (const bad of [
       "https://example.org/a.pdf",
       "https://res.cloudinary.com/demo/image/upload/a.png",
+      "https://res.cloudinary.com/demo/raw/upload/v1/a.zip",
     ]) {
       expect((await admin(`/${id}`, { method: "PATCH", json: { pdfUrl: bad } })).status).toBe(400);
     }

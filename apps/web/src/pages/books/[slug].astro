@@ -6,7 +6,7 @@ import { data } from "../../lib/data";
 import { richTextToPlain } from "../../lib/data/client";
 import { richTextToHtml } from "../../lib/rich-text";
 import { truncate } from "../../lib/seo";
-import { bookButtons } from "../../lib/books";
+import { bookButtons } from "../../lib/book-page";
 
 const { slug } = Astro.params;
 const book = slug ? await data.bookBySlug(slug) : null;
@@ -47,12 +47,7 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
       {hasActions && (
         <div class="actions">
           {buttons.map((btn) => (
-            <a
-              class={`kc-btn kc-btn--${btn.variant} kc-btn--sm`}
-              href={btn.href}
-              rel="noopener"
-              download={btn.download}
-            >
+            <a class={`kc-btn kc-btn--${btn.variant} kc-btn--sm`} href={btn.href} rel="noopener">
               {btn.label}
             </a>
           ))}

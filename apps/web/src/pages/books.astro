@@ -5,7 +5,8 @@ import BookCover from "../components/BookCover.astro";
 import SegmentedLinks from "@kcom/ui/astro/SegmentedLinks.astro";
 import "@kcom/ui/segmented-control.css";
 import { data } from "../lib/data";
-import { bookPath, featuredBook, hasKinds, kindFilters, parseKind } from "../lib/books";
+import { featuredBook, hasKinds, kindFilters, parseKind } from "../lib/books";
+import { bookPath } from "../lib/book-page";
 
 const all = await data.listBooks();
 const kind = parseKind(Astro.url.searchParams.get("kind"));

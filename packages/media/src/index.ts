@@ -26,6 +26,7 @@ export function isCloudinaryPdfUrl(value: string, cloudName?: string): boolean {
     return (
       u.protocol === "https:" &&
       u.hostname === CLOUDINARY_HOST &&
+      u.pathname.toLowerCase().endsWith(".pdf") &&
       (cloudName
         ? u.pathname.startsWith(`/${cloudName}${RAW_MARKER}`)
         : u.pathname.includes(RAW_MARKER))
@@ -33,6 +34,16 @@ export function isCloudinaryPdfUrl(value: string, cloudName?: string): boolean {
   } catch {
     return false;
   }
+}
+
+/**
+ * A delivery URL that makes the browser save the file instead of showing it
+ * (Cloudinary's `fl_attachment`). Other URLs are returned unchanged.
+ */
+export function downloadUrl(url: string): string {
+  if (!isCloudinaryPdfUrl(url) || url.includes("/fl_attachment/")) return url;
+  const i = url.indexOf(RAW_MARKER);
+  return `${url.slice(0, i + RAW_MARKER.length)}fl_attachment/${url.slice(i + RAW_MARKER.length)}`;
 }
 
 export type ImageContentType = keyof typeof imageUploadConfig.allowedTypes;

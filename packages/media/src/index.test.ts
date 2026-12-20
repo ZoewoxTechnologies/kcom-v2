@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { imageSrcSet, imageUrl, isCloudinaryImageUrl, isCloudinaryPdfUrl } from "./index.js";
+import {
+  downloadUrl,
+  imageSrcSet,
+  imageUrl,
+  isCloudinaryImageUrl,
+  isCloudinaryPdfUrl,
+} from "./index.js";
 
 const url = "https://res.cloudinary.com/demo/image/upload/v123/kcom/a.png";
 
@@ -41,6 +47,19 @@ describe("imageUrl", () => {
 
 describe("isCloudinaryPdfUrl", () => {
   const pdf = "https://res.cloudinary.com/demo/raw/upload/v123/kcom/book.pdf";
+  it("rejects a raw file that is not a PDF", () => {
+    expect(isCloudinaryPdfUrl("https://res.cloudinary.com/demo/raw/upload/v1/a.zip")).toBe(false);
+    expect(isCloudinaryPdfUrl("https://res.cloudinary.com/demo/raw/upload/v1/abc")).toBe(false);
+    expect(isCloudinaryPdfUrl("https://res.cloudinary.com/demo/raw/upload/v1/a.pdf.exe")).toBe(
+      false,
+    );
+  });
+  it("adds fl_attachment once to a PDF link, and leaves other links alone", () => {
+    const want = "https://res.cloudinary.com/demo/raw/upload/fl_attachment/v123/kcom/book.pdf";
+    expect(downloadUrl(pdf)).toBe(want);
+    expect(downloadUrl(want)).toBe(want);
+    expect(downloadUrl("https://example.org/a.pdf")).toBe("https://example.org/a.pdf");
+  });
   it("accepts a raw file URL on Cloudinary only", () => {
     expect(isCloudinaryPdfUrl(pdf)).toBe(true);
     expect(isCloudinaryPdfUrl(url)).toBe(false);

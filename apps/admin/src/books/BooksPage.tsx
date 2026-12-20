@@ -25,7 +25,7 @@ import {
   PanelSwap,
   useDirtyState,
 } from "../editor";
-import { uploadPdf, validatePdfFile } from "../richtext/uploadImage";
+import { uploadPdf, validatePdfFile } from "../uploads/uploadPdf";
 import { emptyRichText, isEmptyRichText, RichTextEditor } from "../richtext/RichTextEditor";
 import type { RichTextDoc } from "../richtext/RichTextEditor";
 import {

@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from "react";
 import { Button } from "@kcom/ui";
-import type { UploadedImage } from "../richtext/uploadImage";
+import type { UploadedFile } from "../uploads/signedUpload";
 
 export interface FileUploadFieldProps {
   label: string;
@@ -8,7 +8,7 @@ export interface FileUploadFieldProps {
   value: string | null;
   onChange: (url: string | null) => void;
   /** Uploads the file and resolves to its URL in `src`. */
-  upload: (file: File, onProgress: (fraction: number) => void) => Promise<UploadedImage>;
+  upload: (file: File, onProgress: (fraction: number) => void) => Promise<UploadedFile>;
   /** Returns an error message for a file that should not be uploaded, or null. */
   validate: (file: File) => string | null;
   /** The input's `accept` attribute, such as "application/pdf". */
@@ -56,7 +56,7 @@ export function FileUploadField({
   };
 
   return (
-    <div className="kc-image-field">
+    <div className="kc-file-field">
       <span className="kc-label" id={`${id}-label`}>
         {label}
         {optional && <span className="kc-field__marker"> (optional)</span>}
@@ -66,7 +66,7 @@ export function FileUploadField({
           View current {noun}
         </a>
       )}
-      <div className="kc-image-field__actions">
+      <div className="kc-file-field__actions">
         <Button
           variant="secondary"
           disabled={disabled || progress !== null}
@@ -92,9 +92,9 @@ export function FileUploadField({
         aria-labelledby={`${id}-label`}
         onChange={(e) => void pick(e.target.files?.[0])}
       />
-      {help && !error && <span className="kc-image-field__help">{help}</span>}
+      {help && !error && <span className="kc-file-field__help">{help}</span>}
       {error && (
-        <span className="kc-image-field__error" role="alert">
+        <span className="kc-file-field__error" role="alert">
           {error}
         </span>
       )}

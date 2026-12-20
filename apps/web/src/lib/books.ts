@@ -15,28 +15,6 @@ export const parseKind = (v: string | null): BookKind | null =>
 /** Filter only appears when books carry a kind. */
 export const hasKinds = (books: Book[]) => books.some((b) => b.kind);
 
-/** Where a book's own page lives. */
-export const bookPath = (b: Pick<Book, "slug">) => `/books/${encodeURIComponent(b.slug)}`;
-
-/**
- * The buttons on a book's own page: at most two, each only when its link exists. "How to get a
- * copy" is primary; "Download PDF" is secondary beside it and primary when it stands alone.
- */
-export const bookButtons = (b: Pick<Book, "purchaseUrl" | "pdfUrl">) => {
-  const out: { label: string; href: string; variant: "primary" | "secondary"; download?: true }[] =
-    [];
-  if (b.purchaseUrl)
-    out.push({ label: "How to get a copy", href: b.purchaseUrl, variant: "primary" });
-  if (b.pdfUrl)
-    out.push({
-      label: "Download PDF",
-      href: b.pdfUrl,
-      variant: b.purchaseUrl ? "secondary" : "primary",
-      download: true,
-    });
-  return out;
-};
-
 /** The book to feature: the first one people can get. */
 export const featuredBook = (books: Book[]): Book | null =>
   books.find((b) => b.purchaseUrl) ?? books[0] ?? null;
