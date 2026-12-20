@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { lagosMonth, lagosMonthRange } from "@kcom/content";
-import { capsules } from "@kcom/db";
+import { activityLog, capsules } from "@kcom/db";
 import { createTestDb } from "@kcom/db/test-db";
 import { createApp } from "./app.js";
 import { rolePermissions } from "./permissions.js";
@@ -92,7 +92,7 @@ describe("admin capsule CRUD", () => {
       total: number;
     };
     expect([list.items.length, list.total]).toEqual([1, 1]);
-    expect((await call(`/admin/capsules/${row.id}`, editor, "DELETE")).status).toBe(204);
+    expect((await call(`/admin/capsules/${row.id}`, admin, "DELETE")).status).toBe(204);
     expect((await call(`/admin/capsules/${row.id}`, editor)).status).toBe(404);
   });
 
@@ -161,7 +161,7 @@ describe("admin capsule CRUD", () => {
     expect((await call(`/admin/capsules/${missing}`, editor, "PATCH", { title: "x" })).status).toBe(
       404,
     );
-    expect((await call(`/admin/capsules/${missing}`, editor, "DELETE")).status).toBe(404);
+    expect((await call(`/admin/capsules/${missing}`, admin, "DELETE")).status).toBe(404);
     expect((await call("/admin/capsules/nope", editor)).status).toBe(400);
   });
 
@@ -457,6 +457,154 @@ describe("series", () => {
       partNumber: number | null;
     };
     expect(after).toMatchObject({ seriesId: null, partNumber: null });
+  });
+});
+
+describe("deleting and restoring a capsule", () => {
+  const make = async (over: Record<string, unknown> = {}) =>
+    ((await (await call("/admin/capsules", admin, "POST", valid(over))).json()) as { id: string })
+      .id;
+  const live = { status: "published", publishAt: "2026-01-01T00:00:00Z" };
+  const listed = async (qs = "") =>
+    (
+      (await (await call(`/admin/capsules?${qs}`, editor)).json()) as {
+        items: { id: string }[];
+        total: number;
+      }
+    ).items.map((i) => i.id);
+
+  it("lets editors and admins delete a capsule of any status", async () => {
+    const draft = await make({ slug: "d" });
+    const published = await make({ ...live, slug: "p" });
+    const scheduled = await make({
+      slug: "s",
+      status: "scheduled",
+      publishAt: "2999-01-01T00:00:00Z",
+    });
+    expect((await call(`/admin/capsules/${draft}`, editor, "DELETE")).status).toBe(204);
+    expect((await call(`/admin/capsules/${published}`, editor, "DELETE")).status).toBe(204);
+    expect((await call(`/admin/capsules/${scheduled}`, admin, "DELETE")).status).toBe(204);
+    expect((await call(`/admin/capsules/${draft}`, null, "DELETE")).status).toBe(401);
+    // Nothing is removed from the table.
+    expect(await db.select().from(capsules)).toHaveLength(3);
+  });
+
+  it("hides a deleted capsule from the public site, search and the admin list", async () => {
+    const id = await make({ ...live, slug: "gone", title: "Harvest of grace" });
+    await make({
+      slug: "kept",
+      title: "Kept",
+      status: "published",
+      publishAt: "2026-01-02T00:00:00Z",
+    });
+    expect((await call("/capsules/gone", null)).status).toBe(200);
+    expect(
+      ((await (await call("/search?q=harvest", null)).json()) as { hits: unknown[] }).hits,
+    ).toHaveLength(1);
+
+    expect((await call(`/admin/capsules/${id}`, editor, "DELETE")).status).toBe(204);
+
+    expect((await call("/capsules/gone", null)).status).toBe(404);
+    expect((await call("/capsules", null)).status).toBe(200);
+    expect(
+      ((await (await call("/capsules", null)).json()) as { slug: string }[]).map((c) => c.slug),
+    ).toEqual(["kept"]);
+    expect(
+      ((await (await call("/search?q=harvest", null)).json()) as { hits: unknown[] }).hits,
+    ).toHaveLength(0);
+    expect(await listed()).not.toContain(id);
+    expect(await listed("deleted=true")).toEqual([id]);
+    expect((await call(`/admin/capsules/${id}`, editor)).status).toBe(404);
+    expect((await call(`/admin/capsules/${id}`, editor, "PATCH", { title: "x" })).status).toBe(404);
+    expect(
+      (
+        (await (await call("/admin/search?q=harvest", editor)).json()) as {
+          items: unknown[];
+        }
+      ).items,
+    ).toHaveLength(0);
+    const counts = (await (await call("/admin/capsules/count", editor)).json()) as {
+      published: number;
+    };
+    expect(counts.published).toBe(1);
+  });
+
+  it("sends the deleted capsule's address to /capsules until it is restored", async () => {
+    const id = await make({ ...live, slug: "gone" });
+    const rules = async () =>
+      (await (await call("/redirects", null)).json()) as {
+        from: string;
+        to: string;
+        status: number;
+      }[];
+    expect(await rules()).toEqual([]);
+    await call(`/admin/capsules/${id}`, editor, "DELETE");
+    expect(await rules()).toEqual([{ from: "/capsules/gone", to: "/capsules", status: 302 }]);
+    await call(`/admin/capsules/${id}/restore`, editor, "POST");
+    expect(await rules()).toEqual([]);
+  });
+
+  it("restores a capsule exactly as it was and logs both actions", async () => {
+    const id = await make({ ...live, slug: "back", title: "Back again" });
+    const before = (await (await call(`/admin/capsules/${id}`, admin)).json()) as Record<
+      string,
+      unknown
+    >;
+    await call(`/admin/capsules/${id}`, editor, "DELETE");
+    const res = await call(`/admin/capsules/${id}/restore`, editor, "POST");
+    expect(res.status).toBe(200);
+    const after = (await (await call(`/admin/capsules/${id}`, admin)).json()) as Record<
+      string,
+      unknown
+    >;
+    const strip = (r: Record<string, unknown>) => ({ ...r, updatedAt: undefined });
+    const b = strip(before);
+    const a = strip(after);
+    expect(a).toEqual(b);
+    expect((await call("/capsules/back", null)).status).toBe(200);
+    expect(await listed()).toContain(id);
+    const log = (await db.select().from(activityLog)).filter((r) => r.entityId === id);
+    expect(
+      log
+        .filter((r) => r.action === "delete" || r.action === "restore")
+        .map((r) => r.action)
+        .sort(),
+    ).toEqual(["delete", "restore"]);
+    expect(log.find((r) => r.action === "restore")).toMatchObject({ title: "Back again" });
+  });
+
+  it("frees the Lagos day while deleted and refuses a restore onto a taken day", async () => {
+    const first = await make({ ...live, slug: "a" });
+    await call(`/admin/capsules/${first}`, editor, "DELETE");
+    const second = await make({ ...live, slug: "b" });
+    expect(second).toBeTruthy();
+    const res = await call(`/admin/capsules/${first}/restore`, editor, "POST");
+    expect(res.status).toBe(409);
+    expect(await listed("deleted=true")).toEqual([first]);
+  });
+
+  it("restores a scheduled capsule whose time has passed as a draft", async () => {
+    const id = await make({ slug: "late", status: "scheduled", publishAt: "2999-01-01T00:00:00Z" });
+    await call(`/admin/capsules/${id}`, editor, "DELETE");
+    await db.update(capsules).set({ publishAt: new Date("2020-01-01T00:00:00Z") });
+    const res = (await (await call(`/admin/capsules/${id}/restore`, editor, "POST")).json()) as {
+      status: string;
+    };
+    expect(res.status).toBe("draft");
+  });
+
+  it("never publishes a deleted scheduled capsule", async () => {
+    const id = await make({ slug: "sch", status: "scheduled", publishAt: "2999-01-01T00:00:00Z" });
+    await call(`/admin/capsules/${id}`, editor, "DELETE");
+    await db.update(capsules).set({ publishAt: new Date("2020-01-01T00:00:00Z") });
+    const { publishDueCapsules, createCapsuleEvents } = await import("./capsule-publishing.js");
+    expect(await publishDueCapsules(db, createCapsuleEvents())).toHaveLength(0);
+  });
+
+  it("answers 404 for a missing capsule", async () => {
+    const missing = "00000000-0000-4000-8000-000000000000";
+    expect((await call(`/admin/capsules/${missing}`, admin, "DELETE")).status).toBe(404);
+    expect((await call(`/admin/capsules/${missing}/restore`, admin, "POST")).status).toBe(404);
   });
 });
 

@@ -345,6 +345,7 @@ describe("capsule list", () => {
   });
 
   it("sorts status in workflow order", async () => {
+    role = "viewer";
     mockApi();
     renderPage(<CapsulesPage />);
     await screen.findByText("Late night");

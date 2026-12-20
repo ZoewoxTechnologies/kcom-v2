@@ -16,6 +16,7 @@ import "@kcom/ui/menu.css";
 import "@kcom/ui/tooltip.css";
 import "@kcom/ui/segmented-control.css";
 import "@kcom/ui/switch.css";
+import "@kcom/ui/bulk-bar.css";
 import "@kcom/ui/forms.css";
 import "@kcom/ui/datetime-picker.css";
 import "./shell/shell.css";
