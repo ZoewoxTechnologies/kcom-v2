@@ -169,6 +169,13 @@
       "when": 1797919536672,
       "tag": "0023_prof_title",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797827997133,
+      "tag": "0024_donations",
+      "breakpoints": true
     }
   ]
 }
