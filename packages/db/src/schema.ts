@@ -486,3 +486,82 @@ export const activityLog = pgTable(
     ),
   ],
 );
+
+export const donationStatuses = [
+  "pending",
+  "paid",
+  "failed",
+  "abandoned",
+  "refunded",
+  "disputed",
+] as const;
+export type DonationStatus = (typeof donationStatuses)[number];
+
+export const donationKinds = ["one_off", "recurring_first", "recurring_renewal"] as const;
+export type DonationKind = (typeof donationKinds)[number];
+
+/**
+ * One row per Paystack charge. Amounts are in kobo (naira only). Donor name and email are always
+ * stored; `anonymous` only hides the donor from public display. Rows are kept indefinitely.
+ */
+export const donations = pgTable(
+  "donations",
+  {
+    id: id(),
+    /** Our transaction reference, sent to Paystack. */
+    reference: text("reference").notNull().unique(),
+    status: text("status").$type<DonationStatus>().notNull().default("pending"),
+    amountKobo: bigint("amount_kobo", { mode: "number" }).notNull(),
+    currency: text("currency").notNull().default("NGN"),
+    /** Paystack's fee, known once the charge succeeds. */
+    feeKobo: bigint("fee_kobo", { mode: "number" }),
+    /** Payment channel reported by Paystack, e.g. card or bank_transfer. */
+    channel: text("channel"),
+    donorName: text("donor_name").notNull(),
+    donorEmail: text("donor_email").notNull(),
+    anonymous: boolean("anonymous").notNull().default(false),
+    fund: text("fund").notNull().default("partnership"),
+    note: text("note"),
+    kind: text("kind").$type<DonationKind>().notNull().default("one_off"),
+    planCode: text("plan_code"),
+    subscriptionCode: text("subscription_code"),
+    customerCode: text("customer_code"),
+    paystackTransactionId: text("paystack_transaction_id"),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    receiptSentAt: timestamp("receipt_sent_at", { withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("donations_status_created_at_idx").on(t.status, t.createdAt),
+    index("donations_donor_email_idx").on(t.donorEmail),
+    index("donations_subscription_code_idx").on(t.subscriptionCode),
+    check(
+      "donations_status_valid",
+      sql`${t.status} IN ('pending', 'paid', 'failed', 'abandoned', 'refunded', 'disputed')`,
+    ),
+    check(
+      "donations_kind_valid",
+      sql`${t.kind} IN ('one_off', 'recurring_first', 'recurring_renewal')`,
+    ),
+    check("donations_amount_positive", sql`${t.amountKobo} > 0`),
+  ],
+);
+
+/** Every Paystack webhook delivery, kept to dedupe retries and to replay failures. */
+export const paystackEvents = pgTable(
+  "paystack_events",
+  {
+    id: id(),
+    /** Identifies one delivery (event type plus Paystack's id), so a retry is ignored. */
+    dedupeKey: text("dedupe_key").notNull().unique(),
+    type: text("type").notNull(),
+    reference: text("reference"),
+    payload: jsonb("payload").$type<Record<string, unknown>>().notNull(),
+    receivedAt: timestamp("received_at", { withTimezone: true }).notNull().defaultNow(),
+    processedAt: timestamp("processed_at", { withTimezone: true }),
+    /** Set when processing failed. */
+    error: text("error"),
+  },
+  (t) => [index("paystack_events_reference_idx").on(t.reference)],
+);
