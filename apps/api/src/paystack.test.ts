@@ -49,7 +49,9 @@ describe("initializeTransaction", () => {
     const [url, init] = fetcher.mock.calls[0]!;
     expect(url).toBe("https://api.paystack.co/transaction/initialize");
     expect(init?.method).toBe("POST");
-    expect((init?.headers as Record<string, string>).authorization).toBe(`Bearer ${KEY}`);
+    expect(new Headers(init?.headers).get("authorization")).toBe(`Bearer ${KEY}`);
+    expect(new Headers(init?.headers).get("content-type")).toBe("application/json");
+    expect(init?.signal).toBeInstanceOf(AbortSignal);
     expect(JSON.parse(init?.body as string)).toEqual({
       email: "a@b.org",
       amount: 100_000,
@@ -94,6 +96,15 @@ describe("initializeTransaction", () => {
     });
   });
 
+  it("turns a request timeout into a PaystackError", async () => {
+    const fetcher = mockFetch(
+      new DOMException("The operation was aborted due to timeout", "TimeoutError"),
+    );
+    await expect(createPaystackClient(KEY, fetcher).initializeTransaction(input)).rejects.toThrow(
+      /timed out after 10s/,
+    );
+  });
+
   it("wraps network failures", async () => {
     const fetcher = mockFetch(new Error("offline"));
     await expect(createPaystackClient(KEY, fetcher).initializeTransaction(input)).rejects.toThrow(
@@ -113,7 +124,10 @@ describe("verifyTransaction", () => {
           currency: "NGN",
           reference: "a/b",
           paid_at: "2026-01-01T00:00:00Z",
-          customer: { email: "a@b.org" },
+          id: 4099260516,
+          fees: 1500,
+          channel: "card",
+          customer: { email: "a@b.org", customer_code: "CUS_abc" },
           plan: { plan_code: "PLN_1" },
           metadata: { fund: "partnership" },
         },
@@ -128,6 +142,10 @@ describe("verifyTransaction", () => {
       reference: "a/b",
       paidAt: "2026-01-01T00:00:00Z",
       customerEmail: "a@b.org",
+      customerCode: "CUS_abc",
+      transactionId: "4099260516",
+      feeKobo: 1500,
+      channel: "card",
       planCode: "PLN_1",
       metadata: { fund: "partnership" },
     });
@@ -142,13 +160,21 @@ describe("verifyTransaction", () => {
           amount: 1,
           currency: "NGN",
           reference: "r",
-          customer: { email: "e" },
+          customer: { email: "e", customer_code: "CUS_e" },
+          id: 7,
           metadata: "",
         },
       }),
     );
     const out = await createPaystackClient(KEY, fetcher).verifyTransaction("r");
-    expect(out).toMatchObject({ paidAt: null, planCode: null, metadata: null });
+    expect(out).toMatchObject({
+      paidAt: null,
+      planCode: null,
+      metadata: null,
+      transactionId: "7",
+      feeKobo: 0,
+      channel: "",
+    });
   });
 
   it("throws on not found", async () => {

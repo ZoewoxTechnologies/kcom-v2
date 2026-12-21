@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 const API_BASE_URL = "https://api.paystack.co";
+const REQUEST_TIMEOUT_MS = 10_000;
 
 /** Error from a failed Paystack call. `status` is the HTTP status when there was a response. */
 export class PaystackError extends Error {
@@ -42,6 +43,14 @@ export type VerifiedTransaction = {
   reference: string;
   paidAt: string | null;
   customerEmail: string;
+  /** Paystack customer code, e.g. "CUS_xxx". */
+  customerCode: string;
+  /** Paystack's numeric transaction id, as text. */
+  transactionId: string;
+  /** Paystack's fee in kobo. */
+  feeKobo: number;
+  /** How the donor paid, e.g. "card", "bank", "ussd". */
+  channel: string;
   /** Present for subscription payments. */
   planCode: string | null;
   metadata: Record<string, unknown> | null;
@@ -72,6 +81,9 @@ export function webhookSignatureFromHeaders(headers: Pick<Headers, "get">): stri
 /**
  * HMAC-SHA512 of the raw body keyed with the secret key, compared in constant time.
  * Missing, malformed or wrong-length signatures return false.
+ *
+ * `rawBody` must be the exact bytes Paystack sent (in Hono, `await c.req.text()`), never JSON
+ * parsed and serialized again: any change in whitespace or key order breaks the signature.
  */
 export function verifyPaystackSignature(
   secretKey: string,
@@ -93,14 +105,19 @@ export function createPaystackClient(
   async function call<T>(path: string, init?: RequestInit): Promise<T> {
     let res: Response;
     try {
+      const headers = new Headers(init?.headers);
+      headers.set("authorization", `Bearer ${secretKey}`);
+      if (init?.body && !headers.has("content-type"))
+        headers.set("content-type", "application/json");
       res = await fetcher(`${API_BASE_URL}${path}`, {
         ...init,
-        headers: {
-          authorization: `Bearer ${secretKey}`,
-          ...(init?.body ? { "content-type": "application/json" } : {}),
-        },
+        headers,
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       });
     } catch (err) {
+      if (err instanceof Error && err.name === "TimeoutError") {
+        throw new PaystackError(`Paystack request timed out after ${REQUEST_TIMEOUT_MS / 1000}s`);
+      }
       throw new PaystackError(
         `Paystack request failed: ${err instanceof Error ? err.message : String(err)}`,
       );
@@ -154,7 +171,10 @@ export function createPaystackClient(
         currency: string;
         reference: string;
         paid_at?: string | null;
-        customer: { email: string };
+        id: number;
+        fees?: number | null;
+        channel?: string | null;
+        customer: { email: string; customer_code: string };
         plan?: { plan_code?: string } | null;
         metadata?: unknown;
       }>(`/transaction/verify/${encodeURIComponent(reference)}`);
@@ -169,6 +189,10 @@ export function createPaystackClient(
         reference: data.reference,
         paidAt: data.paid_at ?? null,
         customerEmail: data.customer.email,
+        customerCode: data.customer.customer_code,
+        transactionId: String(data.id),
+        feeKobo: data.fees ?? 0,
+        channel: data.channel ?? "",
         planCode: data.plan?.plan_code ?? null,
         metadata,
       };
