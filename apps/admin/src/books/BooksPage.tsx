@@ -325,7 +325,7 @@ function BookEditor({ book, nextPosition, guard, onClose, onSaved, onDelete }: E
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(book);
   const v = form.value;
-  const set = (patch: Partial<Form>) => form.setValue({ ...form.value, ...patch });
+  const set = (patch: Partial<Form>) => form.setValue((prev) => ({ ...prev, ...patch }));
 
   const validate = (): boolean => {
     const next: typeof errors = {};
