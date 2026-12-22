@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { donations, type CapsuleDb } from "@kcom/db";
+import { abandonStaleDonations } from "../donation-sweep.js";
 import { validate } from "../validate.js";
 import { DEFAULT_TRUSTED_PROXY_HOPS, requestClientIp } from "../client-ip.js";
 import { overLimit } from "../rate-limit.js";
@@ -61,12 +62,11 @@ export const donationRoutes = (
     siteUrl,
   }: DonationsOptions,
 ) =>
-  new Hono().post(
-    "/start",
-    async (c, next) =>
+  new Hono()
+    .use(async (c, next) =>
       enabled ? next() : c.json(fail("not_found", "Online giving is not available."), 404),
-    validate("json", body),
-    async (c) => {
+    )
+    .post("/start", validate("json", body), async (c) => {
       const { amountNaira, name, email, anonymous, frequency, botToken } = c.req.valid("json");
       if (frequency === "monthly") {
         return c.json(fail("not_supported", "Monthly giving is not available yet."), 501);
@@ -132,5 +132,21 @@ export const donationRoutes = (
           502,
         );
       }
-    },
-  );
+    })
+    /** Status of one gift for the thank-you page to poll. Only fields safe to show the donor. */
+    .get("/:reference", async (c) => {
+      await abandonStaleDonations(db);
+      const [row] = await db
+        .select({
+          reference: donations.reference,
+          status: donations.status,
+          amountKobo: donations.amountKobo,
+          currency: donations.currency,
+          kind: donations.kind,
+          paidAt: donations.paidAt,
+        })
+        .from(donations)
+        .where(eq(donations.reference, c.req.param("reference")));
+      if (!row) return c.json(fail("not_found", "We could not find that gift."), 404);
+      return c.json(row);
+    });

@@ -15,6 +15,7 @@ import { pageRoutes } from "./routes/pages.js";
 import { contactRoutes, type BotCheck } from "./routes/contact.js";
 import { partnershipRoutes } from "./routes/partnership.js";
 import { donationRoutes } from "./routes/donations.js";
+import { webhookRoutes } from "./routes/webhooks.js";
 import { paystackFromEnv, type PaystackClient } from "./paystack.js";
 import { settingsRoutes } from "./routes/settings.js";
 import { eventRoutes } from "./routes/events.js";
@@ -136,6 +137,13 @@ export function createApp(
         trustedProxyHops,
         botCheck: donations.botCheck ?? contactBotCheck,
         siteUrl: signup.webUrl ?? process.env.SITE_URL,
+      }),
+    )
+    .route(
+      "/webhooks",
+      webhookRoutes(db, {
+        enabled: donations.enabled ?? process.env.DONATIONS_ENABLED === "true",
+        paystack: donations.paystack ?? paystackFromEnv(),
       }),
     )
     .route("/partnership", partnershipRoutes(db, trustedProxyHops, contactBotCheck, mailer))
