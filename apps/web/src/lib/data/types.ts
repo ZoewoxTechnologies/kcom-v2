@@ -139,8 +139,12 @@ export interface Book {
   title: string;
   /** Plain-text blurb. */
   description: string | null;
+  /** The full description with its emphasis; shown whole on the book's own page. */
+  descriptionDoc: RichTextDoc | null;
   coverUrl: string | null;
   purchaseUrl: string | null;
+  /** A downloadable PDF, when one was uploaded. */
+  pdfUrl: string | null;
   publishedYear: number | null;
   /** Not in the API yet: null there, so the kind label and filter stay hidden. */
   kind: BookKind | null;
@@ -211,8 +215,9 @@ export interface DataSource {
   /** Published posts, newest first. */
   listBlogPosts(query?: BlogListQuery): Promise<BlogPostSummary[]>;
   blogPostBySlug(slug: string): Promise<BlogPost | null>;
-  /** Published books, A to Z. */
+  /** Published books, in the order set in the admin. */
   listBooks(): Promise<Book[]>;
+  bookBySlug(slug: string): Promise<Book | null>;
   eventBySlug(slug: string): Promise<EventDetail | null>;
   /** Published events: upcoming soonest first, past newest first. */
   listEvents(when: "upcoming" | "past", limit?: number): Promise<EventSummary[]>;
@@ -249,6 +254,7 @@ export const dataMethods = [
   "listBlogPosts",
   "blogPostBySlug",
   "listBooks",
+  "bookBySlug",
   "eventBySlug",
   "listEvents",
   "listHomepageSections",

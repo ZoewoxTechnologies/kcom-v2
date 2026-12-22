@@ -64,6 +64,26 @@ describe("GET /books (public)", () => {
     expect(((await res.json()) as { slug: string }[]).map((b) => b.slug)).toEqual(["live"]);
   });
 
+  it("serves a live book by slug with its full description and PDF", async () => {
+    const description = {
+      type: "doc",
+      content: [{ type: "paragraph", content: [{ type: "text", text: "Long text ".repeat(100) }] }],
+    };
+    await db.insert(books).values({
+      title: "Live",
+      slug: "live",
+      status: "published",
+      description,
+      pdfUrl: "https://res.cloudinary.com/demo/raw/upload/v1/book.pdf",
+    });
+    const body = (await (await app.request("/books/live")).json()) as {
+      description: unknown;
+      pdfUrl: string;
+    };
+    expect(body.description).toEqual(description);
+    expect(body.pdfUrl).toBe("https://res.cloudinary.com/demo/raw/upload/v1/book.pdf");
+  });
+
   it("hides drafts by slug", async () => {
     await db.insert(books).values([
       { title: "Draft", slug: "draft" },
@@ -147,6 +167,23 @@ describe("/admin/books CRUD", () => {
   it("rejects a non-Cloudinary coverUrl", async () => {
     const json = { ...sample, coverUrl: "https://example.org/a.png" };
     expect((await admin("", { method: "POST", json })).status).toBe(400);
+  });
+
+  it("stores a Cloudinary PDF and clears it, rejecting other links", async () => {
+    const pdfUrl = "https://res.cloudinary.com/demo/raw/upload/v1/kcom/book.pdf";
+    const created = await admin("", { method: "POST", json: { ...sample, pdfUrl } });
+    expect(created.status).toBe(201);
+    const { id, pdfUrl: stored } = (await created.json()) as { id: string; pdfUrl: string };
+    expect(stored).toBe(pdfUrl);
+    const cleared = await admin(`/${id}`, { method: "PATCH", json: { pdfUrl: null } });
+    expect(((await cleared.json()) as { pdfUrl: string | null }).pdfUrl).toBeNull();
+    for (const bad of [
+      "https://example.org/a.pdf",
+      "https://res.cloudinary.com/demo/image/upload/a.png",
+      "https://res.cloudinary.com/demo/raw/upload/v1/a.zip",
+    ]) {
+      expect((await admin(`/${id}`, { method: "PATCH", json: { pdfUrl: bad } })).status).toBe(400);
+    }
   });
 
   it("validates input", async () => {

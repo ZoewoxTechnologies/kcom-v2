@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createTestDb } from "@kcom/db/test-db";
-import { imageUploadConfig } from "@kcom/media";
+import { imageUploadConfig, pdfUploadConfig } from "@kcom/media";
 import { createApp } from "./app.js";
 import { seedUser } from "./seed-users.js";
 
@@ -86,6 +86,40 @@ describe("admin uploads", () => {
 
   it("rejects malformed bodies", async () => {
     expect((await sign({ contentType: "image/png" })).status).toBe(400);
+  });
+
+  const withDocumentPreset = () =>
+    (app = createApp(db, {
+      corsOrigins: [ORIGIN],
+      auth: { secret: "x".repeat(40), baseURL: "http://api.test" },
+      cloudinary: { ...cloudinary, documentUploadPreset: "kcom_docs" },
+    }));
+
+  it("signs a PDF for the raw endpoint with the document preset, its own limit and a .pdf name", async () => {
+    withDocumentPreset();
+    const res = await sign({ contentType: "application/pdf", size: 1000 });
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as {
+      uploadUrl: string;
+      maxBytes: number;
+      params: Record<string, unknown>;
+    };
+    expect(body.uploadUrl).toBe("https://api.cloudinary.com/v1_1/demo/raw/upload");
+    expect(body.maxBytes).toBe(pdfUploadConfig.maxBytes);
+    expect(body.params.upload_preset).toBe("kcom_docs");
+    expect(body.params.public_id).toMatch(/^[0-9a-f-]{36}\.pdf$/);
+    expect(
+      (await sign({ contentType: "application/pdf", size: pdfUploadConfig.maxBytes + 1 })).status,
+    ).toBe(422);
+  });
+
+  it("answers 503 for a PDF when no document preset is configured, but still signs images", async () => {
+    const res = await sign({ contentType: "application/pdf", size: 1000 });
+    expect(res.status).toBe(503);
+    expect(((await res.json()) as { error: { code: string } }).error.code).toBe(
+      "uploads_unavailable",
+    );
+    expect((await sign({ contentType: "image/png", size: 1000 })).status).toBe(200);
   });
 
   it("signs without an upload preset when none is configured", async () => {

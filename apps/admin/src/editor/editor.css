@@ -91,6 +91,25 @@
     font-size: 0.875rem;
     color: var(--color-banner-danger-icon);
   }
+  /* A picked file (a PDF, say): label, link to the current file, actions, then help or error. */
+  .kc-file-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+  .kc-file-field__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .kc-file-field__help {
+    font-size: 0.8125rem;
+    color: var(--color-muted);
+  }
+  .kc-file-field__error {
+    font-size: 0.875rem;
+    color: var(--color-banner-danger-icon);
+  }
   /* Avatar with a pencil on its edge; status and errors line up under the avatar. */
   .kc-avatar-field {
     display: grid;

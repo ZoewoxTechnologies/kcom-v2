@@ -4,6 +4,7 @@ import { inSeriesOrder, toSeriesSummary } from "./series";
 import {
   dataMethods,
   type BlogPostSummary,
+  type Book,
   type Capsule,
   type CapsuleListItem,
   type CapsuleSummary,
@@ -60,6 +61,29 @@ export function pageBody(sections: { type: string; props: unknown }[]): Record<s
 type Fetch = typeof fetch;
 const PAGE = 100;
 const SERIES_TTL_MS = 5000;
+
+/** A book from the API. The kind, author and sample link are not stored there yet, so they stay null. */
+const toBook = (b: {
+  slug: string;
+  title: string;
+  description: unknown;
+  coverUrl: string | null;
+  purchaseUrl: string | null;
+  pdfUrl: string | null;
+  publishedYear: number | null;
+}): Book => ({
+  slug: b.slug,
+  title: b.title,
+  description: richTextToPlain(b.description) || null,
+  descriptionDoc: (b.description as RichTextDoc | null) ?? null,
+  coverUrl: b.coverUrl,
+  purchaseUrl: b.purchaseUrl,
+  pdfUrl: b.pdfUrl,
+  publishedYear: b.publishedYear,
+  kind: null,
+  author: null,
+  sampleUrl: null,
+});
 
 const toBlogSummary = (p: {
   slug: string;
@@ -325,17 +349,13 @@ export function createApiSource(
     async listBooks() {
       const res = await client.books.$get({ query: { limit: "100", offset: "0" } }, signal());
       if (!res.ok) throw new Error(`API /books responded ${res.status}`);
-      return (await res.json()).map((b) => ({
-        slug: b.slug,
-        title: b.title,
-        description: richTextToPlain(b.description) || null,
-        coverUrl: b.coverUrl,
-        purchaseUrl: b.purchaseUrl,
-        publishedYear: b.publishedYear,
-        kind: null,
-        author: null,
-        sampleUrl: null,
-      }));
+      return (await res.json()).map(toBook);
+    },
+    async bookBySlug(slug) {
+      const res = await client.books[":slug"].$get({ param: { slug } }, signal());
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error(`API /books/${slug} responded ${res.status}`);
+      return toBook(await res.json());
     },
     async listEvents(when, limit = 100) {
       const res = await client.events.$get(
@@ -402,6 +422,7 @@ export const emptySource: DataSource = build((m) => async () => (isList(m) ? [] 
 const cleanMissStands = new Set<string>([
   "capsuleByDate",
   "capsuleBySlug",
+  "bookBySlug",
   "capsuleNeighbours",
   "earliestCapsuleDate",
 ]);

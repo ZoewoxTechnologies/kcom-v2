@@ -4,6 +4,7 @@ import "@kcom/ui/tokens.css";
 import "@kcom/ui/button.css";
 import "@kcom/ui/loading.css";
 import "@kcom/ui/a11y.css";
+import "@kcom/ui/external-link.css";
 import "@kcom/ui/avatar.css";
 import "@kcom/ui/badge.css";
 import "@kcom/ui/banner.css";

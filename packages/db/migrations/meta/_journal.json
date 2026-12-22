@@ -176,6 +176,13 @@
       "when": 1798005936672,
       "tag": "0024_donations",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1798005936673,
+      "tag": "0025_books_pdf_url",
+      "breakpoints": true
     }
   ]
 }
