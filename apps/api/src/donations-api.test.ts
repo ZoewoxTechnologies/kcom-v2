@@ -22,6 +22,7 @@ beforeEach(async () => {
 const appWith = (opts: NonNullable<AppOptions["donations"]> = {}) =>
   createApp(db, {
     corsOrigins: ["http://web.test"],
+    signup: { webUrl: "http://site.test/" },
     donations: { enabled: true, paystack, ...opts },
   });
 const post = (app: ReturnType<typeof createApp>, body: unknown, ip = "203.0.113.5") =>
