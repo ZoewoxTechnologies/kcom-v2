@@ -34,12 +34,12 @@
     max-inline-size: 100%;
   }
   .kc-donations__filters .kc-field {
-    flex: 1 1 11rem;
+    flex: 1 1 9rem;
     max-inline-size: 16rem;
   }
   /* The search box is the widest filter so its placeholder is never cut off. */
   .kc-donations__filters .kc-field:has([type="search"]) {
-    flex-basis: 18rem;
+    flex-basis: 16rem;
     max-inline-size: 22rem;
   }
   .kc-donations__donor {
