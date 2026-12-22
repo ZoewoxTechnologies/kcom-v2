@@ -147,7 +147,9 @@ describe("BooksPage", () => {
     await screen.findByText("Alpha");
     await userEvent.click(screen.getByRole("row", { name: /Alpha/ }));
     const editor = await screen.findByRole("region", { name: "Editing" });
-    expect(within(editor).getByRole("link", { name: "View current PDF" })).toBeInTheDocument();
+    expect(
+      within(editor).getByRole("link", { name: "View current PDF (opens in a new tab)" }),
+    ).toBeInTheDocument();
     await userEvent.click(within(editor).getAllByRole("button", { name: "Remove" }).at(-1)!);
     await userEvent.click(within(editor).getByRole("button", { name: "Save draft" }));
     await waitFor(() =>

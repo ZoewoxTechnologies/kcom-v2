@@ -29,10 +29,9 @@ describe("FileUploadField", () => {
       />,
     );
     expect(screen.getByRole("button", { name: "Replace PDF" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "View current PDF" })).toHaveAttribute(
-      "href",
-      "https://res.cloudinary.com/x/raw/upload/a.pdf",
-    );
+    expect(
+      screen.getByRole("link", { name: "View current PDF (opens in a new tab)" }),
+    ).toHaveAttribute("href", "https://res.cloudinary.com/x/raw/upload/a.pdf");
     await userEvent.click(screen.getByRole("button", { name: "Remove" }));
     expect(onChange).toHaveBeenCalledWith(null);
   });

@@ -35,6 +35,8 @@ export { Banner } from "./react/Banner";
 export type { BannerProps, BannerVariant } from "./react/Banner";
 export { CountBadge } from "./react/CountBadge";
 export type { CountBadgeProps } from "./react/CountBadge";
+export { ExternalLink } from "./react/ExternalLink";
+export type { ExternalLinkProps } from "./react/ExternalLink";
 export { ButtonLink } from "./react/ButtonLink";
 export type { ButtonLinkProps } from "./react/ButtonLink";
 export { BulkBar } from "./react/BulkBar";
