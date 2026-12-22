@@ -33,4 +33,14 @@ describe("useDirtyState", () => {
     expect(result.current.value).toEqual({ a: 2 });
     expect(result.current.dirty).toBe(false);
   });
+
+  it("applies updater functions in a row without losing either change", () => {
+    const { result } = renderHook(() => useDirtyState({ cover: "", pdf: "" }));
+    act(() => {
+      result.current.setValue((prev) => ({ ...prev, cover: "cover.png" }));
+      result.current.setValue((prev) => ({ ...prev, pdf: "book.pdf" }));
+    });
+    expect(result.current.value).toEqual({ cover: "cover.png", pdf: "book.pdf" });
+    expect(result.current.dirty).toBe(true);
+  });
 });
