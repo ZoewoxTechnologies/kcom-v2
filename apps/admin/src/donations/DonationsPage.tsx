@@ -97,7 +97,7 @@ export function DonationsPage() {
       key: "amount",
       header: "Amount",
       width: "9rem",
-      render: (d) => formatNaira(d.amountKobo),
+      render: (d) => <span className="kc-donations__amount">{formatNaira(d.amountKobo)}</span>,
     },
     {
       key: "kind",

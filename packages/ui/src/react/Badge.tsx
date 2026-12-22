@@ -8,7 +8,9 @@ export type BadgeVariant =
   | "confirmed"
   | "pending"
   | "unsubscribed"
-  | "info";
+  | "info"
+  | "refunded"
+  | "disputed";
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   variant: BadgeVariant;

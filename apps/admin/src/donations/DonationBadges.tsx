@@ -10,8 +10,8 @@ const variants: Record<DonationStatus, BadgeVariant> = {
   pending: "pending",
   failed: "missing",
   abandoned: "unsubscribed",
-  refunded: "draft",
-  disputed: "missing",
+  refunded: "refunded",
+  disputed: "disputed",
 };
 
 export const DonationStatusBadge = ({ status }: { status: DonationStatus }) => (

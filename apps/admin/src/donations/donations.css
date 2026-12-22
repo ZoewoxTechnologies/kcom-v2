@@ -33,14 +33,20 @@
     min-inline-size: 0;
     max-inline-size: 100%;
   }
+  /* Selects and dates keep a fixed width; the search box takes the leftover space, so all five
+     filters share one row on desktop and wrap on narrower screens. */
   .kc-donations__filters .kc-field {
-    flex: 1 1 9rem;
-    max-inline-size: 16rem;
+    flex: 0 1 9.5rem;
   }
-  /* The search box is the widest filter so its placeholder is never cut off. */
+  .kc-donations__filters .kc-field:has([type="date"]) {
+    flex-basis: 11rem;
+  }
   .kc-donations__filters .kc-field:has([type="search"]) {
-    flex-basis: 16rem;
-    max-inline-size: 22rem;
+    flex: 1 1 14rem;
+    max-inline-size: none;
+  }
+  .kc-donations__amount {
+    white-space: nowrap;
   }
   .kc-donations__donor {
     display: flex;
