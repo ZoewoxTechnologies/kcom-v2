@@ -19,4 +19,4 @@ export const DonationStatusBadge = ({ status }: { status: DonationStatus }) => (
 );
 
 /** Marks a gift whose donor asked to be hidden from public display. */
-export const AnonymousBadge = () => <Badge variant="draft">Anonymous</Badge>;
+export const AnonymousBadge = () => <Badge variant="info">Anonymous</Badge>;

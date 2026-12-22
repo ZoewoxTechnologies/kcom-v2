@@ -92,5 +92,7 @@ describe("Donations", () => {
     expect(await screen.findByText("grace@example.org")).toBeInTheDocument();
     expect(screen.getByText("Anonymous")).toBeInTheDocument();
     expect(screen.getByText("₦75.00")).toBeInTheDocument();
+    expect(screen.getByText("Card")).toBeInTheDocument();
+    expect(screen.getByText("Partnership")).toBeInTheDocument();
   });
 });

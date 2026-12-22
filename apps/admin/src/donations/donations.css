@@ -37,6 +37,11 @@
     flex: 1 1 11rem;
     max-inline-size: 16rem;
   }
+  /* The search box is the widest filter so its placeholder is never cut off. */
+  .kc-donations__filters .kc-field:has([type="search"]) {
+    flex-basis: 18rem;
+    max-inline-size: 22rem;
+  }
   .kc-donations__donor {
     display: flex;
     align-items: center;

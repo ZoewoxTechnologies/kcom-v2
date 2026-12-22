@@ -129,7 +129,7 @@ export function DonationsPage() {
           size="sm"
           label="Search"
           type="search"
-          placeholder="Name, email or reference"
+          placeholder="Name, email, reference"
           value={input}
           onChange={(e) => setInput(e.target.value)}
         />

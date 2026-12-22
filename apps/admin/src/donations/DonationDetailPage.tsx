@@ -3,7 +3,7 @@ import { useParams } from "react-router";
 import { Banner, ButtonLink, DescriptionList, formatDate, SkeletonRows } from "@kcom/ui";
 import type { DescriptionItem } from "@kcom/ui";
 import { ApiError } from "../api/client";
-import { formatNaira, getDonation, kindLabel, type DonationRecord } from "./api";
+import { formatNaira, getDonation, kindLabel, labelFor, type DonationRecord } from "./api";
 import { AnonymousBadge, DonationStatusBadge } from "./DonationBadges";
 
 const when = (iso: string | null) => (iso ? formatDate(iso, { time: true }) : null);
@@ -14,8 +14,8 @@ const itemsFor = (d: DonationRecord): DescriptionItem[] => [
   { label: "Amount", value: formatNaira(d.amountKobo) },
   { label: "Paystack fee", value: d.feeKobo == null ? null : formatNaira(d.feeKobo) },
   { label: "Kind", value: kindLabel(d.kind) },
-  { label: "Channel", value: d.channel },
-  { label: "Fund", value: d.fund },
+  { label: "Channel", value: d.channel && labelFor(d.channel) },
+  { label: "Fund", value: labelFor(d.fund) },
   { label: "Donor", value: d.donorName },
   { label: "Email", value: <a href={`mailto:${d.donorEmail}`}>{d.donorEmail}</a> },
   { label: "Visibility", value: d.anonymous ? <AnonymousBadge /> : "Shown by name" },

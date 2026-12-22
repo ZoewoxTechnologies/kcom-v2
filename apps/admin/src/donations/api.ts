@@ -83,3 +83,15 @@ export const getDonation = (id: string, signal?: AbortSignal) =>
 /** "₦5,000.00" from kobo. */
 export const formatNaira = (kobo: number) =>
   new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN" }).format(kobo / 100);
+
+/** Readable names for stored values such as channels and funds; anything unlisted is title-cased. */
+const LABELS: Record<string, string> = {
+  bank_transfer: "Bank transfer",
+  ussd: "USSD",
+  qr: "QR code",
+  mobile_money: "Mobile money",
+  eft: "EFT",
+  partnership: "Partnership",
+};
+export const labelFor = (value: string) =>
+  LABELS[value] ?? value.replace(/[_-]+/g, " ").replace(/^./, (c) => c.toUpperCase());
