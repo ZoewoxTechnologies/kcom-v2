@@ -1,0 +1,33 @@
+/* Label and value pairs for detail views: .kc-dl. Import after tokens.css. */
+@layer reset, tokens, base, components, utilities;
+@layer components {
+  .kc-dl {
+    display: grid;
+    margin: 0;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+  .kc-dl__row {
+    display: grid;
+    grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr);
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    & + & {
+      border-block-start: 1px solid var(--color-line);
+    }
+    @media (max-width: 47.99rem) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-1);
+    }
+  }
+  .kc-dl dt {
+    color: var(--color-muted);
+    font-weight: 600;
+  }
+  .kc-dl dd {
+    margin: 0;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+}

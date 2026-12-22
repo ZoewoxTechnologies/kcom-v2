@@ -1,0 +1,72 @@
+/* Admin Donations: filterable list and detail. */
+@layer components {
+  .kc-donations {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-inline-size: 0;
+  }
+  .kc-donations__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+  .kc-donations h1 {
+    margin: 0;
+    font-family: var(--font-title);
+    font-weight: 600;
+    font-size: clamp(1.75rem, 5vw, 2.375rem);
+    line-height: 1.1;
+  }
+  .kc-donations__total {
+    margin: 0;
+  }
+  .kc-donations__filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-3);
+  }
+  .kc-donations__filters > * {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+  /* Selects and dates keep a fixed width; the search box takes the leftover space, so all five
+     filters share one row on desktop and wrap on narrower screens. */
+  .kc-donations__filters .kc-field {
+    flex: 0 1 9.5rem;
+  }
+  .kc-donations__filters .kc-field:has([type="date"]) {
+    flex-basis: 11rem;
+  }
+  .kc-donations__filters .kc-field:has([type="search"]) {
+    flex: 1 1 14rem;
+    max-inline-size: none;
+  }
+  /* On phones From and To share one row, as Status and Kind do. */
+  @media (max-width: 47.99rem) {
+    .kc-donations__filters .kc-field:has([type="date"]) {
+      flex: 1 1 calc(50% - var(--space-3) / 2);
+    }
+  }
+  .kc-donations__amount {
+    white-space: nowrap;
+  }
+  .kc-donations__donor {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  /* A long address is cut with an ellipsis; the full address is in its title. */
+  .kc-donations__email {
+    display: block;
+    max-inline-size: min(16rem, 30vw);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--color-muted);
+  }
+}

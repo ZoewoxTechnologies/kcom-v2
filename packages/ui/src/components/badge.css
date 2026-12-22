@@ -1,5 +1,5 @@
 /* Status badge: .kc-badge plus a status (draft, scheduled, published, missing, confirmed,
-   pending, unsubscribed). Each status also has its own marker shape, so the
+   pending, unsubscribed, info, refunded, disputed). Each status also has its own marker shape, so the
    state is not carried by colour alone. Tag chip: .kc-tag. Import after tokens.css. */
 /* Declared in every file so the layer order holds whichever stylesheet loads first. */
 @layer reset, tokens, base, components, utilities;
@@ -128,6 +128,38 @@
 
     &::before {
       block-size: 2px;
+    }
+  }
+
+  /* Refunded: money returned; left-pointing triangle, in the primary tint. */
+  .kc-badge--refunded {
+    --kc-badge-bg: var(--color-wash);
+    --kc-badge-fg: var(--color-primary);
+
+    &::before {
+      clip-path: polygon(100% 0, 0 50%, 100% 100%);
+    }
+  }
+
+  /* Disputed: needs attention; warning triangle, in the error tint. */
+  .kc-badge--disputed {
+    --kc-badge-bg: color-mix(in srgb, var(--color-error) 14%, var(--color-surface));
+    --kc-badge-fg: var(--color-error);
+
+    &::before {
+      clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    }
+  }
+
+  /* Info: a note about the item, not its state; hollow square. */
+  .kc-badge--info {
+    --kc-badge-bg: var(--color-wash);
+    --kc-badge-fg: var(--color-primary);
+
+    &::before {
+      border: 2px solid currentColor;
+      border-radius: 2px;
+      background: transparent;
     }
   }
 

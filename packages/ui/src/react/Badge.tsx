@@ -1,7 +1,16 @@
 import type { HTMLAttributes } from "react";
 
 export type BadgeVariant =
-  "draft" | "scheduled" | "published" | "missing" | "confirmed" | "pending" | "unsubscribed";
+  | "draft"
+  | "scheduled"
+  | "published"
+  | "missing"
+  | "confirmed"
+  | "pending"
+  | "unsubscribed"
+  | "info"
+  | "refunded"
+  | "disputed";
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   variant: BadgeVariant;
