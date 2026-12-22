@@ -1,0 +1,51 @@
+/* Admin Donations: filterable list and detail. */
+@layer components {
+  .kc-donations {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-inline-size: 0;
+  }
+  .kc-donations__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+  .kc-donations h1 {
+    margin: 0;
+    font-family: var(--font-title);
+    font-weight: 600;
+    font-size: clamp(1.75rem, 5vw, 2.375rem);
+    line-height: 1.1;
+  }
+  .kc-donations__total {
+    margin: 0;
+  }
+  .kc-donations__filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-3);
+  }
+  .kc-donations__filters > * {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+  .kc-donations__filters .kc-field {
+    flex: 1 1 11rem;
+    max-inline-size: 16rem;
+  }
+  .kc-donations__donor {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .kc-donations__email {
+    display: block;
+    color: var(--color-muted);
+    overflow-wrap: anywhere;
+  }
+}
