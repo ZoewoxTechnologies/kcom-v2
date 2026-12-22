@@ -63,6 +63,8 @@ describe("POST /donations/start", () => {
       email: "grace@example.org",
       amountKobo: 500_000,
       reference: json.reference,
+      metadata: { donationId: row!.id, fund: "partnership" },
+      callbackUrl: "http://site.test/give/thank-you",
     });
   });
 
@@ -124,6 +126,17 @@ describe("POST /donations/start", () => {
     expect(await errorCode(res)).toBe("verification_failed");
     expect(botCheck).toHaveBeenCalledWith({ token: "t", ip: "203.0.113.5" });
     expect(await db.select().from(donations)).toHaveLength(0);
+  });
+
+  it("warns and skips the rate limit when there is no client IP", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const res = await appWith().request("/donations/start", {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: "http://web.test" },
+      body: JSON.stringify(ok),
+    });
+    expect(res.status).toBe(201);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("no client IP"));
   });
 
   it("rate limits per IP", async () => {

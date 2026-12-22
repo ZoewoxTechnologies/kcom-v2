@@ -135,6 +135,7 @@ export function createApp(
         paystack: donations.paystack ?? paystackFromEnv(),
         trustedProxyHops,
         botCheck: donations.botCheck ?? contactBotCheck,
+        siteUrl: signup.webUrl ?? process.env.SITE_URL,
       }),
     )
     .route("/partnership", partnershipRoutes(db, trustedProxyHops, contactBotCheck, mailer))

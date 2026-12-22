@@ -47,11 +47,19 @@ export type DonationsOptions = {
   paystack?: PaystackClient;
   trustedProxyHops?: number;
   botCheck?: BotCheck;
+  /** Public web site URL (SITE_URL); the donor returns to `${siteUrl}/give/thank-you` after paying. */
+  siteUrl?: string;
 };
 
 export const donationRoutes = (
   db: CapsuleDb,
-  { enabled, paystack, trustedProxyHops = DEFAULT_TRUSTED_PROXY_HOPS, botCheck }: DonationsOptions,
+  {
+    enabled,
+    paystack,
+    trustedProxyHops = DEFAULT_TRUSTED_PROXY_HOPS,
+    botCheck,
+    siteUrl,
+  }: DonationsOptions,
 ) =>
   new Hono().post(
     "/start",
@@ -68,6 +76,8 @@ export const donationRoutes = (
         return c.json(fail("unavailable", "Online giving is not available right now."), 503);
       }
       const ip = requestClientIp(c, trustedProxyHops);
+      if (!ip)
+        console.warn("[donations] no client IP available; rate limit skipped for this request");
       if (ip && (await overLimit(db, `donations:${ip}`, DONATION_RATE_LIMIT))) {
         console.warn(`[donations] rate limit exceeded (ip: ${ip})`);
         return c.json(
@@ -98,7 +108,13 @@ export const donationRoutes = (
         .returning({ id: donations.id });
 
       try {
-        const tx = await paystack.initializeTransaction({ email, amountKobo, reference });
+        const tx = await paystack.initializeTransaction({
+          email,
+          amountKobo,
+          reference,
+          metadata: { donationId: row!.id, fund: "partnership" },
+          ...(siteUrl ? { callbackUrl: `${siteUrl.replace(/\/+$/, "")}/give/thank-you` } : {}),
+        });
         return c.json(
           {
             reference,
