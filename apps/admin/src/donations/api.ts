@@ -1,4 +1,5 @@
 import { apiJson } from "../api/client";
+import { capitalise } from "../lib/text";
 
 export type DonationStatus = "pending" | "paid" | "failed" | "abandoned" | "refunded" | "disputed";
 export type DonationKind = "one_off" | "recurring_first" | "recurring_renewal";
@@ -94,4 +95,4 @@ const LABELS: Record<string, string> = {
   partnership: "Partnership",
 };
 export const labelFor = (value: string) =>
-  LABELS[value] ?? value.replace(/[_-]+/g, " ").replace(/^./, (c) => c.toUpperCase());
+  LABELS[value] ?? capitalise(value.replace(/[_-]+/g, " "));

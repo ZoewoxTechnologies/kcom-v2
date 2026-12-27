@@ -6,9 +6,9 @@ import { ApiError } from "../api/client";
 import { formatNaira, getDonation, kindLabel, labelFor, type DonationRecord } from "./api";
 import { AnonymousBadge, DonationStatusBadge } from "./DonationBadges";
 
-const when = (iso: string | null) => (iso ? formatDate(iso, { time: true }) : null);
+const formatTimestamp = (iso: string | null) => (iso ? formatDate(iso, { time: true }) : null);
 
-const itemsFor = (d: DonationRecord): DescriptionItem[] => [
+const donationDetailItems = (d: DonationRecord): DescriptionItem[] => [
   { label: "Reference", value: d.reference },
   { label: "Status", value: <DonationStatusBadge status={d.status} /> },
   { label: "Amount", value: formatNaira(d.amountKobo) },
@@ -20,9 +20,9 @@ const itemsFor = (d: DonationRecord): DescriptionItem[] => [
   { label: "Email", value: <a href={`mailto:${d.donorEmail}`}>{d.donorEmail}</a> },
   { label: "Visibility", value: d.anonymous ? <AnonymousBadge /> : "Shown by name" },
   { label: "Note", value: d.note },
-  { label: "Created", value: when(d.createdAt) },
-  { label: "Paid", value: when(d.paidAt) },
-  { label: "Receipt sent", value: when(d.receiptSentAt) },
+  { label: "Created", value: formatTimestamp(d.createdAt) },
+  { label: "Paid", value: formatTimestamp(d.paidAt) },
+  { label: "Receipt sent", value: formatTimestamp(d.receiptSentAt) },
   { label: "Plan", value: d.planCode },
   { label: "Subscription", value: d.subscriptionCode },
   { label: "Customer", value: d.customerCode },
@@ -63,7 +63,7 @@ export function DonationDetailPage() {
       ) : donation === null ? (
         <SkeletonRows label="Loading donation" rows={6} />
       ) : (
-        <DescriptionList items={itemsFor(donation)} />
+        <DescriptionList items={donationDetailItems(donation)} />
       )}
     </section>
   );

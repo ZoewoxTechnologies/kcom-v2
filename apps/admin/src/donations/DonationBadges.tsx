@@ -1,8 +1,7 @@
 import { Badge } from "@kcom/ui";
 import type { BadgeVariant } from "@kcom/ui";
+import { capitalise } from "../lib/text";
 import type { DonationStatus } from "./api";
-
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Donation statuses drawn with the shared status badges; the label always names the status. */
 const variants: Record<DonationStatus, BadgeVariant> = {
@@ -15,7 +14,7 @@ const variants: Record<DonationStatus, BadgeVariant> = {
 };
 
 export const DonationStatusBadge = ({ status }: { status: DonationStatus }) => (
-  <Badge variant={variants[status]}>{cap(status)}</Badge>
+  <Badge variant={variants[status]}>{capitalise(status)}</Badge>
 );
 
 /** Marks a gift whose donor asked to be hidden from public display. */
