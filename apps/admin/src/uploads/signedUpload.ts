@@ -1,4 +1,4 @@
-import type { ImageContentType } from "@kcom/media";
+import type { ImageContentType, pdfUploadConfig } from "@kcom/media";
 
 const apiUrl = () => (import.meta.env.VITE_API_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
@@ -32,7 +32,7 @@ export async function signedUpload(
     credentials: "include",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
-      contentType: file.type as ImageContentType | "application/pdf",
+      contentType: file.type as ImageContentType | typeof pdfUploadConfig.contentType,
       size: file.size,
     }),
   });

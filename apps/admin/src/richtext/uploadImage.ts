@@ -2,10 +2,6 @@ import { imageUploadConfig } from "@kcom/media";
 import { signedUpload, UploadError } from "../uploads/signedUpload";
 import type { UploadedFile } from "../uploads/signedUpload";
 
-export { UploadError };
-
-export type UploadedImage = UploadedFile;
-
 /** Checks the file against the shared upload rules; returns an error message or null.
     Both messages state the whole rule. `noun` names the file in the size message, such as "Photo". */
 export function validateImageFile(file: File, noun = "Image"): string | null {
@@ -19,7 +15,7 @@ export function validateImageFile(file: File, noun = "Image"): string | null {
 export async function uploadImage(
   file: File,
   onProgress?: (fraction: number) => void,
-): Promise<UploadedImage> {
+): Promise<UploadedFile> {
   const invalid = validateImageFile(file);
   if (invalid) throw new UploadError(invalid);
   return signedUpload(file, onProgress);

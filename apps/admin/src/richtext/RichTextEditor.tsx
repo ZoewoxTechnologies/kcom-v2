@@ -7,7 +7,7 @@ import { isSafeHref } from "@kcom/content";
 import { richTextExtensions, toStoredDoc } from "./extensions";
 import { cleanPastedHtml } from "./cleanPaste";
 import { uploadImage as defaultUpload, validateImageFile } from "./uploadImage";
-import type { UploadedImage } from "./uploadImage";
+import type { UploadedFile } from "../uploads/signedUpload";
 import "./rich-text-editor.css";
 
 /** The stored rich-text document (see `@kcom/content`). */
@@ -32,7 +32,7 @@ export interface RichTextEditorProps {
   "aria-invalid"?: true;
   placeholder?: string;
   /** Uploads an image and resolves to its URL and size. Defaults to Cloudinary via the admin API. */
-  upload?: (file: File, onProgress: (fraction: number) => void) => Promise<UploadedImage>;
+  upload?: (file: File, onProgress: (fraction: number) => void) => Promise<UploadedFile>;
   disabled?: boolean;
 }
 
@@ -254,7 +254,7 @@ export function RichTextEditor({
 }: RichTextEditorProps) {
   const [uploads, setUploads] = useState<Record<number, Upload>>({});
   const [pending, setPending] = useState<
-    { key: number; image: UploadedImage; alt: string; name: string }[]
+    { key: number; image: UploadedFile; alt: string; name: string }[]
   >([]);
   const nextId = useRef(0);
   const fileInput = useRef<HTMLInputElement>(null);

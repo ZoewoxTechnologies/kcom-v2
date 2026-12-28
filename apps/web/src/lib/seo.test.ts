@@ -42,6 +42,7 @@ describe("sitemap", () => {
     series: [{ slug: "grace", lastDate: "2026-11-01" }],
     posts: [{ slug: "hello", date: "2026-10-01" }],
     events: [{ slug: "conf", startsAt: "2026-12-05T09:00:00Z" }],
+    books: [{ slug: "rock-of-ages" }],
   };
   it("lists every public URL once", () => {
     const paths = sitemapEntries(src).map((e) => e.path);
@@ -51,6 +52,7 @@ describe("sitemap", () => {
       "/series/grace",
       "/blog/hello",
       "/events/conf",
+      "/books/rock-of-ages",
     ])
       expect(paths).toContain(p);
     expect(new Set(paths).size).toBe(paths.length);

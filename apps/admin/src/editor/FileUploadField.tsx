@@ -1,6 +1,7 @@
-import { useId, useRef, useState } from "react";
+import { useId } from "react";
 import { Button, ExternalLink } from "@kcom/ui";
 import type { UploadedFile } from "../uploads/signedUpload";
+import { useFileUpload } from "./useFileUpload";
 
 export interface FileUploadFieldProps {
   label: string;
@@ -34,35 +35,16 @@ export function FileUploadField({
   optional,
 }: FileUploadFieldProps) {
   const id = useId();
-  const input = useRef<HTMLInputElement>(null);
-  const [progress, setProgress] = useState<number | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  const pick = async (file: File | undefined) => {
-    if (!file) return;
-    const invalid = validate(file);
-    if (invalid) return setError(invalid);
-    setError(null);
-    setProgress(0);
-    try {
-      const { src } = await upload(file, setProgress);
-      onChange(src);
-    } catch {
-      setError(`Couldn’t upload the ${noun}. Try again.`);
-    } finally {
-      setProgress(null);
-      if (input.current) input.current.value = "";
-    }
-  };
+  const { input, progress, error, pick } = useFileUpload({ upload, validate, onChange, noun });
 
   return (
-    <div className="kc-file-field">
+    <div className="kc-upload-field">
       <span className="kc-label" id={`${id}-label`}>
         {label}
         {optional && <span className="kc-field__marker"> (optional)</span>}
       </span>
       {value && <ExternalLink href={value}>View current {noun}</ExternalLink>}
-      <div className="kc-file-field__actions">
+      <div className="kc-upload-field__actions">
         <Button
           variant="secondary"
           disabled={disabled || progress !== null}
@@ -88,9 +70,9 @@ export function FileUploadField({
         aria-labelledby={`${id}-label`}
         onChange={(e) => void pick(e.target.files?.[0])}
       />
-      {help && !error && <span className="kc-file-field__help">{help}</span>}
+      {help && !error && <span className="kc-upload-field__help">{help}</span>}
       {error && (
-        <span className="kc-file-field__error" role="alert">
+        <span className="kc-upload-field__error" role="alert">
           {error}
         </span>
       )}

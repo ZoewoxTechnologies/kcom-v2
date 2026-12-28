@@ -6,8 +6,7 @@ import BookCover from "../components/BookCover.astro";
 import SegmentedLinks from "@kcom/ui/astro/SegmentedLinks.astro";
 import "@kcom/ui/segmented-control.css";
 import { data } from "../lib/data";
-import { featuredBook, hasKinds, kindFilters, parseKind } from "../lib/books";
-import { bookPath } from "../lib/book-page";
+import { bookMeta, bookPath, featuredBook, hasKinds, kindFilters, parseKind } from "../lib/books";
 
 const all = await data.listBooks();
 const kind = parseKind(Astro.url.searchParams.get("kind"));
@@ -86,9 +85,7 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
               <BookCover coverUrl={b.coverUrl} />
               <h3 class="book-title">{b.title}</h3>
             </a>
-            {(b.kind || b.publishedYear) && (
-              <span class="meta">{[b.kind, b.publishedYear].filter(Boolean).join(" · ")}</span>
-            )}
+            {bookMeta(b) && <span class="meta">{bookMeta(b)}</span>}
           </li>
         ))}
       </ul>

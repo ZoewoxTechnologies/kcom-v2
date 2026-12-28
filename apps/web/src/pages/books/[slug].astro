@@ -1,4 +1,5 @@
 ---
+import { ministryName } from "@kcom/brand";
 import PageBanner from "../../components/PageBanner.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import BookCover from "../../components/BookCover.astro";
@@ -6,16 +7,14 @@ import { data } from "../../lib/data";
 import { richTextToPlain } from "../../lib/data/client";
 import { richTextToHtml } from "../../lib/rich-text";
 import { truncate } from "../../lib/seo";
-import { bookButtons } from "../../lib/book-page";
+import { bookButtons, bookMeta } from "../../lib/books";
 
 const { slug } = Astro.params;
 const book = slug ? await data.bookBySlug(slug) : null;
 if (!book) return Astro.rewrite("/404");
 const html = book.descriptionDoc ? richTextToHtml(book.descriptionDoc) : "";
 const summary = book.descriptionDoc ? richTextToPlain(book.descriptionDoc) : book.description;
-const description = summary
-  ? truncate(summary)
-  : `${book.title}, from Kingdom Capstone Outreach Ministries.`;
+const description = summary ? truncate(summary) : `${book.title}, from ${ministryName}.`;
 const buttons = bookButtons(book);
 const hasActions = buttons.length > 0 || !!book.sampleUrl;
 Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
@@ -39,11 +38,9 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
       <BookCover coverUrl={book.coverUrl} />
     </div>
     <div class="text">
-      {(book.kind || book.publishedYear) && (
-        <span class="meta">{[book.kind, book.publishedYear].filter(Boolean).join(" · ")}</span>
-      )}
+      {bookMeta(book) && <span class="meta">{bookMeta(book)}</span>}
       {book.author && <span class="meta">{book.author}</span>}
-      {html && <div class="prose" set:html={html} />}
+      {html && <div class="prose rich-text" set:html={html} />}
       {hasActions && (
         <div class="actions">
           {buttons.map((btn) => (
@@ -90,31 +87,14 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
     font-size: 15px;
   }
   .prose {
-    display: flex;
-    flex-direction: column;
     gap: 1rem;
     max-inline-size: 42rem;
   }
-  .prose :global(p),
   .prose :global(h2),
   .prose :global(h3),
   .prose :global(h4) {
-    margin: 0;
-  }
-  .prose :global(h2),
-  .prose :global(h3),
-  .prose :global(h4) {
-    font-family: var(--font-title);
     font-weight: 600;
     line-height: 1.15;
-  }
-  .prose :global(ul),
-  .prose :global(ol) {
-    margin: 0;
-    padding-inline-start: 1.4rem;
-  }
-  .prose :global(a) {
-    color: var(--color-primary);
   }
   .actions {
     display: flex;

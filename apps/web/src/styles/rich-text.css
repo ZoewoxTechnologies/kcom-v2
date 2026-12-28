@@ -1,0 +1,30 @@
+/*
+ * The base for rich text rendered from the editor: capsule, blog and book bodies. Pages add their
+ * own look (size, quotes, headings) on top with scoped rules, which always win over these.
+ */
+.rich-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.rich-text p,
+.rich-text h2,
+.rich-text h3,
+.rich-text h4,
+.rich-text ul,
+.rich-text ol,
+.rich-text blockquote p {
+  margin: 0;
+}
+.rich-text h2,
+.rich-text h3,
+.rich-text h4 {
+  font-family: var(--font-title);
+}
+.rich-text ul,
+.rich-text ol {
+  padding-inline-start: 1.4rem;
+}
+.rich-text a {
+  color: var(--color-primary);
+}
