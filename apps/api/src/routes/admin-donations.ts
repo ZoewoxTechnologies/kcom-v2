@@ -2,8 +2,10 @@ import { Hono } from "hono";
 import { and, count, desc, eq, gte, ilike, lt, or, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { donationKinds, donations, donationStatuses, type CapsuleDb } from "@kcom/db";
+import { lagosDayRange } from "@kcom/content";
 import { idParam, pagination } from "../content/schemas.js";
 import { HttpError } from "../errors.js";
+import { likePattern } from "../like.js";
 import { requireCan, type AuthEnv } from "../require-permission.js";
 import { validate } from "../validate.js";
 
@@ -17,16 +19,9 @@ const listQuery = z.object({
   to: day.optional(),
 });
 
-/** Start of a Lagos calendar day (UTC+1, no daylight saving), as an instant. */
-const lagosDayStart = (iso: string, plusDays = 0) => {
-  const d = new Date(`${iso}T00:00:00+01:00`);
-  d.setUTCDate(d.getUTCDate() + plusDays);
-  return d;
-};
-
 /** Matches name, email or reference, treating % and _ in the search text literally. */
 const search = (q: string): SQL => {
-  const like = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
+  const like = likePattern(q);
   return or(
     ilike(donations.donorName, like),
     ilike(donations.donorEmail, like),
@@ -49,8 +44,8 @@ export function adminDonationRoutes(db: CapsuleDb) {
           q ? search(q) : undefined,
           status && eq(donations.status, status),
           kind && eq(donations.kind, kind),
-          from ? gte(donations.createdAt, lagosDayStart(from)) : undefined,
-          to ? lt(donations.createdAt, lagosDayStart(to, 1)) : undefined,
+          from ? gte(donations.createdAt, lagosDayRange(from)[0]) : undefined,
+          to ? lt(donations.createdAt, lagosDayRange(to)[1]) : undefined,
         );
         const [items, [totals]] = await Promise.all([
           db

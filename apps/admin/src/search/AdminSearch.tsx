@@ -3,9 +3,7 @@ import { useNavigate } from "react-router";
 import { AnimatePresence, motion } from "motion/react";
 import { Badge } from "@kcom/ui";
 import { kindLabel, resultPath, searchContent, type SearchResult } from "./api";
-import { SEARCH_DELAY_MS, useDebouncedValue } from "./useDebouncedValue";
-
-export { SEARCH_DELAY_MS };
+import { SEARCH_DELAY_MS, useDebouncedValue } from "../lib/useDebouncedValue";
 
 const statusLabel = { draft: "Draft", scheduled: "Scheduled", published: "Published" } as const;
 

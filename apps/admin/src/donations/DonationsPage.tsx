@@ -1,19 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { Banner, Button, DataTable, SkeletonRows, usePageSize } from "@kcom/ui";
-import { useDebouncedValue, SEARCH_DELAY_MS } from "../search/useDebouncedValue";
+import { SEARCH_DELAY_MS, useDebouncedValue } from "../lib/useDebouncedValue";
 import { formatNaira, listDonations, type DonationFilters, type DonationPage } from "./api";
 import { donationColumns } from "./donationColumns";
 import { DonationFilterBar } from "./DonationFilterBar";
 
-const NO_FILTERS: Omit<DonationFilters, "q"> = { status: "", kind: "", from: "", to: "" };
+const NO_FACETS: Omit<DonationFilters, "q"> = { status: "", kind: "", from: "", to: "" };
 
 /** Donation list: filter by status, kind and date, search by donor or reference, open one. */
 export function DonationsPage() {
   const navigate = useNavigate();
   const [searchText, setSearchText] = useState("");
   const query = useDebouncedValue(searchText.trim(), SEARCH_DELAY_MS);
-  const [facets, setFacets] = useState(NO_FILTERS);
+  const [facets, setFacets] = useState(NO_FACETS);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = usePageSize("donations");
   const [data, setData] = useState<DonationPage | null>(null);
@@ -45,7 +45,7 @@ export function DonationsPage() {
     return () => inFlight.current?.abort();
   }, [load]);
 
-  const changeFilters = (patch: Partial<typeof NO_FILTERS>) => {
+  const changeFilters = (patch: Partial<typeof NO_FACETS>) => {
     setFacets((f) => ({ ...f, ...patch }));
     setPage(1);
   };
@@ -69,7 +69,7 @@ export function DonationsPage() {
         active={active}
         onClear={() => {
           setSearchText("");
-          setFacets(NO_FILTERS);
+          setFacets(NO_FACETS);
           setPage(1);
         }}
       />

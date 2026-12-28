@@ -1,24 +1,30 @@
+import { donationKinds, donationStatuses } from "@kcom/db/donation-values";
+import type { DonationKind, DonationStatus } from "@kcom/db/donation-values";
 import { apiJson } from "../api/client";
 import { capitalise } from "../lib/text";
 
-export type DonationStatus = "pending" | "paid" | "failed" | "abandoned" | "refunded" | "disputed";
-export type DonationKind = "one_off" | "recurring_first" | "recurring_renewal";
+export type { DonationKind, DonationStatus };
 
-export const DONATION_STATUSES: DonationStatus[] = [
-  "paid",
-  "pending",
-  "failed",
-  "abandoned",
-  "refunded",
-  "disputed",
-];
-export const DONATION_KINDS: { value: DonationKind; label: string }[] = [
-  { value: "one_off", label: "One-time" },
-  { value: "recurring_first", label: "Recurring, first gift" },
-  { value: "recurring_renewal", label: "Recurring, renewal" },
-];
-export const kindLabel = (kind: DonationKind) =>
-  DONATION_KINDS.find((k) => k.value === kind)?.label ?? kind;
+/** Position of each status in the filter menu; the record type makes a new status a compile error here. */
+const STATUS_ORDER: Record<DonationStatus, number> = {
+  paid: 0,
+  pending: 1,
+  failed: 2,
+  abandoned: 3,
+  refunded: 4,
+  disputed: 5,
+};
+export const DONATION_STATUSES = [...donationStatuses].sort(
+  (a, b) => STATUS_ORDER[a] - STATUS_ORDER[b],
+);
+
+const KIND_LABELS: Record<DonationKind, string> = {
+  one_off: "One-time",
+  recurring_first: "Recurring, first gift",
+  recurring_renewal: "Recurring, renewal",
+};
+export const DONATION_KINDS = donationKinds.map((value) => ({ value, label: KIND_LABELS[value] }));
+export const kindLabel = (kind: DonationKind) => KIND_LABELS[kind];
 
 export interface DonationRow {
   id: string;
@@ -85,14 +91,17 @@ export const getDonation = (id: string, signal?: AbortSignal) =>
 export const formatNaira = (kobo: number) =>
   new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN" }).format(kobo / 100);
 
-/** Readable names for stored values such as channels and funds; anything unlisted is title-cased. */
-const LABELS: Record<string, string> = {
+const fromStored = (value: string) => capitalise(value.replace(/[_-]+/g, " "));
+
+const CHANNEL_LABELS: Record<string, string> = {
   bank_transfer: "Bank transfer",
   ussd: "USSD",
   qr: "QR code",
   mobile_money: "Mobile money",
   eft: "EFT",
-  partnership: "Partnership",
 };
-export const labelFor = (value: string) =>
-  LABELS[value] ?? capitalise(value.replace(/[_-]+/g, " "));
+/** Readable payment channel; a channel not listed is shown title-cased. */
+export const channelLabel = (channel: string) => CHANNEL_LABELS[channel] ?? fromStored(channel);
+
+/** Readable fund name. */
+export const fundLabel = (fund: string) => fromStored(fund);
