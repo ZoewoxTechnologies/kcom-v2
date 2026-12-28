@@ -14,6 +14,8 @@ import { redirectRoutes } from "./routes/redirects.js";
 import { pageRoutes } from "./routes/pages.js";
 import { contactRoutes, type BotCheck } from "./routes/contact.js";
 import { partnershipRoutes } from "./routes/partnership.js";
+import { donationRoutes } from "./routes/donations.js";
+import { paystackFromEnv, type PaystackClient } from "./paystack.js";
 import { settingsRoutes } from "./routes/settings.js";
 import { eventRoutes } from "./routes/events.js";
 import { seriesRoutes } from "./routes/series.js";
@@ -43,6 +45,11 @@ export type AppOptions = {
   trustedProxyHops?: number;
   /** Bot check for the public contact and partnership forms; unset accepts every submission. */
   contactBotCheck?: BotCheck;
+  /**
+   * Online giving. `enabled` defaults to DONATIONS_ENABLED === "true"; `paystack` to a client from
+   * PAYSTACK_SECRET_KEY. `botCheck` defaults to the contact form's.
+   */
+  donations?: { enabled?: boolean; paystack?: PaystackClient; botCheck?: BotCheck };
   /** Sends the site's email. Defaults to Resend when RESEND_API_KEY is set, else a no-op. */
   mailer?: Mailer;
   /** Public email signup. Secret and API URL default to the auth ones; webUrl to SITE_URL. */
@@ -67,6 +74,7 @@ export function createApp(
     cloudinary,
     trustedProxyHops,
     contactBotCheck,
+    donations = {},
     mailer = auth.mailer ?? mailerFromEnv(),
     signup = {},
   }: AppOptions = {},
@@ -107,6 +115,7 @@ export function createApp(
             c.req.path.startsWith("/users/")
           ? adminCors(c, next)
           : c.req.path === "/contact" ||
+              c.req.path === "/donations/start" ||
               c.req.path === "/partnership" ||
               c.req.path === "/subscribers"
             ? contactCors(c, next)
@@ -119,6 +128,16 @@ export function createApp(
     .route("/books", bookRoutes(db))
     .route("/capsules", capsuleRoutes(db))
     .route("/contact", contactRoutes(db, trustedProxyHops, contactBotCheck, mailer))
+    .route(
+      "/donations",
+      donationRoutes(db, {
+        enabled: donations.enabled ?? process.env.DONATIONS_ENABLED === "true",
+        paystack: donations.paystack ?? paystackFromEnv(),
+        trustedProxyHops,
+        botCheck: donations.botCheck ?? contactBotCheck,
+        siteUrl: signup.webUrl ?? process.env.SITE_URL,
+      }),
+    )
     .route("/partnership", partnershipRoutes(db, trustedProxyHops, contactBotCheck, mailer))
     .route(
       "/subscribers",
