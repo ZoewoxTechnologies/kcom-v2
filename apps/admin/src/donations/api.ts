@@ -24,6 +24,13 @@ const KIND_LABELS: Record<DonationKind, string> = {
   recurring_renewal: "Recurring, renewal",
 };
 export const DONATION_KINDS = donationKinds.map((value) => ({ value, label: KIND_LABELS[value] }));
+/** The status a filter menu value stands for, or "" for "all". Avoids casting the raw string. */
+export const asStatusFilter = (value: string): DonationFilters["status"] =>
+  DONATION_STATUSES.find((s) => s === value) ?? "";
+/** The kind a filter menu value stands for, or "" for "all". */
+export const asKindFilter = (value: string): DonationFilters["kind"] =>
+  donationKinds.find((k) => k === value) ?? "";
+
 export const kindLabel = (kind: DonationKind) => KIND_LABELS[kind];
 
 export interface DonationRow {

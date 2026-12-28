@@ -529,6 +529,7 @@ export const donations = pgTable(
   },
   (t) => [
     index("donations_status_created_at_idx").on(t.status, t.createdAt),
+    index("donations_created_at_idx").on(t.createdAt),
     index("donations_donor_email_idx").on(t.donorEmail),
     index("donations_subscription_code_idx").on(t.subscriptionCode),
     check(
