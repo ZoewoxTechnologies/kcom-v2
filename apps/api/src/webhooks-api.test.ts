@@ -145,10 +145,24 @@ describe("POST /webhooks/paystack", () => {
     expect((await row()).status).toBe("pending");
   });
 
-  it("does not mark paid when Paystack says the charge did not succeed", async () => {
+  it("does not mark paid when Paystack says the charge failed, and does not retry", async () => {
     verify.mockResolvedValue(verified({ status: "failed" }));
-    await deliver(appWith(), success());
+    expect((await deliver(appWith(), success())).status).toBe(200);
     expect((await row()).status).toBe("pending");
+    const [event] = await db.select().from(paystackEvents);
+    expect(event!.error).toMatch(/status failed/);
+    expect(event!.processedAt).not.toBeNull();
+  });
+
+  it("answers 500 while Paystack still reports pending, then marks paid on the retry", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    verify.mockResolvedValueOnce(verified({ status: "pending" })).mockResolvedValueOnce(verified());
+    const app = appWith();
+    expect((await deliver(app, success())).status).toBe(500);
+    expect((await row()).status).toBe("pending");
+    expect((await db.select().from(paystackEvents))[0]!.processedAt).toBeNull();
+    expect((await deliver(app, success())).status).toBe(200);
+    expect((await row()).status).toBe("paid");
   });
 
   it("records an unknown reference and answers 200", async () => {
@@ -202,6 +216,14 @@ describe("POST /webhooks/paystack", () => {
     expect((await row()).status).toBe("pending");
   });
 
+  it("tells id-less, reference-less events apart by their body", async () => {
+    const app = appWith();
+    await deliver(app, { event: "customeridentification.failed", data: { a: 1 } });
+    await deliver(app, { event: "customeridentification.failed", data: { a: 2 } });
+    await deliver(app, { event: "customeridentification.failed", data: { a: 2 } });
+    expect(await db.select().from(paystackEvents)).toHaveLength(2);
+  });
+
   it("stores events it does not act on", async () => {
     expect((await deliver(appWith(), { event: "transfer.success", data: { id: 1 } })).status).toBe(
       200,
@@ -225,6 +247,7 @@ describe("GET /donations/:reference", () => {
   it("returns only safe fields", async () => {
     const res = await get(appWith(), REF);
     expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).toBe("no-store");
     expect(await res.json()).toEqual({
       reference: REF,
       status: "pending",

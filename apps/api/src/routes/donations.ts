@@ -155,5 +155,6 @@ export const donationRoutes = (
         .from(donations)
         .where(eq(donations.reference, c.req.param("reference")));
       if (!row) throw new HttpError(404, "not_found", "We could not find that gift.");
+      c.header("Cache-Control", "no-store");
       return c.json(row);
     });

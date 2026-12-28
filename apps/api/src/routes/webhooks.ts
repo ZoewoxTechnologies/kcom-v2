@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { Hono } from "hono";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { donations, paystackEvents, type CapsuleDb } from "@kcom/db";
@@ -25,6 +26,9 @@ type PaystackEvent = {
 /** Statuses a successful charge may move forward from. */
 const PAYABLE = ["pending", "failed", "abandoned"] as const;
 
+/** Verify statuses that will not change; anything else (pending, ongoing, queued...) may still succeed. */
+const FINAL_FAILURE_STATUSES = ["failed", "abandoned", "reversed"];
+
 /** A problem with an event that retrying cannot fix: recorded on the event, answered 200. */
 class PermanentEventError extends Error {}
 
@@ -44,7 +48,9 @@ function parseEvent(raw: string): PaystackEvent {
   const type = typeof payload.event === "string" ? payload.event : "unknown";
   const reference = typeof data.reference === "string" ? data.reference : null;
   const id = typeof data.id === "string" || typeof data.id === "number" ? String(data.id) : "";
-  return { type, reference, dedupeKey: `${type}:${id || (reference ?? "")}`, payload };
+  // With neither an id nor a reference, the body itself tells deliveries apart.
+  const identity = id || reference || createHash("sha256").update(raw).digest("hex");
+  return { type, reference, dedupeKey: `${type}:${identity}`, payload };
 }
 
 /**
@@ -70,9 +76,11 @@ async function handleChargeSuccess(db: CapsuleDb, paystack: PaystackClient, refe
 
   // Never trust the webhook body for money: ask Paystack.
   const tx = await paystack.verifyTransaction(reference);
-  if (tx.status !== "success") {
+  if (FINAL_FAILURE_STATUSES.includes(tx.status)) {
     throw new PermanentEventError(`Paystack reports status ${tx.status}`);
   }
+  // Not final yet: fail loudly so the event stays unprocessed and Paystack retries it.
+  if (tx.status !== "success") throw new Error(`Paystack reports status ${tx.status}`);
   if (tx.amountKobo !== row.amountKobo || tx.currency !== row.currency) {
     throw new PermanentEventError(
       `amount mismatch: expected ${row.amountKobo} ${row.currency}, got ${tx.amountKobo} ${tx.currency}`,
