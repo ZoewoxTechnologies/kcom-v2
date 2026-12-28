@@ -16,6 +16,8 @@ export const MIN_DONATION_NAIRA = 1000;
 /** A sanity cap so a typo cannot start a nonsensical charge (₦100 million). */
 export const MAX_DONATION_NAIRA = 100_000_000;
 export const DONATION_RATE_LIMIT = { max: 10, windowMs: 60 * 60 * 1000 };
+/** The thank-you page polls the status, so this allows a poll every second or so. */
+export const DONATION_STATUS_RATE_LIMIT = { max: 120, windowMs: 60 * 1000 };
 
 const body = z.strictObject({
   /** Whole naira; converted to kobo here, never taken from the client in kobo. */
@@ -136,6 +138,10 @@ export const donationRoutes = (
     })
     /** Status of one gift for the thank-you page to poll. Only fields safe to show the donor. */
     .get("/:reference", async (c) => {
+      const ip = requestClientIp(c, trustedProxyHops);
+      if (ip && (await overLimit(db, `donation-status:${ip}`, DONATION_STATUS_RATE_LIMIT))) {
+        throw new HttpError(429, "rate_limited", "Too many requests. Please try again shortly.");
+      }
       await abandonStaleDonations(db);
       const [row] = await db
         .select({

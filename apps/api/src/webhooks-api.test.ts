@@ -188,6 +188,20 @@ describe("POST /webhooks/paystack", () => {
     expect((await row()).status).toBe("paid");
   });
 
+  it("abandons stale pending gifts while handling any event", async () => {
+    await db.insert(donations).values({
+      reference: "kcom_old",
+      amountKobo: 100_000,
+      donorName: "Old",
+      donorEmail: "old@example.org",
+      createdAt: new Date(Date.now() - 25 * 60 * 60 * 1000),
+    });
+    await deliver(appWith(), { event: "transfer.success", data: { id: 2 } });
+    const [old] = await db.select().from(donations).where(eq(donations.reference, "kcom_old"));
+    expect(old!.status).toBe("abandoned");
+    expect((await row()).status).toBe("pending");
+  });
+
   it("stores events it does not act on", async () => {
     expect((await deliver(appWith(), { event: "transfer.success", data: { id: 1 } })).status).toBe(
       200,
@@ -219,6 +233,17 @@ describe("GET /donations/:reference", () => {
       kind: "one_off",
       paidAt: null,
     });
+  });
+
+  it("rate limits polling per IP", async () => {
+    const app = appWith();
+    const poll = (ip: string) =>
+      app.request(`/donations/${REF}`, {
+        headers: { origin: "http://web.test", "x-forwarded-for": ip },
+      });
+    for (let i = 0; i < 120; i++) expect((await poll("203.0.113.7")).status).toBe(200);
+    expect((await poll("203.0.113.7")).status).toBe(429);
+    expect((await poll("203.0.113.8")).status).toBe(200);
   });
 
   it("is 404 for an unknown reference", async () => {
