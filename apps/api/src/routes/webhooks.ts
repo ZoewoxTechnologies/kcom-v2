@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { donations, paystackEvents, type CapsuleDb } from "@kcom/db";
 import { abandonStaleDonations } from "../donation-sweep.js";
@@ -22,6 +23,9 @@ type PaystackEvent = {
   dedupeKey: string;
   payload: Record<string, unknown>;
 };
+
+/** Paystack events are small JSON documents; anything bigger is refused unread. */
+const MAX_BODY_BYTES = 64 * 1024;
 
 /** Statuses a successful charge may move forward from. */
 const PAYABLE = ["pending", "failed", "abandoned"] as const;
@@ -141,18 +145,27 @@ async function processEvent(db: CapsuleDb, paystack: PaystackClient, event: Pays
 }
 
 export const webhookRoutes = (db: CapsuleDb, { enabled, paystack }: WebhookOptions) =>
-  new Hono().use(requireDonationsEnabled(enabled)).post("/paystack", async (c) => {
-    if (!paystack) {
-      console.error("[webhooks] Paystack webhook received but PAYSTACK_SECRET_KEY is not set");
-      throw new HttpError(503, "unavailable", "not configured");
-    }
-    // The signature covers the exact bytes Paystack sent, so check it before parsing anything.
-    const raw = await c.req.text();
-    if (!paystack.verifyWebhookSignature(raw, webhookSignatureFromHeaders(c.req.raw.headers))) {
-      throw new HttpError(401, "invalid_signature", "invalid signature");
-    }
-    const event = parseEvent(raw);
-    if (await recordEvent(db, event)) return c.json({ received: true, duplicate: true });
-    await processEvent(db, paystack, event);
-    return c.json({ received: true });
-  });
+  new Hono().use(requireDonationsEnabled(enabled)).post(
+    "/paystack",
+    bodyLimit({
+      maxSize: MAX_BODY_BYTES,
+      onError: () => {
+        throw new HttpError(413, "payload_too_large", "body too large");
+      },
+    }),
+    async (c) => {
+      if (!paystack) {
+        console.error("[webhooks] Paystack webhook received but PAYSTACK_SECRET_KEY is not set");
+        throw new HttpError(503, "unavailable", "not configured");
+      }
+      // The signature covers the exact bytes Paystack sent, so check it before parsing anything.
+      const raw = await c.req.text();
+      if (!paystack.verifyWebhookSignature(raw, webhookSignatureFromHeaders(c.req.raw.headers))) {
+        throw new HttpError(401, "invalid_signature", "invalid signature");
+      }
+      const event = parseEvent(raw);
+      if (await recordEvent(db, event)) return c.json({ received: true, duplicate: true });
+      await processEvent(db, paystack, event);
+      return c.json({ received: true });
+    },
+  );

@@ -12,7 +12,7 @@ import {
 } from "./paystack.js";
 
 const SECRET = "sk_test_secret";
-const REF = "kcom_abc";
+const REF = `kcom_${"a".repeat(32)}`;
 
 let db: Awaited<ReturnType<typeof createTestDb>>;
 let verify: ReturnType<typeof vi.fn>;
@@ -99,8 +99,19 @@ describe("POST /webhooks/paystack", () => {
     expect(verify).not.toHaveBeenCalled();
   });
 
+  it("refuses an oversized body with 413 and stores no event", async () => {
+    const big = JSON.stringify({
+      event: "charge.success",
+      data: { id: 1, pad: "x".repeat(70_000) },
+    });
+    const res = await deliver(appWith(), big);
+    expect(res.status).toBe(413);
+    expect(await db.select().from(paystackEvents)).toHaveLength(0);
+    expect(verify).not.toHaveBeenCalled();
+  });
+
   it("verifies the signature against the raw body, not re-serialized JSON", async () => {
-    const raw = '{ "event" :  "charge.success",\n "data": {"id": 987, "reference": "kcom_abc"} }';
+    const raw = `{ "event" :  "charge.success",\n "data": {"id": 987, "reference": "${REF}"} }`;
     expect((await deliver(appWith(), raw)).status).toBe(200);
     expect((await row()).status).toBe("paid");
   });
@@ -272,8 +283,20 @@ describe("GET /donations/:reference", () => {
     expect((await poll("203.0.113.8")).status).toBe(200);
   });
 
+  it("warns and skips the limit when there is no client IP", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect((await get(appWith(), REF)).status).toBe(200);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("no client IP"));
+  });
+
   it("is 404 for an unknown reference", async () => {
-    expect((await get(appWith(), "nope")).status).toBe(404);
+    expect((await get(appWith(), `kcom_${"b".repeat(32)}`)).status).toBe(404);
+  });
+
+  it("refuses a malformed reference with 400", async () => {
+    for (const bad of ["nope", "kcom_abc", `kcom_${"A".repeat(32)}`, `kcom_${"a".repeat(33)}`]) {
+      expect((await get(appWith(), bad)).status).toBe(400);
+    }
   });
 
   it("marks a pending gift older than 24 hours abandoned", async () => {
