@@ -66,7 +66,7 @@ const SERIES_TTL_MS = 5000;
 const toBook = (b: {
   slug: string;
   title: string;
-  description: unknown;
+  description: RichTextDoc | null;
   coverUrl: string | null;
   purchaseUrl: string | null;
   pdfUrl: string | null;
@@ -75,7 +75,7 @@ const toBook = (b: {
   slug: b.slug,
   title: b.title,
   description: richTextToPlain(b.description) || null,
-  descriptionDoc: (b.description as RichTextDoc | null) ?? null,
+  descriptionDoc: b.description,
   coverUrl: b.coverUrl,
   purchaseUrl: b.purchaseUrl,
   pdfUrl: b.pdfUrl,

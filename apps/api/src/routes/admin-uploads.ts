@@ -12,11 +12,11 @@ const { allowedTypes } = imageUploadConfig;
 /** Signing requests allowed per user per window. */
 const RATE_LIMIT = { max: 20, windowMs: 60_000 };
 
+/** What the browser may ask to upload: the image types and PDF. */
+const signableTypes = new Set<string>([...Object.keys(allowedTypes), pdfUploadConfig.contentType]);
+
 const signBody = z.strictObject({
-  contentType: z.enum([...Object.keys(allowedTypes), pdfUploadConfig.contentType] as unknown as [
-    string,
-    ...string[],
-  ]),
+  contentType: z.string().refine((t) => signableTypes.has(t), "unsupported content type"),
   size: z.number().int().positive(),
 });
 
