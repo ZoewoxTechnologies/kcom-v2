@@ -3,6 +3,8 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { donations, type CapsuleDb } from "@kcom/db";
 import { abandonStaleDonations } from "../donation-sweep.js";
+import { HttpError } from "../errors.js";
+import { requireDonationsEnabled } from "../require-donations-enabled.js";
 import { validate } from "../validate.js";
 import { DEFAULT_TRUSTED_PROXY_HOPS, requestClientIp } from "../client-ip.js";
 import { overLimit } from "../rate-limit.js";
@@ -39,8 +41,6 @@ const body = z.strictObject({
   botToken: z.string().max(4000).optional(),
 });
 
-const fail = (code: string, message: string) => ({ error: { code, message } });
-
 export type DonationsOptions = {
   /** Routes answer 404 unless true (DONATIONS_ENABLED). */
   enabled: boolean;
@@ -63,33 +63,33 @@ export const donationRoutes = (
   }: DonationsOptions,
 ) =>
   new Hono()
-    .use(async (c, next) =>
-      enabled ? next() : c.json(fail("not_found", "Online giving is not available."), 404),
-    )
+    .use(requireDonationsEnabled(enabled))
     .post("/start", validate("json", body), async (c) => {
       const { amountNaira, name, email, anonymous, frequency, botToken } = c.req.valid("json");
       if (frequency === "monthly") {
-        return c.json(fail("not_supported", "Monthly giving is not available yet."), 501);
+        throw new HttpError(501, "not_supported", "Monthly giving is not available yet.");
       }
       if (!paystack) {
         console.error("[donations] enabled but PAYSTACK_SECRET_KEY is not set");
-        return c.json(fail("unavailable", "Online giving is not available right now."), 503);
+        throw new HttpError(503, "unavailable", "Online giving is not available right now.");
       }
       const ip = requestClientIp(c, trustedProxyHops);
       if (!ip)
         console.warn("[donations] no client IP available; rate limit skipped for this request");
       if (ip && (await overLimit(db, `donations:${ip}`, DONATION_RATE_LIMIT))) {
         console.warn(`[donations] rate limit exceeded (ip: ${ip})`);
-        return c.json(
-          fail("rate_limited", "You have tried too many times. Please try again later."),
+        throw new HttpError(
           429,
+          "rate_limited",
+          "You have tried too many times. Please try again later.",
         );
       }
       if (botCheck && !(await botCheck({ token: botToken, ip }))) {
         console.warn("[donations] bot check failed");
-        return c.json(
-          fail("verification_failed", "We could not verify that you are human. Please try again."),
+        throw new HttpError(
           400,
+          "verification_failed",
+          "We could not verify that you are human. Please try again.",
         );
       }
 
@@ -127,9 +127,10 @@ export const donationRoutes = (
         if (!(err instanceof PaystackError)) throw err;
         console.error("[donations] Paystack initialize failed:", err.message);
         await db.update(donations).set({ status: "failed" }).where(eq(donations.id, row!.id));
-        return c.json(
-          fail("payment_unavailable", "We could not start your gift. Please try again."),
+        throw new HttpError(
           502,
+          "payment_unavailable",
+          "We could not start your gift. Please try again.",
         );
       }
     })
@@ -147,6 +148,6 @@ export const donationRoutes = (
         })
         .from(donations)
         .where(eq(donations.reference, c.req.param("reference")));
-      if (!row) return c.json(fail("not_found", "We could not find that gift."), 404);
+      if (!row) throw new HttpError(404, "not_found", "We could not find that gift.");
       return c.json(row);
     });

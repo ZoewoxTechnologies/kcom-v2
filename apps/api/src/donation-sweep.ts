@@ -1,4 +1,4 @@
-import { and, eq, lt, sql } from "drizzle-orm";
+import { and, eq, lt } from "drizzle-orm";
 import { donations, type CapsuleDb } from "@kcom/db";
 
 /** A gift still pending after this long is treated as abandoned. */
@@ -12,6 +12,6 @@ export async function abandonStaleDonations(db: CapsuleDb, now = new Date()): Pr
   const cutoff = new Date(now.getTime() - STALE_PENDING_MS);
   await db
     .update(donations)
-    .set({ status: "abandoned", updatedAt: sql`now()` })
+    .set({ status: "abandoned" })
     .where(and(eq(donations.status, "pending"), lt(donations.createdAt, cutoff)));
 }

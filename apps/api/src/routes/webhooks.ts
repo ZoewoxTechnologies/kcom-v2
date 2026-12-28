@@ -2,7 +2,9 @@ import { Hono } from "hono";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { donations, paystackEvents, type CapsuleDb } from "@kcom/db";
 import { abandonStaleDonations } from "../donation-sweep.js";
-import { PaystackError, webhookSignatureFromHeaders, type PaystackClient } from "../paystack.js";
+import { HttpError } from "../errors.js";
+import { webhookSignatureFromHeaders, type PaystackClient } from "../paystack.js";
+import { requireDonationsEnabled } from "../require-donations-enabled.js";
 
 export type WebhookOptions = {
   /** Routes answer 404 unless true (DONATIONS_ENABLED). */
@@ -11,29 +13,68 @@ export type WebhookOptions = {
   paystack?: PaystackClient;
 };
 
+/** The parts of a Paystack delivery we use. */
 type PaystackEvent = {
-  event?: unknown;
-  data?: { id?: unknown; reference?: unknown } | null;
+  type: string;
+  reference: string | null;
+  /** Identifies one delivery (event type plus Paystack's id), so a retry is ignored. */
+  dedupeKey: string;
+  payload: Record<string, unknown>;
 };
 
 /** Statuses a successful charge may move forward from. */
 const PAYABLE = ["pending", "failed", "abandoned"] as const;
 
+/** A problem with an event that retrying cannot fix: recorded on the event, answered 200. */
+class PermanentEventError extends Error {}
+
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 
-/** A permanent problem with an event: recorded on the event, not retried. */
-class Rejected extends Error {}
+/** Reads the delivery out of the raw body; 400 when it is not a JSON object. */
+function parseEvent(raw: string): PaystackEvent {
+  let payload: unknown;
+  try {
+    payload = JSON.parse(raw);
+  } catch {
+    throw new HttpError(400, "invalid_body", "invalid body");
+  }
+  if (!isRecord(payload)) throw new HttpError(400, "invalid_body", "invalid body");
+  const data = isRecord(payload.data) ? payload.data : {};
+  const type = typeof payload.event === "string" ? payload.event : "unknown";
+  const reference = typeof data.reference === "string" ? data.reference : null;
+  const id = typeof data.id === "string" || typeof data.id === "number" ? String(data.id) : "";
+  return { type, reference, dedupeKey: `${type}:${id || (reference ?? "")}`, payload };
+}
+
+/**
+ * Stores the delivery, ignoring a repeat. Returns true when it was already processed; an event
+ * that errored last time is stored already and processed again.
+ */
+async function recordEvent(db: CapsuleDb, event: PaystackEvent): Promise<boolean> {
+  const { dedupeKey, type, reference, payload } = event;
+  await db
+    .insert(paystackEvents)
+    .values({ dedupeKey, type, reference, payload })
+    .onConflictDoNothing({ target: paystackEvents.dedupeKey });
+  const [row] = await db
+    .select({ processedAt: paystackEvents.processedAt })
+    .from(paystackEvents)
+    .where(eq(paystackEvents.dedupeKey, dedupeKey));
+  return Boolean(row?.processedAt);
+}
 
 async function handleChargeSuccess(db: CapsuleDb, paystack: PaystackClient, reference: string) {
   const [row] = await db.select().from(donations).where(eq(donations.reference, reference));
-  if (!row) throw new Rejected(`no donation for reference ${reference}`);
+  if (!row) throw new PermanentEventError(`no donation for reference ${reference}`);
 
   // Never trust the webhook body for money: ask Paystack.
   const tx = await paystack.verifyTransaction(reference);
-  if (tx.status !== "success") throw new Rejected(`Paystack reports status ${tx.status}`);
+  if (tx.status !== "success") {
+    throw new PermanentEventError(`Paystack reports status ${tx.status}`);
+  }
   if (tx.amountKobo !== row.amountKobo || tx.currency !== row.currency) {
-    throw new Rejected(
+    throw new PermanentEventError(
       `amount mismatch: expected ${row.amountKobo} ${row.currency}, got ${tx.amountKobo} ${tx.currency}`,
     );
   }
@@ -46,7 +87,6 @@ async function handleChargeSuccess(db: CapsuleDb, paystack: PaystackClient, refe
       feeKobo: tx.feeKobo,
       channel: tx.channel || null,
       customerCode: tx.customerCode,
-      updatedAt: sql`now()`,
     })
     .where(and(eq(donations.id, row.id), inArray(donations.status, PAYABLE)));
 }
@@ -54,77 +94,53 @@ async function handleChargeSuccess(db: CapsuleDb, paystack: PaystackClient, refe
 async function handleChargeFailed(db: CapsuleDb, reference: string) {
   await db
     .update(donations)
-    .set({ status: "failed", updatedAt: sql`now()` })
+    .set({ status: "failed" })
     .where(and(eq(donations.reference, reference), eq(donations.status, "pending")));
 }
 
+/**
+ * Applies the event, then marks it processed. A permanent problem is kept on the event; a
+ * transient one (Paystack or the database down) is kept and rethrown so Paystack retries.
+ */
+async function processEvent(db: CapsuleDb, paystack: PaystackClient, event: PaystackEvent) {
+  const { type, reference, dedupeKey } = event;
+  let error: string | null = null;
+  try {
+    if (type === "charge.success" && reference) {
+      await handleChargeSuccess(db, paystack, reference);
+    } else if (type === "charge.failed" && reference) {
+      await handleChargeFailed(db, reference);
+    }
+    await abandonStaleDonations(db);
+  } catch (err) {
+    if (!(err instanceof PermanentEventError)) {
+      await db
+        .update(paystackEvents)
+        .set({ error: err instanceof Error ? err.message : String(err) })
+        .where(eq(paystackEvents.dedupeKey, dedupeKey));
+      throw err;
+    }
+    error = err.message;
+  }
+  await db
+    .update(paystackEvents)
+    .set({ processedAt: sql`now()`, error })
+    .where(eq(paystackEvents.dedupeKey, dedupeKey));
+}
+
 export const webhookRoutes = (db: CapsuleDb, { enabled, paystack }: WebhookOptions) =>
-  new Hono().post("/paystack", async (c) => {
-    if (!enabled) return c.json({ error: { code: "not_found", message: "Not found." } }, 404);
+  new Hono().use(requireDonationsEnabled(enabled)).post("/paystack", async (c) => {
     if (!paystack) {
       console.error("[webhooks] Paystack webhook received but PAYSTACK_SECRET_KEY is not set");
-      return c.json({ error: { code: "unavailable", message: "Not configured." } }, 503);
+      throw new HttpError(503, "unavailable", "not configured");
     }
-
-    // The signature covers the exact bytes Paystack sent, so read the text before any parsing.
+    // The signature covers the exact bytes Paystack sent, so check it before parsing anything.
     const raw = await c.req.text();
     if (!paystack.verifyWebhookSignature(raw, webhookSignatureFromHeaders(c.req.raw.headers))) {
-      return c.json({ error: { code: "invalid_signature", message: "Invalid signature." } }, 401);
+      throw new HttpError(401, "invalid_signature", "invalid signature");
     }
-
-    let payload: PaystackEvent;
-    try {
-      const parsed: unknown = JSON.parse(raw);
-      if (!isRecord(parsed)) throw new Error("not an object");
-      payload = parsed;
-    } catch {
-      return c.json({ error: { code: "invalid_body", message: "Invalid body." } }, 400);
-    }
-    const type = typeof payload.event === "string" ? payload.event : "unknown";
-    const reference = typeof payload.data?.reference === "string" ? payload.data.reference : null;
-    const eventId =
-      typeof payload.data?.id === "string" || typeof payload.data?.id === "number"
-        ? String(payload.data.id)
-        : (reference ?? "");
-    const dedupeKey = `${type}:${eventId}`;
-
-    await db
-      .insert(paystackEvents)
-      .values({ dedupeKey, type, reference, payload: payload as Record<string, unknown> })
-      .onConflictDoNothing({ target: paystackEvents.dedupeKey });
-    const [event] = await db
-      .select()
-      .from(paystackEvents)
-      .where(eq(paystackEvents.dedupeKey, dedupeKey));
-    // A retry of an event we already handled; one that errored last time is processed again.
-    if (event?.processedAt) return c.json({ received: true, duplicate: true });
-
-    let error: string | null = null;
-    try {
-      if (type === "charge.success" && reference) {
-        await handleChargeSuccess(db, paystack, reference);
-      } else if (type === "charge.failed" && reference) {
-        await handleChargeFailed(db, reference);
-      }
-      await abandonStaleDonations(db);
-    } catch (err) {
-      if (err instanceof Rejected) {
-        error = err.message;
-      } else {
-        // Transient (Paystack down, database error): record it and let Paystack retry.
-        const message =
-          err instanceof PaystackError || err instanceof Error ? err.message : "error";
-        console.error("[webhooks] Paystack event failed:", message);
-        await db
-          .update(paystackEvents)
-          .set({ error: message })
-          .where(eq(paystackEvents.dedupeKey, dedupeKey));
-        return c.json({ error: { code: "processing_failed", message: "Try again." } }, 500);
-      }
-    }
-    await db
-      .update(paystackEvents)
-      .set({ processedAt: sql`now()`, error })
-      .where(eq(paystackEvents.dedupeKey, dedupeKey));
+    const event = parseEvent(raw);
+    if (await recordEvent(db, event)) return c.json({ received: true, duplicate: true });
+    await processEvent(db, paystack, event);
     return c.json({ received: true });
   });
