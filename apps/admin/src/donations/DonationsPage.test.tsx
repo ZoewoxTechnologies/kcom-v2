@@ -95,4 +95,23 @@ describe("Donations", () => {
     expect(screen.getByText("Card")).toBeInTheDocument();
     expect(screen.getByText("Partnership")).toBeInTheDocument();
   });
+
+  it("offers Try again when a donation fails to load", async () => {
+    let calls = 0;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        calls += 1;
+        const failing = calls === 1;
+        return new Response(JSON.stringify(failing ? { error: "boom" } : detail), {
+          status: failing ? 500 : 200,
+          headers: { "content-type": "application/json" },
+        });
+      }),
+    );
+    renderAt("/donations/2");
+    expect(await screen.findByText("Could not load this donation.")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByText("grace@example.org")).toBeInTheDocument();
+  });
 });

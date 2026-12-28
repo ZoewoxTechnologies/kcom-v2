@@ -9,7 +9,7 @@ import { likePattern } from "../like.js";
 import { requireCan, type AuthEnv } from "../require-permission.js";
 import { validate } from "../validate.js";
 
-const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "must be YYYY-MM-DD");
+const day = z.iso.date();
 const listQuery = z.object({
   ...pagination(25),
   q: z.string().trim().max(100).optional(),

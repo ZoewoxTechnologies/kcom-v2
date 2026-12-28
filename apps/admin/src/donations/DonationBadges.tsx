@@ -1,7 +1,7 @@
 import { Badge } from "@kcom/ui";
 import type { BadgeVariant } from "@kcom/ui";
+import type { DonationStatus } from "@kcom/db/donation-values";
 import { capitalise } from "../lib/text";
-import type { DonationStatus } from "./api";
 
 /** Donation statuses drawn with the shared status badges; the label always names the status. */
 const variants: Record<DonationStatus, BadgeVariant> = {

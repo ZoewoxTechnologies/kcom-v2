@@ -117,6 +117,26 @@ describe("admin donations", () => {
     expect((await list("?status=pending")).paidKobo).toBe(0);
     expect((await call("?status=nope", admin)).status).toBe(400);
     expect((await call("?from=yesterday", admin)).status).toBe(400);
+    expect((await call("?from=2026-99-99", admin)).status).toBe(400);
+    expect((await call("?to=2026-02-31", admin)).status).toBe(400);
+  });
+
+  it("cuts days at Lagos midnight, not UTC midnight", async () => {
+    // 22:59Z is 23:59 on 14 Jan in Lagos; 23:00Z is already 00:00 on 15 Jan.
+    for (const [reference, at] of [
+      ["ref-late", "2026-01-14T22:59:00Z"],
+      ["ref-early", "2026-01-14T23:00:00Z"],
+    ] as const) {
+      await db.insert(donations).values({
+        reference,
+        amountKobo: 100_000,
+        donorName: "Night Giver",
+        donorEmail: "night@example.org",
+        createdAt: new Date(at),
+      });
+    }
+    expect(refs(await list("?q=night&to=2026-01-14"))).toEqual(["ref-late"]);
+    expect(refs(await list("?q=night&from=2026-01-15"))).toEqual(["ref-early"]);
   });
 
   it("searches name, email and reference, matching % and _ literally", async () => {

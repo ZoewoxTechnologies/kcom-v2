@@ -1,12 +1,8 @@
 import { Button, SelectField, TextField } from "@kcom/ui";
+import { donationStatuses } from "@kcom/db/donation-values";
 import { capitalise } from "../lib/text";
-import {
-  asKindFilter,
-  asStatusFilter,
-  DONATION_KINDS,
-  DONATION_STATUSES,
-  type DonationFilters,
-} from "./api";
+import type { DonationFilters } from "./api";
+import { asKindFilter, asStatusFilter, KIND_OPTIONS } from "./filterOptions";
 
 interface Props {
   searchText: string;
@@ -44,7 +40,7 @@ export function DonationFilterBar({
         onChange={(e) => onChange({ status: asStatusFilter(e.target.value) })}
       >
         <option value="">All statuses</option>
-        {DONATION_STATUSES.map((s) => (
+        {donationStatuses.map((s) => (
           <option key={s} value={s}>
             {capitalise(s)}
           </option>
@@ -57,7 +53,7 @@ export function DonationFilterBar({
         onChange={(e) => onChange({ kind: asKindFilter(e.target.value) })}
       >
         <option value="">All kinds</option>
-        {DONATION_KINDS.map((k) => (
+        {KIND_OPTIONS.map((k) => (
           <option key={k.value} value={k.value}>
             {k.label}
           </option>

@@ -1,17 +1,11 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
-import { Banner, ButtonLink, DescriptionList, formatDate, SkeletonRows } from "@kcom/ui";
+import { Banner, Button, ButtonLink, DescriptionList, formatDate, SkeletonRows } from "@kcom/ui";
 import type { DescriptionItem } from "@kcom/ui";
 import { ApiError } from "../api/client";
-import {
-  formatNaira,
-  getDonation,
-  channelLabel,
-  fundLabel,
-  kindLabel,
-  type DonationRecord,
-} from "./api";
+import { getDonation, type DonationRecord } from "./api";
 import { AnonymousBadge, DonationStatusBadge } from "./DonationBadges";
+import { channelLabel, formatNaira, fundLabel, KIND_LABELS } from "./format";
 
 const formatTimestamp = (iso: string | null) => (iso ? formatDate(iso, { time: true }) : null);
 
@@ -20,7 +14,7 @@ const donationDetailItems = (d: DonationRecord): DescriptionItem[] => [
   { label: "Status", value: <DonationStatusBadge status={d.status} /> },
   { label: "Amount", value: formatNaira(d.amountKobo) },
   { label: "Paystack fee", value: d.feeKobo == null ? null : formatNaira(d.feeKobo) },
-  { label: "Kind", value: kindLabel(d.kind) },
+  { label: "Kind", value: KIND_LABELS[d.kind] },
   { label: "Channel", value: d.channel && channelLabel(d.channel) },
   { label: "Fund", value: fundLabel(d.fund) },
   { label: "Donor", value: d.donorName },
@@ -41,6 +35,7 @@ export function DonationDetailPage() {
   const { id = "" } = useParams();
   const [donation, setDonation] = useState<DonationRecord | null>(null);
   const [error, setError] = useState<"missing" | "failed" | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -53,7 +48,7 @@ export function DonationDetailPage() {
       );
     });
     return () => controller.abort();
-  }, [id]);
+  }, [id, attempt]);
 
   return (
     <section className="kc-donations">
@@ -64,7 +59,16 @@ export function DonationDetailPage() {
         </ButtonLink>
       </header>
       {error ? (
-        <Banner variant="danger">
+        <Banner
+          variant="danger"
+          action={
+            error === "failed" ? (
+              <Button variant="tertiary" onClick={() => setAttempt((n) => n + 1)}>
+                Try again
+              </Button>
+            ) : undefined
+          }
+        >
           {error === "missing" ? "This donation doesn’t exist." : "Could not load this donation."}
         </Banner>
       ) : donation === null ? (

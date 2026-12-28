@@ -2,9 +2,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { Banner, Button, DataTable, SkeletonRows, usePageSize } from "@kcom/ui";
 import { SEARCH_DELAY_MS, useDebouncedValue } from "../lib/useDebouncedValue";
-import { formatNaira, listDonations, type DonationFilters, type DonationPage } from "./api";
+import { listDonations, type DonationFilters, type DonationPage } from "./api";
 import { donationColumns } from "./donationColumns";
 import { DonationFilterBar } from "./DonationFilterBar";
+import { formatNaira } from "./format";
 
 const NO_FACETS: Omit<DonationFilters, "q"> = { status: "", kind: "", from: "", to: "" };
 
