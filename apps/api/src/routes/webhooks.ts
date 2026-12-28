@@ -26,8 +26,12 @@ type PaystackEvent = {
 /** Statuses a successful charge may move forward from. */
 const PAYABLE = ["pending", "failed", "abandoned"] as const;
 
-/** Verify statuses that will not change; anything else (pending, ongoing, queued...) may still succeed. */
-const FINAL_FAILURE_STATUSES = ["failed", "abandoned", "reversed"];
+/**
+ * Verify statuses that will not change. Anything else may still become success, including
+ * abandoned (the customer has not completed the transaction yet), pending, ongoing, processing
+ * and queued.
+ */
+const FINAL_FAILURE_STATUSES = ["failed", "reversed"];
 
 /** A problem with an event that retrying cannot fix: recorded on the event, answered 200. */
 class PermanentEventError extends Error {}

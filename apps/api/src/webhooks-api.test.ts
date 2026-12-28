@@ -154,16 +154,19 @@ describe("POST /webhooks/paystack", () => {
     expect(event!.processedAt).not.toBeNull();
   });
 
-  it("answers 500 while Paystack still reports pending, then marks paid on the retry", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    verify.mockResolvedValueOnce(verified({ status: "pending" })).mockResolvedValueOnce(verified());
-    const app = appWith();
-    expect((await deliver(app, success())).status).toBe(500);
-    expect((await row()).status).toBe("pending");
-    expect((await db.select().from(paystackEvents))[0]!.processedAt).toBeNull();
-    expect((await deliver(app, success())).status).toBe(200);
-    expect((await row()).status).toBe("paid");
-  });
+  it.each(["pending", "abandoned"])(
+    "answers 500 while Paystack still reports %s, then marks paid on the retry",
+    async (status) => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      verify.mockResolvedValueOnce(verified({ status })).mockResolvedValueOnce(verified());
+      const app = appWith();
+      expect((await deliver(app, success())).status).toBe(500);
+      expect((await row()).status).toBe("pending");
+      expect((await db.select().from(paystackEvents))[0]!.processedAt).toBeNull();
+      expect((await deliver(app, success())).status).toBe(200);
+      expect((await row()).status).toBe("paid");
+    },
+  );
 
   it("records an unknown reference and answers 200", async () => {
     const res = await deliver(appWith(), {
