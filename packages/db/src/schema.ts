@@ -250,6 +250,7 @@ export const siteSettings = pgTable(
     copyrightText: text("copyright_text"),
     footerTagline: text("footer_tagline"),
     postalAddress: text("postal_address"),
+    registrationNumber: text("registration_number"),
     facebookUrl: text("facebook_url"),
     youtubeUrl: text("youtube_url"),
     instagramUrl: text("instagram_url"),

@@ -23,6 +23,7 @@ describe("contact page card", () => {
       email: "hi@kcom.org",
       phone: "+2348058009879",
       address: "1 Main St",
+      registrationNumber: null,
       social: [
         { label: "Facebook", href: "https://facebook.com/kcom" },
         { label: "YouTube", href: "https://youtube.com/@kcom" },
@@ -39,7 +40,13 @@ describe("contact page card", () => {
   });
 
   it("hides empty fields", async () => {
-    details = { email: null, phone: null, address: "1 Main St", social: [] };
+    details = {
+      email: null,
+      phone: null,
+      address: "1 Main St",
+      registrationNumber: null,
+      social: [],
+    };
     const card = await render();
     expect(card).toContain("1 Main St");
     expect(card).not.toContain("Email");
@@ -47,7 +54,7 @@ describe("contact page card", () => {
   });
 
   it("hides the whole card when everything is empty", async () => {
-    details = { email: null, phone: null, address: null, social: [] };
+    details = { email: null, phone: null, address: null, registrationNumber: null, social: [] };
     expect(await render()).toBeNull();
     details = null;
     expect(await render()).toBeNull();

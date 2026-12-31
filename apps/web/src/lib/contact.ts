@@ -14,12 +14,16 @@ export function contactRows(d: ContactDetails | null): Row[] {
   const email = d?.email?.trim();
   const phone = d?.phone?.trim();
   const address = d?.address?.trim();
+  const registrationNumber = d?.registrationNumber?.trim();
   return [
     ...(email ? [{ label: "Email", value: email, href: `mailto:${email}` }] : []),
     ...(phone
       ? [{ label: "Phone / WhatsApp", value: formatPhone(phone), href: phoneHref(phone) }]
       : []),
     ...(address ? [{ label: "Address", value: address }] : []),
+    ...(registrationNumber
+      ? [{ label: "CAC registration number", value: registrationNumber }]
+      : []),
   ];
 }
 

@@ -17,21 +17,29 @@ describe("contact", () => {
         email: "hi@kcom.org",
         phone: "+2348058009879",
         address: "1 Main St",
+        registrationNumber: "0000000",
         social: [],
       }),
     ).toEqual([
       { label: "Email", value: "hi@kcom.org", href: "mailto:hi@kcom.org" },
       { label: "Phone / WhatsApp", value: "+234 805 800 9879", href: "tel:+2348058009879" },
       { label: "Address", value: "1 Main St" },
+      { label: "CAC registration number", value: "0000000" },
     ]);
   });
   it("hides empty fields, and every row when all are empty", () => {
     expect(
-      contactRows({ email: " ", phone: "+2348058009879", address: null, social: [] }).map(
-        (r) => r.label,
-      ),
+      contactRows({
+        email: " ",
+        phone: "+2348058009879",
+        address: null,
+        registrationNumber: " ",
+        social: [],
+      }).map((r) => r.label),
     ).toEqual(["Phone / WhatsApp"]);
-    expect(contactRows({ email: " ", phone: null, address: null, social: [] })).toEqual([]);
+    expect(
+      contactRows({ email: " ", phone: null, address: null, registrationNumber: " ", social: [] }),
+    ).toEqual([]);
     expect(contactRows(null)).toEqual([]);
   });
   it("accepts a complete message", () => expect(validateContact(ok)).toEqual({}));
