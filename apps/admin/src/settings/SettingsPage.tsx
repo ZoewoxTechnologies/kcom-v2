@@ -30,6 +30,7 @@ const FORMS: Record<GroupName, { title: string; fields: readonly FieldSpec[] }> 
       { key: "email", label: "Email", type: "email" },
       { key: "phone", label: "Phone", type: "tel" },
       { key: "address", label: "Postal address", type: "textarea" },
+      { key: "registrationNumber", label: "CAC registration number" },
     ],
   },
   social: {

@@ -1,5 +1,5 @@
 {
-  "id": "fee2b105-5fa7-461a-a2b6-458b10568f4d",
+  "id": "5b447a67-8312-4d3d-b7ac-a98bfd5ff852",
   "prevId": "c49cac8e-dbff-4f83-8176-07e5fc8c2c1e",
   "version": "7",
   "dialect": "postgresql",
@@ -1032,21 +1032,6 @@
           "method": "btree",
           "with": {}
         },
-        "donations_created_at_idx": {
-          "name": "donations_created_at_idx",
-          "columns": [
-            {
-              "expression": "created_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "donations_donor_email_idx": {
           "name": "donations_donor_email_idx",
           "columns": [
@@ -2039,6 +2024,12 @@
         },
         "postal_address": {
           "name": "postal_address",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "registration_number": {
+          "name": "registration_number",
           "type": "text",
           "primaryKey": false,
           "notNull": false

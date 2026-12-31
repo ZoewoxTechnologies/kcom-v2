@@ -48,6 +48,14 @@ const year = new Date().getFullYear();
         ·
       </span>
       <a href="/privacy">Privacy policy</a>
+      {contact?.registrationNumber && (
+        <>
+          <span class="dot" aria-hidden="true">
+            ·
+          </span>
+          <span>Registration number: {contact.registrationNumber}</span>
+        </>
+      )}
     </span>
     <span class="social">
       <span class="links">
