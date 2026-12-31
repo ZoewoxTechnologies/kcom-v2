@@ -24,7 +24,7 @@ describe("contact", () => {
       { label: "Email", value: "hi@kcom.org", href: "mailto:hi@kcom.org" },
       { label: "Phone / WhatsApp", value: "+234 805 800 9879", href: "tel:+2348058009879" },
       { label: "Address", value: "1 Main St" },
-      { label: "CAC registration number", value: "0000000" },
+      { label: "Registration number", value: "0000000" },
     ]);
   });
   it("hides empty fields, and every row when all are empty", () => {

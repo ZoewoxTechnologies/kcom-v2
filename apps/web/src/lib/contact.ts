@@ -21,9 +21,7 @@ export function contactRows(d: ContactDetails | null): Row[] {
       ? [{ label: "Phone / WhatsApp", value: formatPhone(phone), href: phoneHref(phone) }]
       : []),
     ...(address ? [{ label: "Address", value: address }] : []),
-    ...(registrationNumber
-      ? [{ label: "CAC registration number", value: registrationNumber }]
-      : []),
+    ...(registrationNumber ? [{ label: "Registration number", value: registrationNumber }] : []),
   ];
 }
 
