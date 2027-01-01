@@ -1,8 +1,10 @@
-name: activity-archive
+name: admin-activity-log-archive
 
 # Keeps the admin activity log small: archives each month once it is 6 months old, then deletes
 # months older than 12 months, but only when their archive file exists. Archives go to the same
 # bucket as the nightly backup, under activity/. See docs/backups.md.
+# The file keeps its old name on purpose: the workflow is switched off in GitHub, and a renamed file
+# would count as a new workflow and start switched on.
 on:
   schedule:
     - cron: "30 3 1 * *"
@@ -12,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: activity-archive
+  group: admin-activity-log-archive
   cancel-in-progress: false
 
 jobs:
@@ -37,7 +39,7 @@ jobs:
             [ -n "${!v}" ] || missing="$missing $v"
           done
           if [ -n "$missing" ]; then
-            echo "::error::Activity archive is not configured. Missing:$missing"
+            echo "::error::Admin activity log archive is not configured. Missing:$missing"
             exit 1
           fi
 
