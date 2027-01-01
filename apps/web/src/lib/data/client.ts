@@ -314,13 +314,19 @@ export function createApiSource(
       if (!res.ok) throw new Error(`API /settings responded ${res.status}`);
       // The route's inferred type drops the grouped settings, so the shape is stated here.
       const { contact, social } = (await res.json()) as {
-        contact?: { email?: string | null; phone?: string | null; address?: string | null };
+        contact?: {
+          email?: string | null;
+          phone?: string | null;
+          address?: string | null;
+          registrationNumber?: string | null;
+        };
         social?: { facebook?: string | null; youtube?: string | null };
       };
       return {
         email: contact?.email ?? null,
         phone: contact?.phone ?? null,
         address: contact?.address ?? null,
+        registrationNumber: contact?.registrationNumber ?? null,
         social: [
           { label: "Facebook", href: social?.facebook },
           { label: "YouTube", href: social?.youtube },

@@ -180,8 +180,22 @@
     {
       "idx": 25,
       "version": "7",
-      "when": 1798005936673,
-      "tag": "0025_books_pdf_url",
+      "when": 1798689226619,
+      "tag": "0025_registration_number",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1798734243951,
+      "tag": "0026_donations_created_at_idx",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1798814261666,
+      "tag": "0027_books_pdf_url",
       "breakpoints": true
     }
   ]

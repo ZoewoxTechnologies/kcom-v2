@@ -1,4 +1,5 @@
 import type { Context } from "hono";
+import { HTTPException } from "hono/http-exception";
 import * as Sentry from "@sentry/node";
 
 /** The single JSON shape every error response uses. */
@@ -8,7 +9,7 @@ export type ApiError = {
 
 export class HttpError extends Error {
   constructor(
-    readonly status: 400 | 401 | 403 | 404 | 409 | 422 | 429 | 500 | 502 | 503,
+    readonly status: 400 | 401 | 403 | 404 | 409 | 413 | 422 | 429 | 500 | 501 | 502 | 503,
     readonly code: string,
     message: string,
     readonly details?: unknown,
@@ -28,9 +29,15 @@ export function notFoundHandler(c: Context) {
 
 export function errorHandler(err: Error, c: Context) {
   c.header("Cache-Control", "no-store");
-  // 503 is a deliberate, non-reported "not available" (e.g. missing config).
-  if (err instanceof HttpError && (err.status < 500 || err.status === 503)) {
+  // 501, 502 and 503 are deliberate, non-reported answers (not built yet, upstream refused,
+  // missing config); the route logs anything worth knowing.
+  if (err instanceof HttpError && err.status !== 500) {
     return c.json(errorBody(err.code, err.message, err.details), err.status);
+  }
+  // Hono's own client-error answers (malformed JSON, an unusable Content-Type from `validator`)
+  // are the caller's fault: answer in the API's error shape, without paging Sentry.
+  if (err instanceof HTTPException && err.status < 500) {
+    return c.json(errorBody("invalid_request", err.message), err.status);
   }
   Sentry.captureException(err);
   console.error("unhandled error:", err);

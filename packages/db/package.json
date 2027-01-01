@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./contact-topics": "./src/contact-topics.ts",
+    "./donation-values": "./src/donation-values.ts",
     "./test-db": "./src/test-db.ts",
     "./seed-data": "./src/seed-data.ts"
   },
@@ -25,7 +26,7 @@
     "pg": "^8.13.1"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.3",
+    "@electric-sql/pglite": "^0.6.4",
     "@kcom/config": "workspace:*",
     "@types/node": "^26.6.12",
     "@types/pg": "^8.11.10",

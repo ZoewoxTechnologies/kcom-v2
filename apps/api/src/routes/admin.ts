@@ -13,6 +13,7 @@ import { adminEventRoutes } from "./events.js";
 import { adminSearchRoutes } from "./admin-search.js";
 import { adminSeriesRoutes } from "./series.js";
 import { adminSubscriberRoutes } from "./admin-subscribers.js";
+import { adminDonationRoutes } from "./admin-donations.js";
 import { adminContactRoutes } from "./admin-contact.js";
 import { adminUploadRoutes } from "./admin-uploads.js";
 import { adminProfilePhotoRoutes } from "./admin-profile-photo.js";
@@ -40,6 +41,7 @@ export function adminRoutes(
     .route("/search", adminSearchRoutes(db))
     .route("/series", adminSeriesRoutes(db))
     .route("/subscribers", adminSubscriberRoutes(db))
+    .route("/donations", adminDonationRoutes(db))
     .route("/pages", adminPageRoutes(db))
     .route("/homepage", adminHomepageRoutes(db))
     .route("/settings", adminSettingsRoutes(db))

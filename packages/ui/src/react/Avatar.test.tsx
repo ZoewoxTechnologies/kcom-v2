@@ -29,4 +29,11 @@ describe("Badge and Tag", () => {
     expect(html).toContain("<a ");
     expect(html).toContain("kc-tag");
   });
+
+  it("adds the badge-size class only to a small tag", () => {
+    expect(renderToStaticMarkup(<Tag size="sm">Small</Tag>)).toBe(
+      '<span class="kc-tag kc-tag--sm">Small</span>',
+    );
+    expect(renderToStaticMarkup(<Tag>Default</Tag>)).toBe('<span class="kc-tag">Default</span>');
+  });
 });

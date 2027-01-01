@@ -1,7 +1,12 @@
 import { apiJson } from "../api/client";
 
 export interface SettingsGroups {
-  contact: { email: string | null; phone: string | null; address: string | null };
+  contact: {
+    email: string | null;
+    phone: string | null;
+    address: string | null;
+    registrationNumber: string | null;
+  };
   social: {
     facebook: string | null;
     youtube: string | null;

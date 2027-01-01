@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
-import { AdminSearch, SEARCH_DELAY_MS } from "./AdminSearch";
+import { SEARCH_DELAY_MS } from "../lib/useDebouncedValue";
+import { AdminSearch } from "./AdminSearch";
 
 const items = [
   { kind: "capsule", id: "c1", title: "Grace for today", status: "published" },

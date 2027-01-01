@@ -85,6 +85,21 @@ describe("POST /contact", () => {
     expect(await db.select().from(contactMessages)).toHaveLength(0);
   });
 
+  it.each([
+    ["malformed JSON", "application/json", "{bad"],
+    ["a Content-Type that is not JSON", "text/plain", JSON.stringify(ok)],
+    ["two Content-Type values", "application/json, text/plain", JSON.stringify(ok)],
+  ])("answers 400, not 500, for %s", async (_name, contentType, body) => {
+    const res = await app.request("/contact", {
+      method: "POST",
+      headers: { "content-type": contentType, origin: "http://web.test" },
+      body,
+    });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ error: { code: "invalid_request" } });
+    expect(await db.select().from(contactMessages)).toHaveLength(0);
+  });
+
   it("stores the message and returns 201 with its id", async () => {
     const res = await post({ ...ok, name: "  Grace  ", keepPrivate: true });
     expect(res.status).toBe(201);

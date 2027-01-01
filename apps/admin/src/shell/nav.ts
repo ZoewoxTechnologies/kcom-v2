@@ -17,6 +17,7 @@ export const navItems: readonly NavItem[] = [
   { label: "Books", path: "/books", permission: "content:read" },
   { label: "Inbox", path: "/inbox", permission: "inbox:read" },
   { label: "Subscribers", path: "/subscribers", permission: "content:read" },
+  { label: "Donations", path: "/donations", permission: "users:manage" },
   { label: "Users", path: "/users", permission: "users:manage" },
   { label: "Settings", path: "/settings", permission: "users:manage" },
 ];

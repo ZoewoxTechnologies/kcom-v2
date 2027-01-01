@@ -1,5 +1,5 @@
 {
-  "id": "0675b8a9-68df-4232-81d7-17c8e8a713c6",
+  "id": "5b447a67-8312-4d3d-b7ac-a98bfd5ff852",
   "prevId": "c49cac8e-dbff-4f83-8176-07e5fc8c2c1e",
   "version": "7",
   "dialect": "postgresql",
@@ -454,12 +454,6 @@
         },
         "purchase_url": {
           "name": "purchase_url",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "pdf_url": {
-          "name": "pdf_url",
           "type": "text",
           "primaryKey": false,
           "notNull": false
@@ -2030,6 +2024,12 @@
         },
         "postal_address": {
           "name": "postal_address",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "registration_number": {
+          "name": "registration_number",
           "type": "text",
           "primaryKey": false,
           "notNull": false

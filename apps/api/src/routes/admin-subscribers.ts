@@ -19,6 +19,7 @@ import { lagosMonth, lagosMonthRange } from "@kcom/content";
 import { subscribers, type CapsuleDb } from "@kcom/db";
 import { logActivity } from "../activity.js";
 import { pagination } from "../content/schemas.js";
+import { likePattern } from "../like.js";
 import { requireCan, type AuthEnv } from "../require-permission.js";
 import { validate } from "../validate.js";
 
@@ -43,7 +44,7 @@ const plural = (n: number) => `${n} subscriber${n === 1 ? "" : "s"}`;
 
 /** Matches name or email, treating % and _ in the search text literally. */
 const search = (q: string): SQL => {
-  const like = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
+  const like = likePattern(q);
   return or(ilike(subscribers.name, like), ilike(subscribers.email, like))!;
 };
 
