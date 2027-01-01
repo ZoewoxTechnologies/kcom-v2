@@ -22,11 +22,11 @@ import { ApiError } from "../api/client";
 import { capsuleEditPath, deleteCapsule, restoreCapsule, useCapsules } from "./api";
 import type { CapsuleStatus, CapsuleSummary } from "./api";
 import { lagosDay } from "./days";
+import { capitalise } from "../lib/text";
 
 const STATUSES: CapsuleStatus[] = ["draft", "scheduled", "published"];
 const DELETED = "deleted";
 const noun = (n: number) => `${n} capsule${n === 1 ? "" : "s"}`;
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 type Row = CapsuleSummary & { day: string; seriesTitle: string };
 
@@ -166,7 +166,7 @@ function CapsulesList() {
       key: "status",
       header: "Status",
       sortable: true,
-      render: (r) => <Badge variant={r.status}>{cap(r.status)}</Badge>,
+      render: (r) => <Badge variant={r.status}>{capitalise(r.status)}</Badge>,
     },
     { key: "day", header: "Date (WAT)", sortable: true, hideOnPhone: true },
   ];
@@ -191,7 +191,7 @@ function CapsulesList() {
           <option value="">All statuses</option>
           {STATUSES.map((s) => (
             <option key={s} value={s}>
-              {cap(s)}
+              {capitalise(s)}
             </option>
           ))}
           {canWrite && <option value={DELETED}>Deleted</option>}

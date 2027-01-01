@@ -29,9 +29,9 @@ import {
   type SubscriberStatus,
   unsubscribeSubscribers,
 } from "./api";
+import { capitalise } from "../lib/text";
+import { SEARCH_DELAY_MS, useDebouncedValue } from "../lib/useDebouncedValue";
 
-const SEARCH_DELAY_MS = 300;
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const fmt = (n: number) => n.toLocaleString("en");
 
 /** "14 Nov 2026", in the viewer's zone. */
@@ -76,7 +76,7 @@ export function SubscribersPage() {
   const canExport = !!user && can(user.role, "subscribers:export");
   const canManage = !!user && can(user.role, "subscribers:manage");
   const [input, setInput] = useState("");
-  const [q, setQ] = useState("");
+  const q = useDebouncedValue(input, SEARCH_DELAY_MS);
   const [status, setStatus] = useState<StatusFilter>("all");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = usePageSize("subscribers");
@@ -93,15 +93,13 @@ export function SubscribersPage() {
   const [actionError, setActionError] = useState<string | null>(null);
   const latest = useRef<AbortController | null>(null);
 
-  // Typing searches after a short pause; there is no submit button.
-  useEffect(() => {
-    if (input === q) return;
-    const t = setTimeout(() => {
-      setQ(input);
-      setPage(1);
-    }, SEARCH_DELAY_MS);
-    return () => clearTimeout(t);
-  }, [input, q]);
+  // A new search starts again from the first page. Reset while rendering, not in an effect, so
+  // the new search is never requested with the old page.
+  const [pagedQuery, setPagedQuery] = useState(q);
+  if (pagedQuery !== q) {
+    setPagedQuery(q);
+    setPage(1);
+  }
 
   const filters = { q, status: status === "all" ? ("" as const) : status };
   const load = useCallback(async () => {
@@ -182,7 +180,7 @@ export function SubscribersPage() {
     n == null ? name : `${name} ${fmt(n)}`;
   const options = [
     { value: "all", label: label("All", all) },
-    ...STATUSES.map((s) => ({ value: s, label: label(cap(s), counts?.[s]) })),
+    ...STATUSES.map((s) => ({ value: s, label: label(capitalise(s), counts?.[s]) })),
   ] as const;
 
   const columns: DataTableColumn<SubscriberRecord>[] = [
@@ -216,7 +214,7 @@ export function SubscribersPage() {
       header: "Status",
       sortable: true,
       width: "9rem",
-      render: (s) => <Badge variant={s.status}>{cap(s.status)}</Badge>,
+      render: (s) => <Badge variant={s.status}>{capitalise(s.status)}</Badge>,
     },
   ];
 

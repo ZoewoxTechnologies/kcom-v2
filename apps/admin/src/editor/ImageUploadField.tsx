@@ -1,6 +1,7 @@
 import { useId } from "react";
 import { Button } from "@kcom/ui";
-import { uploadImage as defaultUpload, validateImageFile } from "../richtext/uploadImage";
+import { uploadImage as defaultUpload } from "../richtext/uploadImage";
+import { validateImageFile } from "../uploads/validateImageFile";
 import type { UploadedFile } from "../uploads/signedUpload";
 import { useFileUpload } from "./useFileUpload";
 

@@ -6,7 +6,8 @@ import type { Editor } from "@tiptap/react";
 import { isSafeHref } from "@kcom/content";
 import { richTextExtensions, toStoredDoc } from "./extensions";
 import { cleanPastedHtml } from "./cleanPaste";
-import { uploadImage as defaultUpload, validateImageFile } from "./uploadImage";
+import { uploadImage as defaultUpload } from "./uploadImage";
+import { validateImageFile } from "../uploads/validateImageFile";
 import type { UploadedFile } from "../uploads/signedUpload";
 import "./rich-text-editor.css";
 

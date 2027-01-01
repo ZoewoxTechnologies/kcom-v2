@@ -17,8 +17,7 @@ import { useUnreadCount } from "../inbox/unread";
 import { AdminSearch } from "../search/AdminSearch";
 import { navFor, navItemFor } from "./nav";
 import { ministryName } from "@kcom/brand";
-
-const capitalise = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
+import { capitalise } from "../lib/text";
 
 /** Side menu, top bar and content outlet for every signed-in page. */
 export function Shell() {

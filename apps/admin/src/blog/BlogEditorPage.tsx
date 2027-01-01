@@ -27,6 +27,7 @@ import {
   type PostRecord,
   type PostStatus,
 } from "./api";
+import { capitalise } from "../lib/text";
 
 interface Form {
   title: string;
@@ -37,8 +38,6 @@ interface Form {
   heroImageUrl: string | null;
   body: RichTextDoc;
 }
-
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -208,7 +207,7 @@ function PostEditor({ initial }: { initial: PostRecord | null }) {
         onClose={() => navigate("/blog")}
         headerActions={
           <>
-            {saved && <Badge variant={saved.status}>{cap(saved.status)}</Badge>}
+            {saved && <Badge variant={saved.status}>{capitalise(saved.status)}</Badge>}
             {saved && !locked && (
               <IconButton
                 label="Delete post"

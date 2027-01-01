@@ -14,9 +14,9 @@ import type { DataTableColumn, DataTableSort } from "@kcom/ui";
 import { can } from "@kcom/permissions";
 import { useAuth } from "../auth/AuthProvider";
 import { listPosts, postEditPath, type PostRecord, type PostStatus } from "./api";
+import { capitalise } from "../lib/text";
 
 const STATUSES: PostStatus[] = ["draft", "scheduled", "published"];
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** "6 Dec 2026" from a YYYY-MM-DD date. */
 export const formatPostDate = (date: string) =>
@@ -74,7 +74,7 @@ export function BlogPage() {
       header: "Status",
       sortable: true,
       width: "8rem",
-      render: (p) => <Badge variant={p.status}>{cap(p.status)}</Badge>,
+      render: (p) => <Badge variant={p.status}>{capitalise(p.status)}</Badge>,
     },
     {
       key: "date",
@@ -115,7 +115,7 @@ export function BlogPage() {
           <option value="">All statuses</option>
           {STATUSES.map((s) => (
             <option key={s} value={s}>
-              {cap(s)}
+              {capitalise(s)}
             </option>
           ))}
         </SelectField>

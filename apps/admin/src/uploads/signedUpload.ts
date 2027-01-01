@@ -1,6 +1,4 @@
-import type { ImageContentType, pdfUploadConfig } from "@kcom/media";
-
-const apiUrl = () => (import.meta.env.VITE_API_URL ?? "http://localhost:3000").replace(/\/$/, "");
+import { apiFetch } from "../api/client";
 
 interface SignResponse {
   uploadUrl: string;
@@ -27,14 +25,9 @@ export async function signedUpload(
   file: File,
   onProgress?: (fraction: number) => void,
 ): Promise<UploadedFile> {
-  const signRes = await fetch(`${apiUrl()}/admin/uploads/sign`, {
+  const signRes = await apiFetch("/admin/uploads/sign", {
     method: "POST",
-    credentials: "include",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({
-      contentType: file.type as ImageContentType | typeof pdfUploadConfig.contentType,
-      size: file.size,
-    }),
+    body: JSON.stringify({ contentType: file.type, size: file.size }),
   });
   if (!signRes.ok) {
     throw new UploadError(
