@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { Button, ExternalLink } from "@kcom/ui";
+import { Button, ButtonLink } from "@kcom/ui";
 import type { UploadedFile } from "../uploads/signedUpload";
 import { useFileUpload } from "./useFileUpload";
 
@@ -43,7 +43,11 @@ export function FileUploadField({
         {label}
         {optional && <span className="kc-field__marker"> (optional)</span>}
       </span>
-      {value && <ExternalLink href={value}>View current {noun}</ExternalLink>}
+      {value && (
+        <ButtonLink external variant="tertiary" className="kc-upload-field__current" href={value}>
+          View current {noun}
+        </ButtonLink>
+      )}
       <div className="kc-upload-field__actions">
         <Button
           variant="secondary"

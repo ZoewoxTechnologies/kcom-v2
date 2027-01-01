@@ -63,6 +63,10 @@
     overflow: hidden;
     clip-path: inset(50%);
   }
+  /* The link to the current file is text, so it keeps its own width instead of stretching. */
+  .kc-upload-field__current {
+    align-self: flex-start;
+  }
   .kc-upload-field__preview {
     inline-size: 100%;
     object-fit: cover;

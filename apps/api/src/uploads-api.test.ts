@@ -108,6 +108,7 @@ describe("admin uploads", () => {
     expect(body.maxBytes).toBe(pdfUploadConfig.maxBytes);
     expect(body.params.upload_preset).toBe("kcom_docs");
     expect(body.params.public_id).toMatch(/^[0-9a-f-]{36}\.pdf$/);
+    expect(body.params.folder).toBe("projects/kcom/documents");
     expect(
       (await sign({ contentType: "application/pdf", size: pdfUploadConfig.maxBytes + 1 })).status,
     ).toBe(422);
@@ -140,7 +141,9 @@ describe("admin uploads", () => {
     const body = (await res.json()) as { signature: string; params: Record<string, unknown> };
     expect(body.params).not.toHaveProperty("upload_preset");
     const expected = createHash("sha1")
-      .update(`context=${body.params.context}&timestamp=1700000000secret456`)
+      .update(
+        `context=${body.params.context}&folder=projects/kcom/images&timestamp=1700000000secret456`,
+      )
       .digest("hex");
     expect(body.signature).toBe(expected);
   });
@@ -156,11 +159,15 @@ describe("admin uploads", () => {
       uploadUrl: "https://api.cloudinary.com/v1_1/demo/image/upload",
       apiKey: "key123",
       maxBytes: imageUploadConfig.maxBytes,
-      params: { upload_preset: "kcom_signed", timestamp: 1_700_000_000 },
+      params: {
+        upload_preset: "kcom_signed",
+        folder: "projects/kcom/images",
+        timestamp: 1_700_000_000,
+      },
     });
     const expected = createHash("sha1")
       .update(
-        `context=${body.params.context}&timestamp=1700000000&upload_preset=kcom_signedsecret456`,
+        `context=${body.params.context}&folder=projects/kcom/images&timestamp=1700000000&upload_preset=kcom_signedsecret456`,
       )
       .digest("hex");
     expect(body.signature).toBe(expected);

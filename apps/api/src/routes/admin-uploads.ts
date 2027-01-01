@@ -15,6 +15,15 @@ const RATE_LIMIT = { max: 20, windowMs: 60_000 };
 /** What the browser may ask to upload: the image types and PDF. */
 const signableTypes = new Set<string>([...Object.keys(allowedTypes), pdfUploadConfig.contentType]);
 
+/**
+ * Where uploads go in the shared Cloudinary account. Signed, so the folder does not depend on how a preset
+ * is set up in the dashboard: a signed `folder` replaces the preset's own folder rather than adding to it.
+ */
+const UPLOAD_FOLDERS = {
+  image: "projects/kcom/images",
+  pdf: "projects/kcom/documents",
+} as const;
+
 const signBody = z.strictObject({
   contentType: z.string().refine((t) => signableTypes.has(t), "unsupported content type"),
   size: z.number().int().positive(),
@@ -25,9 +34,9 @@ const signBody = z.strictObject({
  * straight to Cloudinary, so image bytes never pass through this API. The
  * Cloudinary upload response carries `secure_url`, `width` and `height`.
  *
- * The signed `upload_preset` (created in Cloudinary, signed mode) is what
- * enforces folder, allowed formats and maximum file size; the browser cannot
- * change them. The declared type and size are also checked here for fast
+ * The signed `folder` keeps files under this project's folders in the shared account. The signed
+ * `upload_preset` (created in Cloudinary, signed mode) enforces allowed formats and maximum file size;
+ * the browser cannot change any of them. The declared type and size are also checked here for fast
  * feedback. `context` records which user uploaded the asset.
  */
 export function adminUploadRoutes(cloudinary: CloudinaryConfig | undefined) {
@@ -69,6 +78,7 @@ export function adminUploadRoutes(cloudinary: CloudinaryConfig | undefined) {
       const params = {
         context: `uploaded_by=${c.var.user.id}`,
         timestamp: Math.floor(now / 1000),
+        folder: isPdf ? UPLOAD_FOLDERS.pdf : UPLOAD_FOLDERS.image,
         // A random name ending in .pdf, so the stored URL can be checked and the file downloads as a PDF.
         ...(isPdf ? { public_id: `${randomUUID()}.pdf` } : {}),
         ...(preset ? { upload_preset: preset } : {}),
