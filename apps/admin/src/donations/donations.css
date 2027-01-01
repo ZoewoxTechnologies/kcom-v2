@@ -63,16 +63,10 @@
   /* A long address is cut with an ellipsis; the full address is in its title. */
   .kc-donations__email {
     display: block;
-    max-inline-size: min(16rem, 30vw);
+    max-inline-size: min(16rem, 29vw);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--color-muted);
-  }
-  /* Leaves room for the amount and the widest status badge, so the table fits its card. */
-  @media (max-width: 47.99rem) {
-    .kc-donations__email {
-      max-inline-size: 24vw;
-    }
   }
 }
