@@ -113,7 +113,7 @@ importers:
     dependencies:
       '@hono/node-server':
         specifier: ^2.1.13
-        version: 2.1.13(hono@4.13.23)
+        version: 2.1.13(hono@5.0.6)
       '@kcom/brand':
         specifier: workspace:*
         version: link:../../packages/brand
@@ -139,8 +139,8 @@ importers:
         specifier: ^0.45.4
         version: 0.45.4(@electric-sql/pglite@0.6.4)(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(gel@2.2.1)(kysely@0.29.10)(pg@8.23.1)
       hono:
-        specifier: ^4.13.23
-        version: 4.13.23
+        specifier: ^5.0.6
+        version: 5.0.6
       resend:
         specifier: ^6.51.2
         version: 6.51.2
@@ -209,8 +209,8 @@ importers:
         specifier: ^7.5.3
         version: 7.5.3(@types/node@26.6.12)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1)
       hono:
-        specifier: ^4.13.23
-        version: 4.13.23
+        specifier: ^5.0.6
+        version: 5.0.6
       libphonenumber-js:
         specifier: ^1.13.19
         version: 1.13.19
@@ -3883,9 +3883,9 @@ packages:
     resolution: {integrity: sha512-Ox1pJVrDCyGHMG9CFg1tmrRUMRPRsAWYc/PinY0XzJU4K7y7vjNoLKIQ7BR5UJMCxNN8EM1MNDmHWA/B3aZUuw==}
     engines: {node: '>=6'}
 
-  hono@4.13.23:
-    resolution: {integrity: sha512-OS90dj7dcsftEEWCOef8jRbnHE5lbrOq0hNRqjSyPsOnaGZvvfof1KS05hQNb4kUOCfDq1mG3PmHoX37DMnHQg==}
-    engines: {node: '>=16.9.0'}
+  hono@5.0.6:
+    resolution: {integrity: sha512-1mYlei4WmYX7vg/+hN1Ok4MLmC2U6quQBOG4xBfwVIuAzmfWMckdF8N7oNqRNZrsGLF7iuhMvvxt660gf/C5SQ==}
+    engines: {node: '>=22.12.0'}
 
   hookified@1.15.1:
     resolution: {integrity: sha512-MvG/clsADq1GPM2KGo2nyfaWVyn9naPiXrqIe4jYjXNZQt238kWyOGrsyc/DmRAQ+Re6yeo6yX/yoNCG5KAEVg==}
@@ -4725,8 +4725,8 @@ packages:
     resolution: {integrity: sha512-7++dFhtcx3353uBaq8DDR4NuxBetBzC7ZQOhmTQInHEd6bSrXdiEyzCvG07Z44UYdLShWUyXt5M/yhz8ekcb1A==}
     engines: {node: '>=8'}
 
-  shell-quote@1.12.0:
-    resolution: {integrity: sha512-PcByqNyT/38F2kDNi006HAMRJaULuBzq/FOsw3qdZvX/GA9W/jamDaRskgHjubHiftXK5sIFxLNkvrXUwcof6Q==}
+  shell-quote@1.12.1:
+    resolution: {integrity: sha512-sQ6hnTp4V2/qmAV5HniaAkzIuAO6BmdVkf4V98XJEXNP8PMDf5OLyPBGyia3cXuL24QSD3moZ36UFV3FgUyPZA==}
     engines: {node: '>= 0.4'}
 
   shiki@4.8.2:
@@ -6074,9 +6074,9 @@ snapshots:
     dependencies:
       '@hapi/hoek': 11.0.7
 
-  '@hono/node-server@2.1.13(hono@4.13.23)':
+  '@hono/node-server@2.1.13(hono@5.0.6)':
     dependencies:
-      hono: 4.13.23
+      hono: 5.0.6
 
   '@humanfs/core@0.19.2':
     dependencies:
@@ -8209,7 +8209,7 @@ snapshots:
       debug: 4.4.3
       env-paths: 3.0.0
       semver: 7.8.6
-      shell-quote: 1.12.0
+      shell-quote: 1.12.1
       which: 4.0.0
     transitivePeerDependencies:
       - supports-color
@@ -8313,7 +8313,7 @@ snapshots:
 
   hex-rgb@4.3.0: {}
 
-  hono@4.13.23: {}
+  hono@5.0.6: {}
 
   hookified@1.15.1: {}
 
@@ -9221,7 +9221,7 @@ snapshots:
 
   shebang-regex@3.0.0: {}
 
-  shell-quote@1.12.0:
+  shell-quote@1.12.1:
     optional: true
 
   shiki@4.8.2:

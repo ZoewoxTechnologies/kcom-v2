@@ -25,7 +25,7 @@
     "@resvg/resvg-js": "^2.6.2",
     "@sentry/astro": "^11.29.0",
     "astro": "^7.5.3",
-    "hono": "^4.13.23",
+    "hono": "^5.0.6",
     "libphonenumber-js": "^1.13.19",
     "posthog-js": "^1.467.13",
     "satori": "^0.67.1"

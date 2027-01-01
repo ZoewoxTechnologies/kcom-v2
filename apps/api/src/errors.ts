@@ -1,4 +1,5 @@
 import type { Context } from "hono";
+import { HTTPException } from "hono/http-exception";
 import * as Sentry from "@sentry/node";
 
 /** The single JSON shape every error response uses. */
@@ -32,6 +33,11 @@ export function errorHandler(err: Error, c: Context) {
   // missing config); the route logs anything worth knowing.
   if (err instanceof HttpError && err.status !== 500) {
     return c.json(errorBody(err.code, err.message, err.details), err.status);
+  }
+  // Hono's own client-error answers (malformed JSON, an unusable Content-Type from `validator`)
+  // are the caller's fault: answer in the API's error shape, without paging Sentry.
+  if (err instanceof HTTPException && err.status < 500) {
+    return c.json(errorBody("invalid_request", err.message), err.status);
   }
   Sentry.captureException(err);
   console.error("unhandled error:", err);
