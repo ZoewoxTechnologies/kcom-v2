@@ -5,6 +5,7 @@
     flex-direction: column;
     gap: var(--space-5);
     min-inline-size: 0;
+    container-type: inline-size;
   }
   .kc-dash__head {
     display: flex;
@@ -20,15 +21,23 @@
     font-size: clamp(1.75rem, 5vw, 2.375rem);
     line-height: 1.1;
   }
+  /* Tiles share each row and stretch to fill it, however many there are. */
   .kc-dash__stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: var(--space-4);
+
+    & > * {
+      box-sizing: border-box;
+      flex: 1 1 12rem;
+    }
   }
-  /* The heads-up sits under the tiles, across the whole row. */
-  .kc-dash__notice {
-    grid-column: 1 / -1;
-    order: 1;
+  /* Four tiles that cannot share one row go two by two, not three and one. */
+  @container (max-width: 50.99rem) {
+    .kc-dash__stats > :first-child:nth-last-child(4),
+    .kc-dash__stats > :first-child:nth-last-child(4) ~ * {
+      flex-basis: max(40%, 12rem);
+    }
   }
   .kc-dash__panels {
     display: grid;
@@ -69,6 +78,43 @@
   }
   .kc-stat .kc-btn {
     align-self: flex-start;
+    /* Stays clickable above a linked tile's stretched link. */
+    position: relative;
+    z-index: 1;
+  }
+  .kc-stat--link {
+    position: relative;
+
+    & > a {
+      align-self: flex-start;
+      text-decoration: none;
+    }
+    & > a::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius);
+    }
+    & > a:focus-visible {
+      outline: none;
+    }
+    & > a:focus-visible::after {
+      outline: 2px solid var(--color-focus);
+      outline-offset: 2px;
+    }
+    &:hover {
+      border-color: var(--color-primary);
+    }
+  }
+  /* Money is far longer than a count, so it shrinks with its tile instead of overflowing. */
+  .kc-stat:has(> .kc-stat__value--money) {
+    container-type: inline-size;
+  }
+  .kc-stat__value--money {
+    font-size: min(2.5rem, 15cqi);
+    /* As tall as the other values, so the notes under the tiles line up. */
+    line-height: 2.5rem;
+    overflow-wrap: anywhere;
   }
 
   .kc-panel {

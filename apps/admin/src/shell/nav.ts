@@ -8,7 +8,7 @@ export interface NavItem {
   permission: Permission;
 }
 
-export const navItems: readonly NavItem[] = [
+const items = [
   { label: "Dashboard", path: "/", permission: "content:read" },
   { label: "Capsules", path: "/capsules", permission: "content:read" },
   { label: "Pages", path: "/pages", permission: "content:read" },
@@ -20,9 +20,18 @@ export const navItems: readonly NavItem[] = [
   { label: "Donations", path: "/donations", permission: "users:manage" },
   { label: "Users", path: "/users", permission: "users:manage" },
   { label: "Settings", path: "/settings", permission: "users:manage" },
-];
+] as const satisfies readonly NavItem[];
+
+export const navItems: readonly NavItem[] = items;
+
+/** The paths in the menu, so that a renamed one is a compile error wherever it is asked for. */
+export type NavPath = (typeof items)[number]["path"];
 
 export const navFor = (role: UserRole) => navItems.filter((item) => can(role, item.permission));
+
+/** Whether the role may open the menu page at this path. */
+export const canOpen = (role: UserRole, path: NavPath) =>
+  navFor(role).some((item) => item.path === path);
 
 /** The nav item whose path is this pathname or a parent of it. */
 export const navItemFor = (pathname: string) =>

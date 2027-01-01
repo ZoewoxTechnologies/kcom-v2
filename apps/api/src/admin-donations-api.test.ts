@@ -108,6 +108,38 @@ describe("admin donations", () => {
     expect((await call(`/${ids["ref-a"]}`, editor)).status).toBe(403);
   });
 
+  it("summarises gifts paid in the current Lagos month", async () => {
+    const add = async (reference: string, status: string, paidAt: string, amountKobo: number) => {
+      await db.insert(donations).values({
+        reference,
+        status: status as "paid",
+        amountKobo,
+        donorName: "Month Giver",
+        donorEmail: "month@example.org",
+        paidAt: new Date(paidAt),
+        // Started long before: only the paid date decides the month.
+        createdAt: new Date("2025-11-01T10:00:00Z"),
+      });
+    };
+    const summary = async () => (await call("/summary", admin)).json();
+    expect(await summary()).toEqual({ paidKobo: 0, paidCount: 0 });
+
+    // Lagos is UTC+1: January runs from 31 Dec 23:00Z up to 31 Jan 23:00Z.
+    await add("before", "paid", "2025-12-31T22:59:59Z", 1);
+    await add("first", "paid", "2025-12-31T23:00:00Z", 100_000);
+    await add("last", "paid", "2026-01-31T22:59:59Z", 20_000);
+    await add("after", "paid", "2026-01-31T23:00:00Z", 2);
+    for (const status of ["pending", "failed", "abandoned", "refunded", "disputed"]) {
+      await add(status, status, "2026-01-10T10:00:00Z", 5);
+    }
+    expect(await summary()).toEqual({ paidKobo: 120_000, paidCount: 2 });
+  });
+
+  it("keeps the summary to those who can see donations", async () => {
+    expect((await call("/summary", null)).status).toBe(401);
+    expect((await call("/summary", editor)).status).toBe(403);
+  });
+
   it("lists newest first, paginates and totals paid money across the filter", async () => {
     const all = await list("");
     expect(refs(all)).toEqual(["ref-d", "ref-c", "ref-b", "ref-a"]);

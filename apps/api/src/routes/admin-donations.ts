@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { and, count, desc, eq, gte, ilike, lt, or, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { donationKinds, donations, donationStatuses, type CapsuleDb } from "@kcom/db";
-import { lagosDayRange } from "@kcom/content";
+import { lagosDayRange, lagosMonth, lagosMonthRange } from "@kcom/content";
 import { idParam, pagination } from "../content/schemas.js";
 import { abandonStaleDonations } from "../donation-sweep.js";
 import { HttpError } from "../errors.js";
@@ -30,9 +30,15 @@ const search = (q: string): SQL => {
   )!;
 };
 
+/** Money received and number of paid gifts among the selected rows. */
+const paidTotals = {
+  paidKobo: sql<number>`coalesce(sum(${donations.amountKobo}) filter (where ${donations.status} = 'paid'), 0)::float8`,
+  paidCount: sql<number>`count(*) filter (where ${donations.status} = 'paid')::int`,
+};
+
 /**
- * Admin donation list and detail, behind the /admin guard. Admins see the real name and email
- * of anonymous gifts too (`anonymous` only hides the donor from public display).
+ * Admin donation list, month summary and detail, behind the /admin guard. Admins see the real
+ * name and email of anonymous gifts too (`anonymous` only hides the donor from public display).
  */
 export function adminDonationRoutes(db: CapsuleDb) {
   return (
@@ -69,11 +75,7 @@ export function adminDonationRoutes(db: CapsuleDb) {
             .limit(limit)
             .offset(offset),
           db
-            .select({
-              n: count(),
-              paidKobo: sql<number>`coalesce(sum(${donations.amountKobo}) filter (where ${donations.status} = 'paid'), 0)::float8`,
-              paidCount: sql<number>`count(*) filter (where ${donations.status} = 'paid')::int`,
-            })
+            .select({ n: count(), ...paidTotals })
             .from(donations)
             .where(where),
         ]);
@@ -84,6 +86,21 @@ export function adminDonationRoutes(db: CapsuleDb) {
           paidKobo: Number(totals!.paidKobo),
           paidCount: totals!.paidCount,
         });
+      })
+      // Gifts paid in the current Lagos month, whenever they were started.
+      .get("/summary", async (c) => {
+        const [from, to] = lagosMonthRange(lagosMonth(new Date()));
+        const [totals] = await db
+          .select(paidTotals)
+          .from(donations)
+          .where(
+            and(
+              eq(donations.status, "paid"),
+              gte(donations.paidAt, from),
+              lt(donations.paidAt, to),
+            ),
+          );
+        return c.json({ paidKobo: Number(totals!.paidKobo), paidCount: totals!.paidCount });
       })
       .get("/:id", validate("param", idParam), async (c) => {
         await abandonStaleDonations(db);

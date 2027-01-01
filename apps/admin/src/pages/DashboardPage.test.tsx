@@ -1,7 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { DashboardPage } from "./DashboardPage";
+
+const auth = vi.hoisted(() => ({ role: "admin" }));
+vi.mock("../auth/AuthProvider", () => ({
+  useAuth: () => ({ user: { id: "u1", name: "Sam", role: auth.role } }),
+}));
 
 const NOW = new Date("2026-11-19T10:00:00Z"); // 11:00 on 19 Nov in Lagos
 
@@ -22,6 +27,7 @@ function mockApi(data: {
   fail?: boolean;
   /** Request paths (substrings) that answer 500, the rest working. */
   failing?: string[];
+  donations?: { paidKobo: number; paidCount: number };
 }) {
   vi.stubGlobal(
     "fetch",
@@ -31,6 +37,8 @@ function mockApi(data: {
       if (data.fail || data.failing?.some((p) => url.includes(p))) {
         return new Response("{}", { status: 500 });
       }
+      if (url.includes("/admin/donations/summary"))
+        return json(data.donations ?? { paidKobo: 0, paidCount: 0 });
       if (url.includes("/admin/activity")) return json({ items: data.activity ?? [] });
       if (url.includes("/admin/subscribers/count"))
         return json({ confirmed: 1284, addedThisMonth: 36 });
@@ -59,7 +67,10 @@ const renderPage = () =>
     </MemoryRouter>,
   );
 
-beforeEach(() => vi.useFakeTimers({ toFake: ["Date"], now: NOW }));
+beforeEach(() => {
+  auth.role = "admin";
+  vi.useFakeTimers({ toFake: ["Date"], now: NOW });
+});
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
@@ -115,6 +126,16 @@ describe("dashboard", () => {
     );
   });
 
+  it.each(["admin", "editor"])("links each count tile to its page (%s)", (role) => {
+    auth.role = role;
+    mockApi({});
+    renderPage();
+    const href = (name: string) => screen.getByRole("link", { name }).getAttribute("href");
+    expect(href("Subscribers")).toBe("/subscribers");
+    expect(href("Published capsules")).toBe("/capsules");
+    expect(href("Upcoming events")).toBe("/events");
+  });
+
   it("has empty states", async () => {
     mockApi({});
     renderPage();
@@ -133,7 +154,7 @@ describe("dashboard", () => {
   it("shows an error in every panel when everything fails, without crashing the page", async () => {
     mockApi({ fail: true });
     renderPage();
-    expect(await screen.findAllByRole("alert")).toHaveLength(7);
+    expect(await screen.findAllByRole("alert")).toHaveLength(8);
     expect(screen.getByRole("heading", { name: /Good (morning|afternoon|evening)/ })).toBeTruthy();
     expect(screen.getByRole("link", { name: "New capsule" })).toBeTruthy();
   });
@@ -178,6 +199,44 @@ describe("dashboard", () => {
     fireEvent.click(screen.getAllByRole("button", { name: "Try again" })[0]!);
     expect(await screen.findByRole("link", { name: "Write it now" })).toBeTruthy();
     expect(screen.queryByText("Couldn’t check tomorrow’s capsule.")).toBeNull();
+  });
+
+  const donationsTile = () =>
+    screen.getByRole("link", { name: "Donations this month" }).closest<HTMLElement>(".kc-stat")!;
+
+  it.each([
+    [{ paidKobo: 0, paidCount: 0 }, "₦0.00", "from 0 paid gifts"],
+    [{ paidKobo: 500_000, paidCount: 1 }, "₦5,000.00", "from 1 paid gift"],
+    [{ paidKobo: 24_550_050, paidCount: 12 }, "₦245,500.50", "from 12 paid gifts"],
+  ])("shows this month's gifts, linking to Donations (%o)", async (donations, money, note) => {
+    mockApi({ donations });
+    renderPage();
+    expect(await screen.findByText(money)).toBeTruthy();
+    expect(within(donationsTile()).getByText(note)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Donations this month" }).getAttribute("href")).toBe(
+      "/donations",
+    );
+  });
+
+  it("hides the donations tile from people without access, without asking for the figures", async () => {
+    auth.role = "editor";
+    mockApi({});
+    renderPage();
+    expect(await screen.findByText("1,284")).toBeTruthy();
+    expect(screen.queryByText("Donations this month")).toBeNull();
+    const urls = vi.mocked(fetch).mock.calls.map(([url]) => String(url));
+    expect(urls.filter((url) => url.includes("/admin/donations"))).toEqual([]);
+  });
+
+  it("breaks only the donations tile when its summary fails, and retries it", async () => {
+    mockApi({ failing: ["/admin/donations/summary"] });
+    renderPage();
+    expect((await screen.findByRole("alert")).textContent).toContain("Could not be loaded");
+    expect(await screen.findByText("1,284")).toBeTruthy();
+    mockApi({ donations: { paidKobo: 100_000, paidCount: 1 } });
+    fireEvent.click(within(donationsTile()).getByRole("button", { name: "Try again" }));
+    expect(await screen.findByText("₦1,000.00")).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   it("retries just the failed panel", async () => {

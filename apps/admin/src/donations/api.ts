@@ -45,6 +45,10 @@ export interface DonationPage {
   paidCount: number;
 }
 
+/** Gifts paid so far in the current Lagos month. */
+export const getDonationSummary = () =>
+  apiJson<Pick<DonationPage, "paidKobo" | "paidCount">>("/admin/donations/summary");
+
 export function listDonations(
   filters: DonationFilters,
   page: number,
