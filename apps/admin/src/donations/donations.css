@@ -63,7 +63,7 @@
   /* A long address is cut with an ellipsis; the full address is in its title. */
   .kc-donations__email {
     display: block;
-    max-inline-size: min(16rem, 29vw);
+    max-inline-size: min(16rem, 30vw);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
