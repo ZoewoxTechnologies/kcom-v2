@@ -26,16 +26,17 @@ export const bookPath = (b: Pick<Book, "slug">) => `/books/${encodeURIComponent(
 /**
  * The buttons on a book's own page: at most two, each only when its link exists. "How to get a
  * copy" is primary; "Download PDF" is secondary beside it and primary when it stands alone. The
- * PDF link asks Cloudinary to send the file as an attachment, so it downloads instead of opening.
+ * PDF link asks Cloudinary to send the file as an attachment named after the book, so it downloads
+ * instead of opening.
  */
-export const bookButtons = (b: Pick<Book, "purchaseUrl" | "pdfUrl">) => {
+export const bookButtons = (b: Pick<Book, "title" | "purchaseUrl" | "pdfUrl">) => {
   const out: { label: string; href: string; variant: "primary" | "secondary" }[] = [];
   if (b.purchaseUrl)
     out.push({ label: "How to get a copy", href: b.purchaseUrl, variant: "primary" });
   if (b.pdfUrl)
     out.push({
       label: "Download PDF",
-      href: downloadUrl(b.pdfUrl),
+      href: downloadUrl(b.pdfUrl, b.title),
       variant: b.purchaseUrl ? "secondary" : "primary",
     });
   return out;
