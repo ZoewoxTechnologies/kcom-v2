@@ -176,6 +176,13 @@
       "when": 1798005936672,
       "tag": "0024_donations",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1798689226619,
+      "tag": "0025_registration_number",
+      "breakpoints": true
     }
   ]
 }

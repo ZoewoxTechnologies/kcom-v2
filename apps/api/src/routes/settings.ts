@@ -68,7 +68,7 @@ const groups = {
     copyrightText: text(300),
     footerTagline: text(300),
   },
-  contact: { email, phone: text(60), address: text(500) },
+  contact: { email, phone: text(60), address: text(500), registrationNumber: text(50) },
   social: {
     facebook: url,
     youtube: url,
@@ -94,7 +94,12 @@ const columns = {
     copyrightText: "copyrightText",
     footerTagline: "footerTagline",
   },
-  contact: { email: "contactEmail", phone: "contactPhone", address: "postalAddress" },
+  contact: {
+    email: "contactEmail",
+    phone: "contactPhone",
+    address: "postalAddress",
+    registrationNumber: "registrationNumber",
+  },
   social: {
     facebook: "facebookUrl",
     youtube: "youtubeUrl",

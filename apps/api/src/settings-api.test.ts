@@ -87,7 +87,12 @@ describe("settings", () => {
     const res = await call("/settings", null);
     expect(res.status).toBe(200);
     const body = await json(res);
-    expect(body.contact).toEqual({ email: null, phone: null, address: null });
+    expect(body.contact).toEqual({
+      email: null,
+      phone: null,
+      address: null,
+      registrationNumber: null,
+    });
     expect(body.team).toEqual([]);
     expect(body.arms).toEqual([]);
   });
@@ -108,13 +113,30 @@ describe("settings", () => {
     expect(patch.status).toBe(200);
     await call("/admin/settings", admin, "PATCH", { contact: { phone: "" } });
     const pub = await json(await call("/settings", null));
-    expect(pub.contact).toEqual({ email: "hello@example.test", phone: null, address: "1 Road" });
+    expect(pub.contact).toEqual({
+      email: "hello@example.test",
+      phone: null,
+      address: "1 Road",
+      registrationNumber: null,
+    });
     expect(pub.bank).toMatchObject({ bankName: "Bank", sortOrSwift: "ABC" });
     expect(pub.social?.facebook).toBe("https://facebook.com/kcom");
     expect(pub.social?.youtube).toBeNull();
     expect((await json(await call("/admin/settings", editor))).contact?.email).toBe(
       "hello@example.test",
     );
+  });
+
+  it("saves and clears the registration number", async () => {
+    const save = async (registrationNumber: string) => {
+      const res = await call("/admin/settings", admin, "PATCH", {
+        contact: { registrationNumber },
+      });
+      expect(res.status).toBe(200);
+      return (await json(await call("/settings", null))).contact?.registrationNumber;
+    };
+    expect(await save(" 0000000 ")).toBe("0000000");
+    expect(await save("")).toBeNull();
   });
 
   it("editors get 403 on every write", async () => {
