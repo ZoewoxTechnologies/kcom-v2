@@ -51,8 +51,8 @@ export function DashboardPage() {
         <PublishedTile />
         <EventsTile />
         {seesDonations && <DonationsTile />}
-        <TomorrowNotice tomorrow={tomorrow} />
       </div>
+      <TomorrowNotice tomorrow={tomorrow} />
       <div className="kc-dash__panels">
         <ComingUpPanel today={today} />
         <DraftsPanel />
@@ -88,7 +88,7 @@ function PublishedTile() {
   );
 }
 
-/** A heads-up spanning the stats row when tomorrow's capsule is not written, or that it could not be checked. */
+/** A heads-up under the stats row when tomorrow's capsule is not written, or that it could not be checked. */
 function TomorrowNotice({ tomorrow }: { tomorrow: string }) {
   const load = useCallback(() => loadCapsulesOn(tomorrow), [tomorrow]);
   return (
@@ -98,7 +98,6 @@ function TomorrowNotice({ tomorrow }: { tomorrow: string }) {
       error={(retry) => (
         <Banner
           variant="danger"
-          className="kc-dash__notice"
           action={
             <Button variant="tertiary" size="sm" onClick={retry}>
               Try again
@@ -112,7 +111,6 @@ function TomorrowNotice({ tomorrow }: { tomorrow: string }) {
       {(capsules) =>
         capsules.length === 0 && (
           <Banner
-            className="kc-dash__notice"
             action={
               <Link className="kc-btn kc-btn--tertiary" to={newCapsulePath(tomorrow)}>
                 Write it now
