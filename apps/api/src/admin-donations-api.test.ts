@@ -15,7 +15,7 @@ type Row = {
   donorEmail: string;
   anonymous: boolean;
 };
-type List = { items: Row[]; total: number; paidKobo: number };
+type List = { items: Row[]; total: number; paidKobo: number; paidCount: number };
 
 let app: ReturnType<typeof createApp>;
 let db: Awaited<ReturnType<typeof createTestDb>>;
@@ -104,6 +104,7 @@ describe("admin donations", () => {
     expect(refs(all)).toEqual(["ref-d", "ref-c", "ref-b", "ref-a"]);
     expect(all.total).toBe(4);
     expect(all.paidKobo).toBe(350_000);
+    expect(all.paidCount).toBe(2);
     const page = await list("?limit=2&offset=2");
     expect(refs(page)).toEqual(["ref-b", "ref-a"]);
     expect(page.paidKobo).toBe(350_000);
@@ -115,6 +116,9 @@ describe("admin donations", () => {
     expect(refs(await list("?kind=recurring_first"))).toEqual(["ref-c"]);
     expect(refs(await list("?from=2026-01-11&to=2026-01-12"))).toEqual(["ref-c", "ref-b"]);
     expect((await list("?status=pending")).paidKobo).toBe(0);
+    expect((await list("?status=pending")).paidCount).toBe(0);
+    const oneDay = await list("?from=2026-01-11&to=2026-01-11");
+    expect([oneDay.paidCount, oneDay.paidKobo]).toEqual([1, 250_000]);
     expect((await call("?status=nope", admin)).status).toBe(400);
     expect((await call("?from=yesterday", admin)).status).toBe(400);
     expect((await call("?from=2026-99-99", admin)).status).toBe(400);

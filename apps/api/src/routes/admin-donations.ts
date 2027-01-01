@@ -70,12 +70,18 @@ export function adminDonationRoutes(db: CapsuleDb) {
             .select({
               n: count(),
               paidKobo: sql<number>`coalesce(sum(${donations.amountKobo}) filter (where ${donations.status} = 'paid'), 0)::float8`,
+              paidCount: sql<number>`count(*) filter (where ${donations.status} = 'paid')::int`,
             })
             .from(donations)
             .where(where),
         ]);
-        // `paidKobo` is the money received across every row matching the filters, not just the page.
-        return c.json({ items, total: totals!.n, paidKobo: Number(totals!.paidKobo) });
+        // `paidKobo` and `paidCount` cover every row matching the filters, not just the page.
+        return c.json({
+          items,
+          total: totals!.n,
+          paidKobo: Number(totals!.paidKobo),
+          paidCount: totals!.paidCount,
+        });
       })
       .get("/:id", validate("param", idParam), async (c) => {
         const [row] = await db

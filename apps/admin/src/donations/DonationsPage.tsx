@@ -57,8 +57,8 @@ export function DonationsPage() {
         <h1>Donations</h1>
         {data && (
           <p className="kc-donations__total">
-            <strong>{formatNaira(data.paidKobo)}</strong> paid
-            {active ? " in this view" : " in total"}
+            <strong>{formatNaira(data.paidKobo)}</strong> from {data.paidCount} paid{" "}
+            {data.paidCount === 1 ? "gift" : "gifts"}
           </p>
         )}
       </header>

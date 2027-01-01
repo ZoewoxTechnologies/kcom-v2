@@ -24,6 +24,7 @@ const list = {
   items: [row({}), row({ id: "2", donorName: "Hidden Giver", anonymous: true, status: "pending" })],
   total: 2,
   paidKobo: 500_000,
+  paidCount: 2,
 };
 const detail = {
   ...row({ id: "2", anonymous: true, donorName: "Hidden Giver" }),
@@ -48,7 +49,9 @@ beforeEach(() => {
     vi.fn(async (url: string) => {
       const u = new URL(url);
       urls.push(u);
-      const body = u.pathname === "/admin/donations/2" ? detail : list;
+      const paidOnly = u.searchParams.get("status") === "paid";
+      const body =
+        u.pathname === "/admin/donations/2" ? detail : paidOnly ? { ...list, paidCount: 1 } : list;
       return new Response(JSON.stringify(body), {
         status: 200,
         headers: { "content-type": "application/json" },
@@ -74,15 +77,15 @@ describe("Donations", () => {
     expect(screen.getByText("Hidden Giver")).toBeInTheDocument();
     expect(screen.getByText("Anonymous")).toBeInTheDocument();
     expect(screen.getByText("₦5,000.00", { selector: "strong" })).toBeInTheDocument();
-    expect(screen.getByText(/in total/)).toBeInTheDocument();
+    expect(screen.getByText(/from 2 paid gifts/)).toBeInTheDocument();
   });
 
-  it("sends the chosen filters to the API", async () => {
+  it("sends the chosen filters to the API and counts gifts in the singular", async () => {
     renderAt("/donations");
     await screen.findByText("Grace Adeyemi");
     await chooseOption(userEvent, screen.getByRole("combobox", { name: "Status" }), "paid");
     await vi.waitFor(() => expect(urls.at(-1)!.searchParams.get("status")).toBe("paid"));
-    expect(await screen.findByText(/in this view/)).toBeInTheDocument();
+    expect(await screen.findByText(/from 1 paid gift$/)).toBeInTheDocument();
   });
 
   it("opens a donation and shows the donor's real details", async () => {

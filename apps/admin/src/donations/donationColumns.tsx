@@ -1,7 +1,7 @@
 import { formatDate } from "@kcom/ui";
 import type { DataTableColumn } from "@kcom/ui";
 import type { DonationRow } from "./api";
-import { AnonymousBadge, DonationStatusBadge } from "./DonationBadges";
+import { AnonymousTag, DonationStatusBadge } from "./DonationBadges";
 import { formatNaira, KIND_LABELS } from "./format";
 
 /** Columns of the donations list; the date and kind drop out on phones. */
@@ -24,7 +24,7 @@ export const donationColumns: DataTableColumn<DonationRow>[] = [
             {d.donorEmail}
           </span>
         </span>
-        {d.anonymous && <AnonymousBadge />}
+        {d.anonymous && <AnonymousTag />}
       </span>
     ),
   },

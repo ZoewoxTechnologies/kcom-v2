@@ -8,7 +8,6 @@ export type BadgeVariant =
   | "confirmed"
   | "pending"
   | "unsubscribed"
-  | "info"
   | "refunded"
   | "disputed";
 

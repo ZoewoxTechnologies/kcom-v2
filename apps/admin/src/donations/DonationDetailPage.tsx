@@ -4,7 +4,7 @@ import { Banner, Button, ButtonLink, DescriptionList, formatDate, SkeletonRows }
 import type { DescriptionItem } from "@kcom/ui";
 import { ApiError } from "../api/client";
 import { getDonation, type DonationRecord } from "./api";
-import { AnonymousBadge, DonationStatusBadge } from "./DonationBadges";
+import { AnonymousTag, DonationStatusBadge } from "./DonationBadges";
 import { channelLabel, formatNaira, fundLabel, KIND_LABELS } from "./format";
 
 const formatTimestamp = (iso: string | null) => (iso ? formatDate(iso, { time: true }) : null);
@@ -19,7 +19,7 @@ const donationDetailItems = (d: DonationRecord): DescriptionItem[] => [
   { label: "Fund", value: fundLabel(d.fund) },
   { label: "Donor", value: d.donorName },
   { label: "Email", value: <a href={`mailto:${d.donorEmail}`}>{d.donorEmail}</a> },
-  { label: "Visibility", value: d.anonymous ? <AnonymousBadge /> : "Shown by name" },
+  { label: "Visibility", value: d.anonymous ? <AnonymousTag /> : "Shown by name" },
   { label: "Note", value: d.note },
   { label: "Created", value: formatTimestamp(d.createdAt) },
   { label: "Paid", value: formatTimestamp(d.paidAt) },

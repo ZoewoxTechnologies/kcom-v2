@@ -1,4 +1,4 @@
-import { Badge } from "@kcom/ui";
+import { Badge, Tag } from "@kcom/ui";
 import type { BadgeVariant } from "@kcom/ui";
 import type { DonationStatus } from "@kcom/db/donation-values";
 import { capitalise } from "../lib/text";
@@ -18,4 +18,4 @@ export const DonationStatusBadge = ({ status }: { status: DonationStatus }) => (
 );
 
 /** Marks a gift whose donor asked to be hidden from public display. */
-export const AnonymousBadge = () => <Badge variant="info">Anonymous</Badge>;
+export const AnonymousTag = () => <Tag>Anonymous</Tag>;

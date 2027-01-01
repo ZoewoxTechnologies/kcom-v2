@@ -41,6 +41,8 @@ export interface DonationPage {
   total: number;
   /** Money received across every donation matching the filters, in kobo. */
   paidKobo: number;
+  /** How many of the matching donations were paid. */
+  paidCount: number;
 }
 
 export function listDonations(
