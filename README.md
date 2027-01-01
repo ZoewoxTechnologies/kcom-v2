@@ -12,6 +12,8 @@ Rebuild of kingdomcapstone.org as a pnpm + Turborepo monorepo.
 | `packages/config`  | Shared ESLint, Prettier, TypeScript configs             |
 | `brand/`, `docs/`  | Brand assets and planning pages                         |
 
+Read the [engineering standards](docs/engineering-standards.md) before writing or reviewing code.
+
 ## Setup
 
 Requires Node >=24 (`.nvmrc`) and pnpm via Corepack.
