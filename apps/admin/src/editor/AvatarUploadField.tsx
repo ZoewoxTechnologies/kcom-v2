@@ -2,7 +2,7 @@ import { useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Avatar, Button, Menu, MenuItem, MenuSeparator, Tooltip, type AvatarSize } from "@kcom/ui";
 import { imageUploadConfig } from "@kcom/media";
-import { validateImageFile } from "../richtext/uploadImage";
+import { validateImageFile } from "../uploads/validateImageFile";
 
 export interface AvatarUploadFieldProps {
   /** Whose photo it is; used for the alt text and the initials fallback. */

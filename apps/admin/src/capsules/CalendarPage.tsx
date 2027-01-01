@@ -21,9 +21,9 @@ import {
   shortDayLabel,
 } from "./days";
 import type { DayKey } from "./days";
+import { capitalise } from "../lib/text";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 export const newCapsulePath = (day?: DayKey) =>
   day ? `/capsules/new?day=${day}` : "/capsules/new";
 
@@ -128,7 +128,7 @@ export function CalendarPage() {
         <strong>Key</strong>
         {(["published", "scheduled", "draft"] as const).map((s) => (
           <Badge key={s} variant={s}>
-            {cap(s)}
+            {capitalise(s)}
           </Badge>
         ))}
         <span className="kc-cal__hint">Drag a capsule to another day to reschedule</span>
@@ -236,7 +236,7 @@ export function CalendarPage() {
                 <Link to={capsuleEditPath(c.id)} className="kc-cal__agenda-title">
                   {c.title}
                 </Link>
-                <Badge variant={c.status}>{cap(c.status)}</Badge>
+                <Badge variant={c.status}>{capitalise(c.status)}</Badge>
                 {canMove && c.status === "scheduled" && (
                   <Button
                     variant="tertiary"

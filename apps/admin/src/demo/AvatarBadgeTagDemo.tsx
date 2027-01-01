@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Avatar, Badge, Tag } from "@kcom/ui";
 import { AvatarUploadField } from "../editor";
 import type { BadgeVariant } from "@kcom/ui";
+import { capitalise } from "../lib/text";
 
 const variants: BadgeVariant[] = [
   "draft",
@@ -40,7 +41,7 @@ export function AvatarBadgeTagDemo() {
       <div style={row}>
         {variants.map((v) => (
           <Badge key={v} variant={v}>
-            {v[0]!.toUpperCase() + v.slice(1)}
+            {capitalise(v)}
           </Badge>
         ))}
       </div>

@@ -14,7 +14,6 @@
     flex-wrap: wrap;
     gap: var(--space-3);
   }
-  .kc-capsules h1,
   .kc-cal h2 {
     margin: 0;
     font-family: var(--font-title);

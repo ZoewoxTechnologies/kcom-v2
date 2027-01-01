@@ -16,6 +16,7 @@ import {
   type ListName,
   type ListValue,
 } from "./api";
+import { capitalise } from "../lib/text";
 
 export interface ListConfig {
   list: ListName;
@@ -259,7 +260,7 @@ function ItemEditor({ config, item, onClose, onSaved }: EditorProps) {
     >
       <ImageUploadField
         aspectRatio={config.imageAspectRatio}
-        label={config.imageLabel[0]!.toUpperCase() + config.imageLabel.slice(1)}
+        label={capitalise(config.imageLabel)}
         value={str(config.imageKey) || null}
         onChange={(url) => set({ [config.imageKey]: url ?? "" })}
       />

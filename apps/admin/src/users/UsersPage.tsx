@@ -29,8 +29,8 @@ import {
   resendInvite,
   type UserRecord,
 } from "./api";
+import { capitalise } from "../lib/text";
 
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const SELF_HINT = "You can’t change your own role.";
 const LAST_ADMIN_HINT = "The only active admin can’t be demoted or deactivated.";
 
@@ -125,7 +125,7 @@ function InviteDialog({
         >
           {userRoles.map((r) => (
             <option key={r} value={r}>
-              {cap(r)}
+              {capitalise(r)}
             </option>
           ))}
         </SelectField>
@@ -272,7 +272,7 @@ export function UsersPage() {
         >
           {userRoles.map((r) => (
             <option key={r} value={r}>
-              {cap(r)}
+              {capitalise(r)}
             </option>
           ))}
         </SelectField>

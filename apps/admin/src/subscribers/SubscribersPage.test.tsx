@@ -85,6 +85,17 @@ describe("SubscribersPage", () => {
     expect(screen.queryByRole("button", { name: /^search$/i })).toBeNull();
   });
 
+  it("starts a new search from page 1 without asking for it on the old page", async () => {
+    renderPage();
+    await screen.findByText("Grace Adeyemi");
+    await userEvent.click(screen.getByRole("button", { name: "Page 2" }));
+    await waitFor(() => expect(urls.at(-1)!.searchParams.get("offset")).toBe("20"));
+    await userEvent.type(screen.getByRole("searchbox", { name: "Search" }), "grace");
+    await waitFor(() => expect(urls.at(-1)!.searchParams.get("q")).toBe("grace"));
+    const searches = urls.filter((u) => u.searchParams.has("q"));
+    expect(searches.map((u) => u.searchParams.get("offset"))).toEqual(["0"]);
+  });
+
   it("filters by status from the segmented control", async () => {
     renderPage();
     await screen.findByText("Grace Adeyemi");

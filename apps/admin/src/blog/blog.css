@@ -13,13 +13,6 @@
     flex-wrap: wrap;
     gap: var(--space-3);
   }
-  .kc-blog h1 {
-    margin: 0;
-    font-family: var(--font-title);
-    font-weight: 600;
-    font-size: clamp(1.75rem, 5vw, 2.375rem);
-    line-height: 1.1;
-  }
   .kc-blog__filters {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));

@@ -8,8 +8,7 @@ import type { DeviceSession } from "../auth/api";
 import { MIN_PASSWORD_LENGTH } from "../pages/ResetPasswordPage";
 import { deviceLabel, lastActive } from "./device";
 import "./profile.css";
-
-const capitalise = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
+import { capitalise } from "../lib/text";
 
 /** Your own account: name, password and signed-in devices. Reached from the account menu. */
 export function ProfilePage() {

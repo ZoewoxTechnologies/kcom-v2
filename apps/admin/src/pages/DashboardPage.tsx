@@ -19,8 +19,8 @@ import { getDonationSummary } from "../donations/api";
 import { formatNaira, fromPaidGifts } from "../donations/format";
 import { upcomingEventsSummary } from "../events/api";
 import { canOpen } from "../shell/nav";
+import { capitalise } from "../lib/text";
 
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const newCapsulePath = (day: string) => `/capsules/new?day=${day}`;
 const DRAFTS_SHOWN = 5;
 
@@ -170,7 +170,7 @@ function ComingUpPanel({ today }: { today: string }) {
               lead={dayName(day)}
               trail={
                 <Badge variant={capsule?.status ?? "missing"}>
-                  {capsule ? cap(capsule.status) : "Missing"}
+                  {capsule ? capitalise(capsule.status) : "Missing"}
                 </Badge>
               }
             >

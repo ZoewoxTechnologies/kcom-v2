@@ -6,13 +6,6 @@
     gap: var(--space-4);
     min-inline-size: 0;
   }
-  .kc-site-page h1 {
-    margin: 0;
-    font-family: var(--font-title);
-    font-weight: 600;
-    font-size: clamp(1.75rem, 5vw, 2.375rem);
-    line-height: 1.1;
-  }
   .kc-site-page__list {
     list-style: none;
     margin: 0;
