@@ -9,7 +9,7 @@ import { richTextToPlain } from "../../lib/data/client";
 import { richTextToHtml } from "../../lib/rich-text";
 import { truncate } from "../../lib/seo";
 import { bookButtons, bookMeta, bookPath } from "../../lib/books";
-import { publicOrigin } from "../../lib/site-origin";
+import { publicUrl } from "../../lib/site-origin";
 
 const { slug } = Astro.params;
 const book = slug ? await data.bookBySlug(slug) : null;
@@ -18,7 +18,7 @@ const html = book.descriptionDoc ? richTextToHtml(book.descriptionDoc) : "";
 const summary = book.descriptionDoc ? richTextToPlain(book.descriptionDoc) : book.description;
 const description = summary ? truncate(summary) : `${book.title}, from ${ministryName}.`;
 const buttons = bookButtons(book);
-const shareUrl = new URL(bookPath(book), publicOrigin(Astro.url)).href;
+const shareUrl = publicUrl(bookPath(book), Astro.url);
 const hasActions = buttons.length > 0 || !!book.sampleUrl;
 Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
 ---

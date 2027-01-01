@@ -1,5 +1,5 @@
 ---
-import { publicOrigin } from "../../lib/site-origin";
+import { publicOrigin, publicUrl } from "../../lib/site-origin";
 import { lagosDate } from "@kcom/content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import CapsuleView from "../../components/CapsuleView.astro";
@@ -7,6 +7,7 @@ import { data } from "../../lib/data";
 import { loadCapsulePage } from "../../lib/capsule-page";
 import { richTextToPlain } from "../../lib/data/client";
 import { capsuleJsonLd } from "../../lib/seo";
+import { capsulePath } from "../../lib/archive";
 
 const { slug } = Astro.params;
 const capsule = slug ? await data.capsuleBySlug(slug) : null;
@@ -14,6 +15,21 @@ if (!capsule) return Astro.rewrite("/404");
 const page = await loadCapsulePage(data, capsule);
 Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
 ---
-<BaseLayout title={capsule.title} description={richTextToPlain(capsule.scriptureText) || capsule.scriptureRef || undefined} current="/capsules" bleed hideSignup ogType="article" image={`/og/capsules/${capsule.slug}.png`} jsonLd={[capsuleJsonLd(capsule, publicOrigin(Astro.url))]}>
-  <CapsuleView page={page} mode="past" today={lagosDate(new Date())} shareUrl={Astro.url.href} />
+
+<BaseLayout
+  title={capsule.title}
+  description={richTextToPlain(capsule.scriptureText) || capsule.scriptureRef || undefined}
+  current="/capsules"
+  bleed
+  hideSignup
+  ogType="article"
+  image={`/og/capsules/${capsule.slug}.png`}
+  jsonLd={[capsuleJsonLd(capsule, publicOrigin(Astro.url))]}
+>
+  <CapsuleView
+    page={page}
+    mode="past"
+    today={lagosDate(new Date())}
+    shareUrl={publicUrl(capsulePath(capsule.slug), Astro.url)}
+  />
 </BaseLayout>
