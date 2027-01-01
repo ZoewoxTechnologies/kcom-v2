@@ -288,7 +288,7 @@ describe("role-aware menu", () => {
     expect(screen.queryByRole("link", { name: "Calendar" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Homepage sections" })).not.toBeInTheDocument();
     const side = screen.getByRole("navigation").closest("aside")!;
-    expect(within(side).getAllByRole("link")).toHaveLength(10);
+    expect(within(side).getAllByRole("link")).toHaveLength(11);
   });
 
   it("redirects the old calendar URL into Capsules", async () => {

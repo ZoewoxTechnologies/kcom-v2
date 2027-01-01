@@ -1,6 +1,7 @@
 import type { Context } from "hono";
 import { and, desc, eq, gte, like } from "drizzle-orm";
 import { activityLog, type ActivityAction, type CapsuleDb } from "@kcom/db";
+import { escapeLike } from "./like.js";
 import type { AuthEnv } from "./require-permission.js";
 
 /** A repeat edit of the same item by the same person inside this window updates the row's time. */
@@ -16,8 +17,7 @@ export function actionForUpdate(before: Status, after: Status | undefined): Acti
 }
 
 /** The text before the first ": ", escaped for LIKE. */
-const labelOf = (title: string) =>
-  title.split(": ")[0]!.replace(/[\\%_]/g, (ch) => `\\${ch}`) + ": ";
+const labelOf = (title: string) => escapeLike(title.split(": ")[0]!) + ": ";
 
 export interface ActivityEntry {
   action: ActivityAction;

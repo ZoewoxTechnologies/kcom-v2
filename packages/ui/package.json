@@ -24,6 +24,7 @@
     "./segmented-control.css": "./src/components/segmented-control.css",
     "./switch.css": "./src/components/switch.css",
     "./bulk-bar.css": "./src/components/bulk-bar.css",
+    "./description-list.css": "./src/components/description-list.css",
     "./menu": "./src/menu/menu.ts",
     "./fonts": "./src/fonts.ts",
     "./astro/Menu.astro": "./src/astro/Menu.astro",

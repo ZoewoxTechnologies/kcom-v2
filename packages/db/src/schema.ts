@@ -1,5 +1,11 @@
 import { sql } from "drizzle-orm";
 import { contactTopics } from "./contact-topics.js";
+import {
+  donationKinds,
+  donationStatuses,
+  type DonationKind,
+  type DonationStatus,
+} from "./donation-values.js";
 import { userRoles, type UserRole } from "@kcom/permissions";
 import {
   bigint,
@@ -488,18 +494,7 @@ export const activityLog = pgTable(
   ],
 );
 
-export const donationStatuses = [
-  "pending",
-  "paid",
-  "failed",
-  "abandoned",
-  "refunded",
-  "disputed",
-] as const;
-export type DonationStatus = (typeof donationStatuses)[number];
-
-export const donationKinds = ["one_off", "recurring_first", "recurring_renewal"] as const;
-export type DonationKind = (typeof donationKinds)[number];
+export { donationKinds, donationStatuses, type DonationKind, type DonationStatus };
 
 /**
  * One row per Paystack charge. Amounts are in kobo (naira only). Donor name and email are always
@@ -535,6 +530,7 @@ export const donations = pgTable(
   },
   (t) => [
     index("donations_status_created_at_idx").on(t.status, t.createdAt),
+    index("donations_created_at_idx").on(t.createdAt),
     index("donations_donor_email_idx").on(t.donorEmail),
     index("donations_subscription_code_idx").on(t.subscriptionCode),
     check(

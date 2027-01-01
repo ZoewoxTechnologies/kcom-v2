@@ -31,6 +31,8 @@ export { Avatar, initialsOf } from "./react/Avatar";
 export type { AvatarProps, AvatarSize } from "./react/Avatar";
 export { Badge } from "./react/Badge";
 export type { BadgeProps, BadgeVariant } from "./react/Badge";
+export { DescriptionList } from "./react/DescriptionList";
+export type { DescriptionItem, DescriptionListProps } from "./react/DescriptionList";
 export { Banner } from "./react/Banner";
 export type { BannerProps, BannerVariant } from "./react/Banner";
 export { CountBadge } from "./react/CountBadge";

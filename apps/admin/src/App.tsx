@@ -9,6 +9,7 @@ import { Shell } from "./shell/Shell";
 import { DashboardPage } from "./pages/DashboardPage";
 import { BooksPage } from "./books/BooksPage";
 import { EventsPage } from "./events/EventsPage";
+import { DonationsRoutes } from "./donations/DonationsRoutes";
 import { SubscribersPage } from "./subscribers/SubscribersPage";
 import { InboxPage } from "./inbox/InboxPage";
 import { SettingsPage } from "./settings/SettingsPage";
@@ -37,6 +38,7 @@ const pages: Partial<Record<string, ReactElement>> = {
   "/inbox": <InboxPage />,
   "/users": <UsersPage />,
   "/subscribers": <SubscribersPage />,
+  "/donations": <DonationsRoutes />,
   "/settings": <SettingsPage />,
   "/pages": <SitePagesPage />,
 };

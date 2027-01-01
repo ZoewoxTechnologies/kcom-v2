@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./contact-topics": "./src/contact-topics.ts",
+    "./donation-values": "./src/donation-values.ts",
     "./test-db": "./src/test-db.ts",
     "./seed-data": "./src/seed-data.ts"
   },
