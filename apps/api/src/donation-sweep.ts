@@ -6,7 +6,8 @@ export const STALE_PENDING_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Marks pending gifts older than 24 hours as abandoned: the donor never finished paying, or
- * starting the gift failed part way. Cheap enough to run on every webhook and status read.
+ * starting the gift failed part way. Cheap enough to run on every webhook, status read and admin donation read, so the admin list and
+ * detail never show a gift as pending after it has gone stale.
  */
 export async function abandonStaleDonations(db: CapsuleDb, now = new Date()): Promise<void> {
   const cutoff = new Date(now.getTime() - STALE_PENDING_MS);

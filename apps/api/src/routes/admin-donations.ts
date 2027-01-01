@@ -4,6 +4,7 @@ import { z } from "zod";
 import { donationKinds, donations, donationStatuses, type CapsuleDb } from "@kcom/db";
 import { lagosDayRange } from "@kcom/content";
 import { idParam, pagination } from "../content/schemas.js";
+import { abandonStaleDonations } from "../donation-sweep.js";
 import { HttpError } from "../errors.js";
 import { likePattern } from "../like.js";
 import { requireCan, type AuthEnv } from "../require-permission.js";
@@ -40,6 +41,7 @@ export function adminDonationRoutes(db: CapsuleDb) {
       .use(requireCan("users:manage"))
       .get("/", validate("query", listQuery), async (c) => {
         const { limit, offset, q, status, kind, from, to } = c.req.valid("query");
+        await abandonStaleDonations(db);
         const where = and(
           q ? search(q) : undefined,
           status && eq(donations.status, status),
@@ -84,6 +86,7 @@ export function adminDonationRoutes(db: CapsuleDb) {
         });
       })
       .get("/:id", validate("param", idParam), async (c) => {
+        await abandonStaleDonations(db);
         const [row] = await db
           .select()
           .from(donations)

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { donations } from "@kcom/db";
 import { createTestDb } from "@kcom/db/test-db";
 import { createApp } from "./app.js";
@@ -11,6 +11,7 @@ const authOpts = { secret: "x".repeat(40), baseURL: "http://api.test" };
 type Row = {
   id: string;
   reference: string;
+  status: string;
   donorName: string;
   donorEmail: string;
   anonymous: boolean;
@@ -42,7 +43,13 @@ const call = (path: string, cookie: string | null) =>
 const list = async (path: string) => (await (await call(path, admin)).json()) as List;
 const refs = (l: List) => l.items.map((i) => i.reference);
 
+// Fixed clock so the fixtures' ages are known: ref-c (pending, 12 Jan 10:00Z) is 23 hours old.
+const NOW = new Date("2026-01-13T09:00:00Z");
+const hoursAgo = (h: number) => new Date(NOW.getTime() - h * 60 * 60 * 1000);
+
 beforeEach(async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(NOW);
   db = await createTestDb();
   await seedUser(db, { email: "admin@example.test", password: PASSWORD, role: "admin" });
   await seedUser(db, { email: "editor@example.test", password: PASSWORD, role: "editor" });
@@ -91,6 +98,8 @@ beforeEach(async () => {
     new Date("2026-01-13T10:00:00Z"),
   );
 });
+
+afterEach(() => vi.useRealTimers());
 
 describe("admin donations", () => {
   it("requires an admin", async () => {
@@ -171,5 +180,32 @@ describe("admin donations", () => {
   it("returns 404 for an unknown id and 400 for a malformed one", async () => {
     expect((await call("/00000000-0000-4000-8000-000000000000", admin)).status).toBe(404);
     expect((await call("/not-a-uuid", admin)).status).toBe(400);
+  });
+
+  it("shows a gift pending for over 24 hours as abandoned, in the list and on the detail", async () => {
+    for (const [reference, age] of [
+      ["ref-stale", 25],
+      ["ref-fresh", 1],
+    ] as const) {
+      const [row] = await db
+        .insert(donations)
+        .values({
+          reference,
+          amountKobo: 100_000,
+          donorName: "Unfinished Giver",
+          donorEmail: "unfinished@example.org",
+          createdAt: hoursAgo(age),
+        })
+        .returning({ id: donations.id });
+      ids[reference] = row!.id;
+    }
+    const statusOf = async (q: string) => (await list(`?q=${q}`)).items[0]!.status;
+    expect(await statusOf("ref-stale")).toBe("abandoned");
+    expect(await statusOf("ref-fresh")).toBe("pending");
+    expect(refs(await list("?q=unfinished&status=abandoned"))).toEqual(["ref-stale"]);
+    expect(refs(await list("?q=unfinished&status=pending"))).toEqual(["ref-fresh"]);
+    const detail = async (ref: string) => (await (await call(`/${ids[ref]}`, admin)).json()) as Row;
+    expect((await detail("ref-stale")).status).toBe("abandoned");
+    expect((await detail("ref-fresh")).status).toBe("pending");
   });
 });
