@@ -69,4 +69,10 @@
     white-space: nowrap;
     color: var(--color-muted);
   }
+  /* Leaves room for the amount and the widest status badge, so the table fits its card. */
+  @media (max-width: 47.99rem) {
+    .kc-donations__email {
+      max-inline-size: 24vw;
+    }
+  }
 }
