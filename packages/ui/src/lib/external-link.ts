@@ -1,4 +1,4 @@
-/** Shared by the React and Astro ExternalLink components so the icon and the screen-reader text stay in one place. */
+/** Shared by ButtonLink (`external`) and the Astro ExternalLink so the icon and the screen-reader text stay in one place. */
 export const OPENS_IN_NEW_TAB = "(opens in a new tab)";
 
 /** An arrow pointing north-east out of a box, drawn on a 24 x 24 grid. */
