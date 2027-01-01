@@ -18,7 +18,7 @@ import { Panel, PanelRow } from "../dashboard/widgets";
 import { getDonationSummary } from "../donations/api";
 import { formatNaira, fromPaidGifts } from "../donations/format";
 import { upcomingEventsSummary } from "../events/api";
-import { navFor } from "../shell/nav";
+import { canOpen } from "../shell/nav";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const newCapsulePath = (day: string) => `/capsules/new?day=${day}`;
@@ -35,7 +35,7 @@ export function DashboardPage() {
   const tomorrow = addDays(today, 1);
   const { user } = useAuth();
   // Whoever can open the Donations page gets its tile; nobody else even asks for the figures.
-  const seesDonations = !!user && navFor(user.role).some((item) => item.path === "/donations");
+  const seesDonations = !!user && canOpen(user.role, "/donations");
 
   return (
     <section className="kc-dash">
