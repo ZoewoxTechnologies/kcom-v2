@@ -43,24 +43,24 @@ describe("book page helpers", () => {
     expect(bookPath({ slug: "rock-of-ages" })).toBe("/books/rock-of-ages");
   });
   it("shows only the buttons that have a link", () => {
-    expect(bookButtons({ purchaseUrl: null, pdfUrl: null })).toEqual([]);
-    expect(bookButtons({ purchaseUrl: "https://buy", pdfUrl: null })).toEqual([
+    expect(bookButtons({ title: "A", purchaseUrl: null, pdfUrl: null })).toEqual([]);
+    expect(bookButtons({ title: "A", purchaseUrl: "https://buy", pdfUrl: null })).toEqual([
       { label: "How to get a copy", href: "https://buy", variant: "primary" },
     ]);
-    expect(bookButtons({ purchaseUrl: null, pdfUrl: pdf }).map((x) => x.variant)).toEqual([
-      "primary",
-    ]);
+    expect(
+      bookButtons({ title: "A", purchaseUrl: null, pdfUrl: pdf }).map((x) => x.variant),
+    ).toEqual(["primary"]);
   });
   it("makes the copy button primary and the PDF secondary when both show", () => {
-    const both = bookButtons({ purchaseUrl: "https://buy", pdfUrl: pdf });
+    const both = bookButtons({ title: "A", purchaseUrl: "https://buy", pdfUrl: pdf });
     expect(both.map((x) => [x.label, x.variant])).toEqual([
       ["How to get a copy", "primary"],
       ["Download PDF", "secondary"],
     ]);
   });
-  it("sends the PDF as an attachment so it downloads", () => {
-    expect(bookButtons({ purchaseUrl: null, pdfUrl: pdf })[0]!.href).toBe(
-      "https://res.cloudinary.com/demo/raw/upload/fl_attachment/v1/abc.pdf",
+  it("sends the PDF as an attachment named after the book", () => {
+    expect(bookButtons({ title: "A", purchaseUrl: null, pdfUrl: pdf })[0]!.href).toBe(
+      "https://res.cloudinary.com/demo/raw/upload/fl_attachment:A/v1/abc.pdf",
     );
   });
   it("joins kind and year for the meta line", () => {

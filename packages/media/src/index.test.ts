@@ -60,6 +60,17 @@ describe("isCloudinaryPdfUrl", () => {
     expect(downloadUrl(want)).toBe(want);
     expect(downloadUrl("https://example.org/a.pdf")).toBe("https://example.org/a.pdf");
   });
+  it("names the download, dropping what Cloudinary rejects", () => {
+    const flag = (name: string) => downloadUrl(pdf, name).split("/raw/upload/")[1]!.split("/")[0];
+    expect(flag("Rock of Ages")).toBe("fl_attachment:Rock%20of%20Ages");
+    expect(flag("God's Own: Vol. 1/2, Conqueror’s")).toBe(
+      "fl_attachment:Gods%20Own%20Vol%201%202%20Conquerors",
+    );
+    expect(flag("Ọlọ́run")).toBe("fl_attachment:Olorun");
+    expect(flag("'.,/:")).toBe("fl_attachment");
+    const named = downloadUrl(pdf, "Rock of Ages");
+    expect(downloadUrl(named, "Rock of Ages")).toBe(named);
+  });
   it("accepts a raw file URL on Cloudinary only", () => {
     expect(isCloudinaryPdfUrl(pdf)).toBe(true);
     expect(isCloudinaryPdfUrl(url)).toBe(false);

@@ -37,13 +37,29 @@ export function isCloudinaryPdfUrl(value: string, cloudName?: string): boolean {
 }
 
 /**
- * A delivery URL that makes the browser save the file instead of showing it
- * (Cloudinary's `fl_attachment`). Other URLs are returned unchanged.
+ * A name Cloudinary accepts after `fl_attachment:`, which answers 400 to full stops, to
+ * apostrophes even when encoded, and to non-ASCII letters. Accents are stripped from letters
+ * and apostrophes dropped, so words stay whole.
  */
-export function downloadUrl(url: string): string {
-  if (!isCloudinaryPdfUrl(url) || url.includes("/fl_attachment/")) return url;
-  const i = url.indexOf(RAW_MARKER);
-  return `${url.slice(0, i + RAW_MARKER.length)}fl_attachment/${url.slice(i + RAW_MARKER.length)}`;
+const attachmentName = (name: string) =>
+  name
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .replace(/['’‘]/g, "")
+    .replace(/[^A-Za-z0-9_-]+/g, " ")
+    .trim();
+
+/**
+ * A delivery URL that makes the browser save the file instead of showing it
+ * (Cloudinary's `fl_attachment`), as `<name>.pdf` when a usable name is given.
+ * Other URLs are returned unchanged.
+ */
+export function downloadUrl(url: string, name = ""): string {
+  if (!isCloudinaryPdfUrl(url) || /\/fl_attachment[:/]/.test(url)) return url;
+  const i = url.indexOf(RAW_MARKER) + RAW_MARKER.length;
+  const clean = attachmentName(name);
+  const flag = clean ? `fl_attachment:${encodeURIComponent(clean)}` : "fl_attachment";
+  return `${url.slice(0, i)}${flag}/${url.slice(i)}`;
 }
 
 export type ImageContentType = keyof typeof imageUploadConfig.allowedTypes;
