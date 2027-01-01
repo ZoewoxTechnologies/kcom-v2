@@ -126,6 +126,16 @@ describe("dashboard", () => {
     );
   });
 
+  it.each(["admin", "editor"])("links each count tile to its page (%s)", (role) => {
+    auth.role = role;
+    mockApi({});
+    renderPage();
+    const href = (name: string) => screen.getByRole("link", { name }).getAttribute("href");
+    expect(href("Subscribers")).toBe("/subscribers");
+    expect(href("Published capsules")).toBe("/capsules");
+    expect(href("Upcoming events")).toBe("/events");
+  });
+
   it("has empty states", async () => {
     mockApi({});
     renderPage();

@@ -87,7 +87,7 @@ export function AsyncPanel<T>({
 
 /**
  * A stat tile that loads its own number: a label with a skeleton or a short error and Try again.
- * With `to`, the whole tile links there in every state.
+ * The whole tile links to `to` in every state.
  */
 export function AsyncTile<T>({
   label,
@@ -97,20 +97,16 @@ export function AsyncTile<T>({
 }: {
   label: string;
   load: () => Promise<T>;
-  to?: string;
+  to: string;
   /** Renders the inside of the loaded tile. */
   children: (data: T) => ReactNode;
 }) {
   const shell = (body: ReactNode) => (
-    <div className={to ? "kc-stat kc-stat--link" : "kc-stat"}>
-      {to ? (
-        // Stretched over the tile by CSS, so Try again stays a separate button, not nested in a link.
-        <Link className="kc-stat__label" to={to}>
-          {label}
-        </Link>
-      ) : (
-        <span className="kc-stat__label">{label}</span>
-      )}
+    <div className="kc-stat kc-stat--link">
+      {/* Stretched over the tile by CSS, so Try again stays a separate button, not nested in a link. */}
+      <Link className="kc-stat__label" to={to}>
+        {label}
+      </Link>
       {body}
     </div>
   );

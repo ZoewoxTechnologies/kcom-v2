@@ -64,7 +64,7 @@ export function DashboardPage() {
 
 function SubscribersTile() {
   return (
-    <AsyncTile label="Subscribers" load={loadSubscribers}>
+    <AsyncTile label="Subscribers" to="/subscribers" load={loadSubscribers}>
       {(s) => (
         <>
           <span className="kc-stat__value">{s.confirmed.toLocaleString("en")}</span>
@@ -77,7 +77,7 @@ function SubscribersTile() {
 
 function PublishedTile() {
   return (
-    <AsyncTile label="Published capsules" load={loadPublished}>
+    <AsyncTile label="Published capsules" to="/capsules" load={loadPublished}>
       {(p) => (
         <>
           <span className="kc-stat__value">{p.published.toLocaleString("en")}</span>
@@ -128,7 +128,7 @@ function TomorrowNotice({ tomorrow }: { tomorrow: string }) {
 
 function EventsTile() {
   return (
-    <AsyncTile label="Upcoming events" load={upcomingEventsSummary}>
+    <AsyncTile label="Upcoming events" to="/events" load={upcomingEventsSummary}>
       {(events) => (
         <>
           <span className="kc-stat__value">{events.total}</span>
