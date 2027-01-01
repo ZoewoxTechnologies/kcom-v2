@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
 import { Async, AsyncPanel, AsyncTile } from "./Async";
 
 describe("Async", () => {
@@ -35,14 +36,14 @@ describe("AsyncPanel and AsyncTile", () => {
   it("keep the title or label while loading and when failing", async () => {
     const fail = (): Promise<string> => Promise.reject(new Error("x"));
     render(
-      <>
+      <MemoryRouter>
         <AsyncPanel title="Recent activity" load={fail}>
           {() => null}
         </AsyncPanel>
-        <AsyncTile label="Subscribers" load={fail}>
+        <AsyncTile label="Subscribers" to="/subscribers" load={fail}>
           {() => null}
         </AsyncTile>
-      </>,
+      </MemoryRouter>,
     );
     expect(screen.getByRole("heading", { name: "Recent activity" })).toBeTruthy();
     expect(screen.getByText("Subscribers")).toBeTruthy();

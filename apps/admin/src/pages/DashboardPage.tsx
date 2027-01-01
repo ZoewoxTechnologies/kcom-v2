@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import { Link } from "react-router";
 import { Badge, Banner, Button, DEFAULT_TIME_ZONE, formatShortDateYear } from "@kcom/ui";
+import { useAuth } from "../auth/AuthProvider";
 import { capsuleEditPath, listDrafts } from "../capsules/api";
 import type { CapsuleSummary } from "../capsules/api";
 import { addDays, lagosDay, shortDayLabel } from "../capsules/days";
@@ -14,7 +15,10 @@ import {
 } from "../dashboard/api";
 import { activityWhen, comingUp, draftsOf, greeting } from "../dashboard/summary";
 import { Panel, PanelRow } from "../dashboard/widgets";
+import { getDonationSummary } from "../donations/api";
+import { formatNaira, fromPaidGifts } from "../donations/format";
 import { upcomingEventsSummary } from "../events/api";
+import { canOpen } from "../shell/nav";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const newCapsulePath = (day: string) => `/capsules/new?day=${day}`;
@@ -29,6 +33,9 @@ export function DashboardPage() {
   const [now] = useState(() => new Date());
   const today = lagosDay(now);
   const tomorrow = addDays(today, 1);
+  const { user } = useAuth();
+  // Whoever can open the Donations page gets its tile; nobody else even asks for the figures.
+  const seesDonations = !!user && canOpen(user.role, "/donations");
 
   return (
     <section className="kc-dash">
@@ -43,8 +50,9 @@ export function DashboardPage() {
         <SubscribersTile />
         <PublishedTile />
         <EventsTile />
-        <TomorrowNotice tomorrow={tomorrow} />
+        {seesDonations && <DonationsTile />}
       </div>
+      <TomorrowNotice tomorrow={tomorrow} />
       <div className="kc-dash__panels">
         <ComingUpPanel today={today} />
         <DraftsPanel />
@@ -56,7 +64,7 @@ export function DashboardPage() {
 
 function SubscribersTile() {
   return (
-    <AsyncTile label="Subscribers" load={loadSubscribers}>
+    <AsyncTile label="Subscribers" to="/subscribers" load={loadSubscribers}>
       {(s) => (
         <>
           <span className="kc-stat__value">{s.confirmed.toLocaleString("en")}</span>
@@ -69,7 +77,7 @@ function SubscribersTile() {
 
 function PublishedTile() {
   return (
-    <AsyncTile label="Published capsules" load={loadPublished}>
+    <AsyncTile label="Published capsules" to="/capsules" load={loadPublished}>
       {(p) => (
         <>
           <span className="kc-stat__value">{p.published.toLocaleString("en")}</span>
@@ -80,7 +88,7 @@ function PublishedTile() {
   );
 }
 
-/** A heads-up spanning the stats row when tomorrow's capsule is not written, or that it could not be checked. */
+/** A heads-up under the stats row when tomorrow's capsule is not written, or that it could not be checked. */
 function TomorrowNotice({ tomorrow }: { tomorrow: string }) {
   const load = useCallback(() => loadCapsulesOn(tomorrow), [tomorrow]);
   return (
@@ -90,7 +98,6 @@ function TomorrowNotice({ tomorrow }: { tomorrow: string }) {
       error={(retry) => (
         <Banner
           variant="danger"
-          className="kc-dash__notice"
           action={
             <Button variant="tertiary" size="sm" onClick={retry}>
               Try again
@@ -104,7 +111,6 @@ function TomorrowNotice({ tomorrow }: { tomorrow: string }) {
       {(capsules) =>
         capsules.length === 0 && (
           <Banner
-            className="kc-dash__notice"
             action={
               <Link className="kc-btn kc-btn--tertiary" to={newCapsulePath(tomorrow)}>
                 Write it now
@@ -122,7 +128,7 @@ function TomorrowNotice({ tomorrow }: { tomorrow: string }) {
 
 function EventsTile() {
   return (
-    <AsyncTile label="Upcoming events" load={upcomingEventsSummary}>
+    <AsyncTile label="Upcoming events" to="/events" load={upcomingEventsSummary}>
       {(events) => (
         <>
           <span className="kc-stat__value">{events.total}</span>
@@ -131,6 +137,19 @@ function EventsTile() {
               ? `Next: ${shortDayLabel(lagosDay(events.next)).slice(4)}`
               : "None planned"}
           </span>
+        </>
+      )}
+    </AsyncTile>
+  );
+}
+
+function DonationsTile() {
+  return (
+    <AsyncTile label="Donations this month" to="/donations" load={getDonationSummary}>
+      {(d) => (
+        <>
+          <span className="kc-stat__value kc-stat__value--money">{formatNaira(d.paidKobo)}</span>
+          <span className="kc-stat__note">{fromPaidGifts(d.paidCount)}</span>
         </>
       )}
     </AsyncTile>

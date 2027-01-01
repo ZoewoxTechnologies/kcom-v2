@@ -5,6 +5,10 @@ import { capitalise } from "../lib/text";
 export const formatNaira = (kobo: number) =>
   new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN" }).format(kobo / 100);
 
+/** "from 1 paid gift" or "from 12 paid gifts", to follow an amount of money. */
+export const fromPaidGifts = (count: number) =>
+  `from ${count} paid ${count === 1 ? "gift" : "gifts"}`;
+
 /** One label per kind; the record type makes a new kind a compile error here. */
 export const KIND_LABELS: Record<DonationKind, string> = {
   one_off: "One-time",
