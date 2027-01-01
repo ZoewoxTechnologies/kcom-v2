@@ -1,4 +1,4 @@
-import { Hono, type Context } from "hono";
+import { Hono } from "hono";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { donations, type CapsuleDb } from "@kcom/db";
@@ -6,8 +6,8 @@ import { abandonStaleDonations } from "../donation-sweep.js";
 import { HttpError } from "../errors.js";
 import { requireDonationsEnabled } from "../require-donations-enabled.js";
 import { validate } from "../validate.js";
-import { DEFAULT_TRUSTED_PROXY_HOPS, requestClientIp } from "../client-ip.js";
-import { overLimit, type RateLimit } from "../rate-limit.js";
+import { DEFAULT_TRUSTED_PROXY_HOPS } from "../client-ip.js";
+import { overLimitByIp } from "../rate-limit.js";
 import { PaystackError, type PaystackClient } from "../paystack.js";
 import type { BotCheck } from "./contact.js";
 
@@ -46,29 +46,6 @@ const body = z.strictObject({
 /** What our reference generator produces: `kcom_` and a UUID without dashes. */
 const referenceParam = z.object({ reference: z.string().regex(/^kcom_[0-9a-f]{32}$/) });
 
-/**
- * Counts this request against the caller's IP under `scope`. With no client IP there is nothing to
- * count, so the limit is skipped with a warning; `ip` is returned for callers that need it.
- */
-async function countByIp(
-  db: CapsuleDb,
-  c: Context,
-  trustedProxyHops: number,
-  scope: string,
-  limit: RateLimit,
-): Promise<{ ip: string | undefined; limited: boolean }> {
-  const ip = requestClientIp(c, trustedProxyHops);
-  if (!ip) {
-    console.warn(
-      `[donations] no client IP available; ${scope} rate limit skipped for this request`,
-    );
-    return { ip, limited: false };
-  }
-  const limited = await overLimit(db, `${scope}:${ip}`, limit);
-  if (limited) console.warn(`[donations] ${scope} rate limit exceeded (ip: ${ip})`);
-  return { ip, limited };
-}
-
 export type DonationsOptions = {
   /** Routes answer 404 unless true (DONATIONS_ENABLED). */
   enabled: boolean;
@@ -101,7 +78,7 @@ export const donationRoutes = (
         console.error("[donations] enabled but PAYSTACK_SECRET_KEY is not set");
         throw new HttpError(503, "unavailable", "Online giving is not available right now.");
       }
-      const { ip, limited } = await countByIp(
+      const { ip, limited } = await overLimitByIp(
         db,
         c,
         trustedProxyHops,
@@ -167,7 +144,7 @@ export const donationRoutes = (
     })
     /** Status of one gift for the thank-you page to poll. Only fields safe to show the donor. */
     .get("/:reference", validate("param", referenceParam), async (c) => {
-      const { limited } = await countByIp(
+      const { limited } = await overLimitByIp(
         db,
         c,
         trustedProxyHops,

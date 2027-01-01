@@ -27,15 +27,18 @@ type PaystackEvent = {
 /** Paystack events are small JSON documents; anything bigger is refused unread. */
 const MAX_BODY_BYTES = 64 * 1024;
 
-/** Statuses a successful charge may move forward from. */
-const PAYABLE = ["pending", "failed", "abandoned"] as const;
+/**
+ * Donation statuses a confirmed payment may still move to paid. Paid, refunded and disputed gifts
+ * are never overwritten. (Our "abandoned" is a gift we gave up on after 24 hours; it is not
+ * Paystack's transaction status of the same name.)
+ */
+const CAN_BECOME_PAID = ["pending", "failed", "abandoned"] as const;
 
 /**
- * Verify statuses that will not change. Anything else may still become success, including
- * abandoned (the customer has not completed the transaction yet), pending, ongoing, processing
- * and queued.
+ * Paystack transaction statuses that will never become success. Any other status (abandoned,
+ * pending, ongoing, processing, queued) can still complete, so the event is retried instead.
  */
-const FINAL_FAILURE_STATUSES = ["failed", "reversed"];
+const NEVER_SUCCEEDS_STATUSES = ["failed", "reversed"];
 
 /** A problem with an event that retrying cannot fix: recorded on the event, answered 200. */
 class PermanentEventError extends Error {}
@@ -84,11 +87,13 @@ async function handleChargeSuccess(db: CapsuleDb, paystack: PaystackClient, refe
 
   // Never trust the webhook body for money: ask Paystack.
   const tx = await paystack.verifyTransaction(reference);
-  if (FINAL_FAILURE_STATUSES.includes(tx.status)) {
+  if (NEVER_SUCCEEDS_STATUSES.includes(tx.status)) {
     throw new PermanentEventError(`Paystack reports status ${tx.status}`);
   }
   // Not final yet: fail loudly so the event stays unprocessed and Paystack retries it.
   if (tx.status !== "success") throw new Error(`Paystack reports status ${tx.status}`);
+  // We set the amount when starting the gift, so a difference means the reference was reused, the
+  // Paystack plan overrode the amount, or the row was changed. Never mark such a gift paid.
   if (tx.amountKobo !== row.amountKobo || tx.currency !== row.currency) {
     throw new PermanentEventError(
       `amount mismatch: expected ${row.amountKobo} ${row.currency}, got ${tx.amountKobo} ${tx.currency}`,
@@ -104,7 +109,7 @@ async function handleChargeSuccess(db: CapsuleDb, paystack: PaystackClient, refe
       channel: tx.channel || null,
       customerCode: tx.customerCode,
     })
-    .where(and(eq(donations.id, row.id), inArray(donations.status, PAYABLE)));
+    .where(and(eq(donations.id, row.id), inArray(donations.status, CAN_BECOME_PAID)));
 }
 
 async function handleChargeFailed(db: CapsuleDb, reference: string) {
