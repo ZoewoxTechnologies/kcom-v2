@@ -17,5 +17,5 @@ export const DonationStatusBadge = ({ status }: { status: DonationStatus }) => (
   <Badge variant={variants[status]}>{capitalise(status)}</Badge>
 );
 
-/** Marks a gift whose donor asked to be hidden from public display. */
-export const AnonymousTag = () => <Tag>Anonymous</Tag>;
+/** Marks a gift whose donor asked to be hidden from public display; sized like the status badge beside it. */
+export const AnonymousTag = () => <Tag size="sm">Anonymous</Tag>;
