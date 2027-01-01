@@ -1,5 +1,7 @@
+import type { Context } from "hono";
 import { sql } from "drizzle-orm";
 import { rateLimits, type CapsuleDb } from "@kcom/db";
+import { requestClientIp } from "./client-ip.js";
 
 export type RateLimit = { max: number; windowMs: number };
 
@@ -26,4 +28,25 @@ export async function overLimit(
     })
     .returning({ count: rateLimits.count });
   return row!.count > limit.max;
+}
+
+/**
+ * Counts this request against the caller's IP under `scope`. With no client IP there is nothing to
+ * count, so the limit is skipped with a warning; `ip` is returned for callers that also need it.
+ */
+export async function overLimitByIp(
+  db: CapsuleDb,
+  c: Context,
+  trustedProxyHops: number,
+  scope: string,
+  limit: RateLimit,
+): Promise<{ ip: string | undefined; limited: boolean }> {
+  const ip = requestClientIp(c, trustedProxyHops);
+  if (!ip) {
+    console.warn(`[${scope}] no client IP available; rate limit skipped for this request`);
+    return { ip, limited: false };
+  }
+  const limited = await overLimit(db, `${scope}:${ip}`, limit);
+  if (limited) console.warn(`[${scope}] rate limit exceeded (ip: ${ip})`);
+  return { ip, limited };
 }
