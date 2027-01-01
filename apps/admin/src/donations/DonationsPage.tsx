@@ -5,7 +5,7 @@ import { SEARCH_DELAY_MS, useDebouncedValue } from "../lib/useDebouncedValue";
 import { listDonations, type DonationFilters, type DonationPage } from "./api";
 import { donationColumns } from "./donationColumns";
 import { DonationFilterBar } from "./DonationFilterBar";
-import { formatNaira } from "./format";
+import { formatNaira, fromPaidGifts } from "./format";
 
 const NO_FACETS: Omit<DonationFilters, "q"> = { status: "", kind: "", from: "", to: "" };
 
@@ -57,8 +57,7 @@ export function DonationsPage() {
         <h1>Donations</h1>
         {data && (
           <p className="kc-donations__total">
-            <strong>{formatNaira(data.paidKobo)}</strong> from {data.paidCount} paid{" "}
-            {data.paidCount === 1 ? "gift" : "gifts"}
+            <strong>{formatNaira(data.paidKobo)}</strong> {fromPaidGifts(data.paidCount)}
           </p>
         )}
       </header>

@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import { Link } from "react-router";
 import { Badge, Banner, Button, DEFAULT_TIME_ZONE, formatShortDateYear } from "@kcom/ui";
+import { useAuth } from "../auth/AuthProvider";
 import { capsuleEditPath, listDrafts } from "../capsules/api";
 import type { CapsuleSummary } from "../capsules/api";
 import { addDays, lagosDay, shortDayLabel } from "../capsules/days";
@@ -14,7 +15,10 @@ import {
 } from "../dashboard/api";
 import { activityWhen, comingUp, draftsOf, greeting } from "../dashboard/summary";
 import { Panel, PanelRow } from "../dashboard/widgets";
+import { getDonationSummary } from "../donations/api";
+import { formatNaira, fromPaidGifts } from "../donations/format";
 import { upcomingEventsSummary } from "../events/api";
+import { navFor } from "../shell/nav";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const newCapsulePath = (day: string) => `/capsules/new?day=${day}`;
@@ -29,6 +33,9 @@ export function DashboardPage() {
   const [now] = useState(() => new Date());
   const today = lagosDay(now);
   const tomorrow = addDays(today, 1);
+  const { user } = useAuth();
+  // Whoever can open the Donations page gets its tile; nobody else even asks for the figures.
+  const seesDonations = !!user && navFor(user.role).some((item) => item.path === "/donations");
 
   return (
     <section className="kc-dash">
@@ -43,6 +50,7 @@ export function DashboardPage() {
         <SubscribersTile />
         <PublishedTile />
         <EventsTile />
+        {seesDonations && <DonationsTile />}
         <TomorrowNotice tomorrow={tomorrow} />
       </div>
       <div className="kc-dash__panels">
@@ -131,6 +139,19 @@ function EventsTile() {
               ? `Next: ${shortDayLabel(lagosDay(events.next)).slice(4)}`
               : "None planned"}
           </span>
+        </>
+      )}
+    </AsyncTile>
+  );
+}
+
+function DonationsTile() {
+  return (
+    <AsyncTile label="Donations this month" to="/donations" load={getDonationSummary}>
+      {(d) => (
+        <>
+          <span className="kc-stat__value kc-stat__value--money">{formatNaira(d.paidKobo)}</span>
+          <span className="kc-stat__note">{fromPaidGifts(d.paidCount)}</span>
         </>
       )}
     </AsyncTile>

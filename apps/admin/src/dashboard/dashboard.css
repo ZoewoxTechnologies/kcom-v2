@@ -40,6 +40,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
+    container-type: inline-size;
     padding: 20px;
     background: var(--color-surface);
     border: 1px solid var(--color-line);
@@ -69,6 +70,38 @@
   }
   .kc-stat .kc-btn {
     align-self: flex-start;
+    /* Stays clickable above a linked tile's stretched link. */
+    position: relative;
+    z-index: 1;
+  }
+  .kc-stat--link {
+    position: relative;
+
+    & > a {
+      align-self: flex-start;
+      text-decoration: none;
+    }
+    & > a::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius);
+    }
+    & > a:focus-visible {
+      outline: none;
+    }
+    & > a:focus-visible::after {
+      outline: 2px solid var(--color-focus);
+      outline-offset: 2px;
+    }
+    &:hover {
+      border-color: var(--color-primary);
+    }
+  }
+  /* Money is far longer than a count, so it shrinks with its tile instead of overflowing. */
+  .kc-stat__value--money {
+    font-size: min(2.5rem, 15cqi);
+    overflow-wrap: anywhere;
   }
 
   .kc-panel {

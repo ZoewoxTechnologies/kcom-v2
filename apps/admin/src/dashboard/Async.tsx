@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import type { ReactNode } from "react";
+import { Link } from "react-router";
 import { Banner, Button, Skeleton, SkeletonRows } from "@kcom/ui";
 
 type State<T> = { status: "loading" } | { status: "error" } | { status: "ready"; data: T };
@@ -84,20 +85,32 @@ export function AsyncPanel<T>({
   );
 }
 
-/** A stat tile that loads its own number: a label with a skeleton or a short error and Try again. */
+/**
+ * A stat tile that loads its own number: a label with a skeleton or a short error and Try again.
+ * With `to`, the whole tile links there in every state.
+ */
 export function AsyncTile<T>({
   label,
   load,
+  to,
   children,
 }: {
   label: string;
   load: () => Promise<T>;
+  to?: string;
   /** Renders the inside of the loaded tile. */
   children: (data: T) => ReactNode;
 }) {
   const shell = (body: ReactNode) => (
-    <div className="kc-stat">
-      <span className="kc-stat__label">{label}</span>
+    <div className={to ? "kc-stat kc-stat--link" : "kc-stat"}>
+      {to ? (
+        // Stretched over the tile by CSS, so Try again stays a separate button, not nested in a link.
+        <Link className="kc-stat__label" to={to}>
+          {label}
+        </Link>
+      ) : (
+        <span className="kc-stat__label">{label}</span>
+      )}
       {body}
     </div>
   );
