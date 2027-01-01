@@ -1,7 +1,8 @@
-import { useId, useRef, useState } from "react";
+import { useId } from "react";
 import { Button } from "@kcom/ui";
 import { uploadImage as defaultUpload, validateImageFile } from "../richtext/uploadImage";
-import type { UploadedImage } from "../richtext/uploadImage";
+import type { UploadedFile } from "../uploads/signedUpload";
+import { useFileUpload } from "./useFileUpload";
 
 export interface ImageUploadFieldProps {
   label: string;
@@ -9,7 +10,7 @@ export interface ImageUploadFieldProps {
   value: string | null;
   onChange: (url: string | null) => void;
   help?: string;
-  upload?: (file: File, onProgress: (fraction: number) => void) => Promise<UploadedImage>;
+  upload?: (file: File, onProgress: (fraction: number) => void) => Promise<UploadedFile>;
   disabled?: boolean;
   /** Show an "(optional)" marker beside the label. */
   optional?: boolean;
@@ -35,42 +36,28 @@ export function ImageUploadField({
   fit = "cover",
 }: ImageUploadFieldProps) {
   const id = useId();
-  const input = useRef<HTMLInputElement>(null);
-  const [progress, setProgress] = useState<number | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  const pick = async (file: File | undefined) => {
-    if (!file) return;
-    const invalid = validateImageFile(file);
-    if (invalid) return setError(invalid);
-    setError(null);
-    setProgress(0);
-    try {
-      const { src } = await upload(file, setProgress);
-      onChange(src);
-    } catch {
-      setError("Couldn’t upload the image. Try again.");
-    } finally {
-      setProgress(null);
-      if (input.current) input.current.value = "";
-    }
-  };
+  const { input, progress, error, pick } = useFileUpload({
+    upload,
+    validate: validateImageFile,
+    onChange,
+    noun: "image",
+  });
 
   return (
-    <div className="kc-image-field">
-      <span className={visibleLabel ? "kc-label" : "kc-image-field__label"} id={`${id}-label`}>
+    <div className="kc-upload-field">
+      <span className={visibleLabel ? "kc-label" : "kc-upload-field__label"} id={`${id}-label`}>
         {label}
         {optional && <span className="kc-field__marker"> (optional)</span>}
       </span>
       {value && (
         <img
-          className={`kc-image-field__preview${aspectRatio <= 1 ? " kc-image-field__preview--narrow" : ""}${fit === "contain" ? " kc-image-field__preview--contain" : ""}`}
+          className={`kc-upload-field__preview${aspectRatio <= 1 ? " kc-upload-field__preview--narrow" : ""}${fit === "contain" ? " kc-upload-field__preview--contain" : ""}`}
           style={{ aspectRatio }}
           src={value}
           alt=""
         />
       )}
-      <div className="kc-image-field__actions">
+      <div className="kc-upload-field__actions">
         <Button
           variant="secondary"
           disabled={disabled || progress !== null}
@@ -96,9 +83,9 @@ export function ImageUploadField({
         aria-labelledby={`${id}-label`}
         onChange={(e) => void pick(e.target.files?.[0])}
       />
-      {help && !error && <span className="kc-image-field__help">{help}</span>}
+      {help && !error && <span className="kc-upload-field__help">{help}</span>}
       {error && (
-        <span className="kc-image-field__error" role="alert">
+        <span className="kc-upload-field__error" role="alert">
           {error}
         </span>
       )}

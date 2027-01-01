@@ -38,7 +38,7 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
       <a href="/blog">Blog</a>
       {post.tags[0] && <> / {post.tags[0]}</>}
     </nav>
-    <div class="prose" set:html={html} />
+    <div class="prose rich-text" set:html={html} />
     {post.tags.length > 0 && (
       <ul class="tags" aria-label="Tags">
         {post.tags.map((t) => (
@@ -80,14 +80,6 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
     font-size: var(--text-sm);
     color: color-mix(in srgb, var(--banner-text) 88%, transparent);
   }
-  .prose {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-  }
-  .prose :global(p) {
-    margin: 0;
-  }
   .prose :global(p:first-child) {
     font-size: 1.25rem;
     line-height: 1.6;
@@ -96,7 +88,6 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
   .prose :global(h3),
   .prose :global(h4) {
     margin: var(--space-3) 0 0;
-    font-family: var(--font-title);
     font-weight: 600;
     line-height: 1.15;
   }
@@ -106,14 +97,6 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
   .prose :global(h3) {
     font-size: 1.4rem;
   }
-  .prose :global(ul),
-  .prose :global(ol) {
-    margin: 0;
-    padding-inline-start: 1.4rem;
-  }
-  .prose :global(a) {
-    color: var(--color-primary);
-  }
   .prose :global(blockquote) {
     margin: var(--space-2) 0;
     border-inline-start: 3px solid var(--color-gold);
@@ -122,9 +105,6 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
     font-style: italic;
     font-size: 1.1875rem;
     line-height: 1.5;
-  }
-  .prose :global(blockquote p) {
-    margin: 0;
   }
   /* A closing paragraph in a quote is its reference. */
   .prose :global(blockquote p:last-child:not(:first-child)) {

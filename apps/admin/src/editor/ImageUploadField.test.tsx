@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ImageUploadField } from "./ImageUploadField";
 
-const preview = () => document.querySelector<HTMLImageElement>(".kc-image-field__preview")!;
+const preview = () => document.querySelector<HTMLImageElement>(".kc-upload-field__preview")!;
 const props = {
   label: "Image",
   value: "https://res.cloudinary.com/x/image/upload/a.jpg",
@@ -20,7 +20,7 @@ describe("ImageUploadField", () => {
   it("uses the given aspect ratio", () => {
     render(<ImageUploadField {...props} aspectRatio={1} />);
     expect(preview().style.aspectRatio).toBe("1 / 1");
-    expect(preview()).toHaveClass("kc-image-field__preview--narrow");
+    expect(preview()).toHaveClass("kc-upload-field__preview--narrow");
   });
 
   it("offers Choose when empty and Remove clears a set image", async () => {

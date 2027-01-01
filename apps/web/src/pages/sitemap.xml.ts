@@ -5,8 +5,23 @@ import { allBlogPosts } from "../lib/blog";
 import { renderSitemap, sitemapEntries } from "../lib/seo";
 
 export const GET: APIRoute = async ({ url }) => {
-  const [capsules, series, posts, upcoming, past] = await Promise.all([data.listAllCapsules(), data.listSeries(), allBlogPosts(data), data.listEvents("upcoming"), data.listEvents("past")]);
+  const [capsules, series, posts, upcoming, past, books] = await Promise.all([
+    data.listAllCapsules(),
+    data.listSeries(),
+    allBlogPosts(data),
+    data.listEvents("upcoming"),
+    data.listEvents("past"),
+    data.listBooks(),
+  ]);
   const origin = publicOrigin(url);
-  const xml = renderSitemap(origin, sitemapEntries({ capsules, series, posts, events: [...upcoming, ...past] }));
-  return new Response(xml, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=0, s-maxage=3600" } });
+  const xml = renderSitemap(
+    origin,
+    sitemapEntries({ capsules, series, posts, events: [...upcoming, ...past], books }),
+  );
+  return new Response(xml, {
+    headers: {
+      "content-type": "application/xml; charset=utf-8",
+      "cache-control": "public, max-age=0, s-maxage=3600",
+    },
+  });
 };

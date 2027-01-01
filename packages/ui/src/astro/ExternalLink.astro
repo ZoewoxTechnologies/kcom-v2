@@ -1,0 +1,30 @@
+---
+/* A link that opens in a new tab: adds a small north-east arrow and tells screen readers it opens a new tab.
+   Import "@kcom/ui/external-link.css" and "@kcom/ui/a11y.css" once per page. */
+import { EXTERNAL_LINK_ICON_PATHS, OPENS_IN_NEW_TAB } from "../lib/external-link";
+interface Props {
+  href: string;
+  class?: string;
+}
+const { href, class: className, ...rest } = Astro.props;
+---
+
+<a {...rest} class={className} href={href} target="_blank" rel="noopener noreferrer">
+  <slot />{" "}
+  <svg
+    class="kc-external-icon"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+    focusable="false"
+  >
+    {EXTERNAL_LINK_ICON_PATHS.map((d) => (
+      <path d={d} />
+    ))}
+  </svg>
+  <span class="kc-visually-hidden">{OPENS_IN_NEW_TAB}</span>
+</a>

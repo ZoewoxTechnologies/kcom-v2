@@ -1,0 +1,11 @@
+@layer reset, tokens, base, components, utilities;
+@layer components {
+  /* Small arrow after the text of a link that opens in a new tab. */
+  .kc-external-icon {
+    inline-size: 0.8em;
+    block-size: 0.8em;
+    margin-inline-start: 0.1em;
+    vertical-align: baseline;
+    flex: none;
+  }
+}

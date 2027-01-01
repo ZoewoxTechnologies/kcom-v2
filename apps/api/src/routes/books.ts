@@ -8,6 +8,7 @@ import { HttpError } from "../errors.js";
 import {
   adminCrudRoutes,
   cloudinaryImageUrl,
+  cloudinaryPdfUrl,
   httpUrl,
   publicContentRoutes,
   publishStatus,
@@ -20,6 +21,7 @@ const fields = {
   description: richTextSchema.nullable(),
   coverUrl: cloudinaryImageUrl.nullable(),
   purchaseUrl: httpUrl.max(2000).nullable(),
+  pdfUrl: cloudinaryPdfUrl.nullable(),
   publishedYear: z.number().int().min(1000).max(9999).nullable(),
   position: z.number().int().min(0).max(100_000),
   authorId: z.uuid().nullable(),
@@ -32,6 +34,7 @@ const createBody = z.strictObject({
   description: fields.description.default(null),
   coverUrl: fields.coverUrl.default(null),
   purchaseUrl: fields.purchaseUrl.default(null),
+  pdfUrl: fields.pdfUrl.default(null),
   publishedYear: fields.publishedYear.default(null),
   position: fields.position.default(0),
   authorId: fields.authorId.default(null),

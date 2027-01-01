@@ -64,7 +64,7 @@ Use `--clean --if-exists` only when restoring over an existing database you inte
 
 The admin dashboard's "Recent activity" reads the `activity_log` table. The workflow
 `.github/workflows/activity-archive.yml` keeps it small. It runs at 03:30 UTC on the 1st of each month
-and on manual trigger (Actions → activity-archive → Run workflow), using the same bucket, secrets and
+and on manual trigger (Actions → admin-activity-log-archive → Run workflow), using the same bucket, secrets and
 variables as the nightly backup:
 
 - A calendar month (UTC) that has turned 6 months old is saved once as `activity/activity-YYYY-MM.json`.

@@ -98,7 +98,7 @@ const prayerHtml = capsule.prayer ? richTextToHtml(capsule.prayer) : "";
     </section>
   )}
 
-  <div class:list={["prose", { dropcap: mode === "today" }]} set:html={bodyHtml} />
+  <div class:list={["prose", "rich-text", { dropcap: mode === "today" }]} set:html={bodyHtml} />
 
   {capsule.decrees.length > 0 && (
     <section class="decrees" aria-label="Decrees">
@@ -117,7 +117,7 @@ const prayerHtml = capsule.prayer ? richTextToHtml(capsule.prayer) : "";
   {prayerHtml && (
     <section class="prayer" aria-label="Prayer">
       <h2>Prayer</h2>
-      <div class="prose" set:html={prayerHtml} />
+      <div class="prose rich-text" set:html={prayerHtml} />
     </section>
   )}
 
@@ -290,14 +290,6 @@ const prayerHtml = capsule.prayer ? richTextToHtml(capsule.prayer) : "";
     font-weight: 700;
     color: var(--color-gold-text);
   }
-  .prose {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-  }
-  .prose :global(p) {
-    margin: 0;
-  }
   .prose :global(blockquote) {
     margin: var(--space-2) 0;
     font-family: var(--font-title);
@@ -305,23 +297,6 @@ const prayerHtml = capsule.prayer ? richTextToHtml(capsule.prayer) : "";
     font-size: 1.75rem;
     line-height: 1.3;
     text-align: center;
-    color: var(--color-primary);
-  }
-  .prose :global(blockquote p) {
-    margin: 0;
-  }
-  .prose :global(h2),
-  .prose :global(h3),
-  .prose :global(h4) {
-    margin: 0;
-    font-family: var(--font-title);
-  }
-  .prose :global(ul),
-  .prose :global(ol) {
-    margin: 0;
-    padding-inline-start: 1.4rem;
-  }
-  .prose :global(a) {
     color: var(--color-primary);
   }
   .capsule > .prose.dropcap > :global(p:first-child)::first-letter {

@@ -1,18 +1,31 @@
+import { randomUUID } from "node:crypto";
 import { Hono } from "hono";
 import { z } from "zod";
-import { imageUploadConfig } from "@kcom/media";
+import { imageUploadConfig, pdfUploadConfig } from "@kcom/media";
 import { HttpError } from "../errors.js";
 import { requireCan, type AuthEnv } from "../require-permission.js";
 import { validate } from "../validate.js";
 import { signParams, type CloudinaryConfig } from "../uploads/cloudinary.js";
 
-const { allowedTypes, maxBytes } = imageUploadConfig;
+const { allowedTypes } = imageUploadConfig;
 
 /** Signing requests allowed per user per window. */
 const RATE_LIMIT = { max: 20, windowMs: 60_000 };
 
+/** What the browser may ask to upload: the image types and PDF. */
+const signableTypes = new Set<string>([...Object.keys(allowedTypes), pdfUploadConfig.contentType]);
+
+/**
+ * Where uploads go in the shared Cloudinary account. Signed, so the folder does not depend on how a preset
+ * is set up in the dashboard: a signed `folder` replaces the preset's own folder rather than adding to it.
+ */
+const UPLOAD_FOLDERS = {
+  image: "projects/kcom/images",
+  pdf: "projects/kcom/documents",
+} as const;
+
 const signBody = z.strictObject({
-  contentType: z.enum(Object.keys(allowedTypes) as [string, ...string[]]),
+  contentType: z.string().refine((t) => signableTypes.has(t), "unsupported content type"),
   size: z.number().int().positive(),
 });
 
@@ -21,9 +34,9 @@ const signBody = z.strictObject({
  * straight to Cloudinary, so image bytes never pass through this API. The
  * Cloudinary upload response carries `secure_url`, `width` and `height`.
  *
- * The signed `upload_preset` (created in Cloudinary, signed mode) is what
- * enforces folder, allowed formats and maximum file size; the browser cannot
- * change them. The declared type and size are also checked here for fast
+ * The signed `folder` keeps files under this project's folders in the shared account. The signed
+ * `upload_preset` (created in Cloudinary, signed mode) enforces allowed formats and maximum file size;
+ * the browser cannot change any of them. The declared type and size are also checked here for fast
  * feedback. `context` records which user uploaded the asset.
  */
 export function adminUploadRoutes(cloudinary: CloudinaryConfig | undefined) {
@@ -46,11 +59,14 @@ export function adminUploadRoutes(cloudinary: CloudinaryConfig | undefined) {
     requireCan("content:write"),
     validate("json", signBody),
     (c) => {
-      const { size } = c.req.valid("json");
+      const { size, contentType } = c.req.valid("json");
+      const isPdf = contentType === pdfUploadConfig.contentType;
+      const maxBytes = isPdf ? pdfUploadConfig.maxBytes : imageUploadConfig.maxBytes;
+      const preset = isPdf ? cloudinary?.documentUploadPreset : cloudinary?.uploadPreset;
       if (size > maxBytes) {
         throw new HttpError(422, "file_too_large", `file must be at most ${maxBytes} bytes`);
       }
-      if (!cloudinary) {
+      if (!cloudinary || (isPdf && !preset)) {
         throw new HttpError(503, "uploads_unavailable", "uploads are not configured");
       }
       const now = Date.now();
@@ -62,10 +78,13 @@ export function adminUploadRoutes(cloudinary: CloudinaryConfig | undefined) {
       const params = {
         context: `uploaded_by=${c.var.user.id}`,
         timestamp: Math.floor(now / 1000),
-        ...(cloudinary.uploadPreset ? { upload_preset: cloudinary.uploadPreset } : {}),
+        folder: isPdf ? UPLOAD_FOLDERS.pdf : UPLOAD_FOLDERS.image,
+        // A random name ending in .pdf, so the stored URL can be checked and the file downloads as a PDF.
+        ...(isPdf ? { public_id: `${randomUUID()}.pdf` } : {}),
+        ...(preset ? { upload_preset: preset } : {}),
       };
       return c.json({
-        uploadUrl: `https://api.cloudinary.com/v1_1/${cloudinary.cloudName}/image/upload`,
+        uploadUrl: `https://api.cloudinary.com/v1_1/${cloudinary.cloudName}/${isPdf ? "raw" : "image"}/upload`,
         apiKey: cloudinary.apiKey,
         signature: signParams(params, cloudinary.apiSecret),
         params,

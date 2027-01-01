@@ -190,6 +190,13 @@
       "when": 1798734243951,
       "tag": "0026_donations_created_at_idx",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1798814261666,
+      "tag": "0027_books_pdf_url",
+      "breakpoints": true
     }
   ]
 }

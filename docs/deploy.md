@@ -90,6 +90,7 @@ Also set these repository variables (plain values, not secret). Suggested stagin
 | `CLOUDINARY_CLOUD_NAME`       | api             | Cloudinary cloud name                                                              |
 | `CLOUDINARY_API_KEY`          | api             | Cloudinary API key (the secret is in Secret Manager)                               |
 | `CLOUDINARY_UPLOAD_PRESET`    | api             | optional                                                                           |
+| `CLOUDINARY_DOCUMENT_UPLOAD_PRESET` | api         | optional; signed preset for PDF uploads (without it, PDF uploads are off)          |
 | `PUBLIC_POSTHOG_KEY`, `PUBLIC_POSTHOG_HOST` | web (build) | optional; empty disables analytics                                           |
 | `SENTRY_DSN`                  | api, web        | optional; empty is a no-op                                                         |
 | `PUBLIC_SENTRY_DSN`, `PUBLIC_SENTRY_ENVIRONMENT` | web (build) | optional browser error reporting                                      |

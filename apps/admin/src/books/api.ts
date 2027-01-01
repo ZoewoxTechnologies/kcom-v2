@@ -10,6 +10,7 @@ export interface BookRecord {
   description: RichTextDoc | null;
   coverUrl: string | null;
   purchaseUrl: string | null;
+  pdfUrl: string | null;
   position: number;
   status: BookStatus;
 }
@@ -20,6 +21,7 @@ export interface BookInput {
   description: RichTextDoc | null;
   coverUrl: string | null;
   purchaseUrl: string | null;
+  pdfUrl: string | null;
   position?: number;
   status: BookStatus;
 }

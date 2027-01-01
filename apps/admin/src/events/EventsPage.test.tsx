@@ -221,9 +221,9 @@ describe("EventsPage", () => {
     await userEvent.click(await screen.findByText("Conference"));
     const editor = await screen.findByRole("region", { name: "Editing" });
     expect(within(editor).getByText("Poster")).toBeInTheDocument();
-    const preview = editor.querySelector("img.kc-image-field__preview")!;
+    const preview = editor.querySelector("img.kc-upload-field__preview")!;
     expect(preview.getAttribute("src")).toContain("poster.webp");
-    expect(preview.classList.contains("kc-image-field__preview--contain")).toBe(true);
+    expect(preview.classList.contains("kc-upload-field__preview--contain")).toBe(true);
     await userEvent.click(within(editor).getByRole("button", { name: "Remove" }));
     await userEvent.click(within(editor).getByRole("button", { name: "Save draft" }));
     await waitFor(() => expect(calls.find((c) => c.method === "PATCH")).toBeTruthy());

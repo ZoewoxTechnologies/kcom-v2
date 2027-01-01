@@ -23,6 +23,7 @@ export { assertCanChange, findById, notFound, publicCache } from "./access.js";
 export { richTextSchema, sanitizeRichText } from "./rich-text.js";
 export {
   cloudinaryImageUrl,
+  cloudinaryPdfUrl,
   httpUrl,
   idParam,
   pagination,
