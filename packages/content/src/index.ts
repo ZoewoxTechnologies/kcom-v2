@@ -40,7 +40,12 @@ export const capsuleStatus = z.enum(["draft", "scheduled", "published"]);
 const richText = z.record(z.string(), z.unknown());
 
 /** Maximum lengths of the capsule text fields; the API and the migration both use these. */
-export const CAPSULE_LIMITS = { title: 200, scriptureRef: 200, authorSource: 200, bibleMeditation: 500 } as const;
+export const CAPSULE_LIMITS = {
+  title: 200,
+  scriptureRef: 200,
+  authorSource: 200,
+  bibleMeditation: 500,
+} as const;
 
 export const capsuleSchema = z.object({
   ...base,
@@ -87,6 +92,7 @@ export const settingsSchema = z.object({
   copyrightText: optionalText,
   footerTagline: optionalText,
   postalAddress: optionalText,
+  registrationNumber: optionalText,
   facebookUrl: optionalUrl,
   youtubeUrl: optionalUrl,
   instagramUrl: optionalUrl,

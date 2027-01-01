@@ -2,9 +2,12 @@ import { Hono } from "hono";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { donations, type CapsuleDb } from "@kcom/db";
+import { abandonStaleDonations } from "../donation-sweep.js";
+import { HttpError } from "../errors.js";
+import { requireDonationsEnabled } from "../require-donations-enabled.js";
 import { validate } from "../validate.js";
-import { DEFAULT_TRUSTED_PROXY_HOPS, requestClientIp } from "../client-ip.js";
-import { overLimit } from "../rate-limit.js";
+import { DEFAULT_TRUSTED_PROXY_HOPS } from "../client-ip.js";
+import { overLimitByIp } from "../rate-limit.js";
 import { PaystackError, type PaystackClient } from "../paystack.js";
 import type { BotCheck } from "./contact.js";
 
@@ -13,6 +16,8 @@ export const MIN_DONATION_NAIRA = 1000;
 /** A sanity cap so a typo cannot start a nonsensical charge (₦100 million). */
 export const MAX_DONATION_NAIRA = 100_000_000;
 export const DONATION_RATE_LIMIT = { max: 10, windowMs: 60 * 60 * 1000 };
+/** The thank-you page polls the status, so this allows a poll every second or so. */
+export const DONATION_STATUS_RATE_LIMIT = { max: 120, windowMs: 60 * 1000 };
 
 const body = z.strictObject({
   /** Whole naira; converted to kobo here, never taken from the client in kobo. */
@@ -38,7 +43,8 @@ const body = z.strictObject({
   botToken: z.string().max(4000).optional(),
 });
 
-const fail = (code: string, message: string) => ({ error: { code, message } });
+/** What our reference generator produces: `kcom_` and a UUID without dashes. */
+const referenceParam = z.object({ reference: z.string().regex(/^kcom_[0-9a-f]{32}$/) });
 
 export type DonationsOptions = {
   /** Routes answer 404 unless true (DONATIONS_ENABLED). */
@@ -61,35 +67,37 @@ export const donationRoutes = (
     siteUrl,
   }: DonationsOptions,
 ) =>
-  new Hono().post(
-    "/start",
-    async (c, next) =>
-      enabled ? next() : c.json(fail("not_found", "Online giving is not available."), 404),
-    validate("json", body),
-    async (c) => {
+  new Hono()
+    .use(requireDonationsEnabled(enabled))
+    .post("/start", validate("json", body), async (c) => {
       const { amountNaira, name, email, anonymous, frequency, botToken } = c.req.valid("json");
       if (frequency === "monthly") {
-        return c.json(fail("not_supported", "Monthly giving is not available yet."), 501);
+        throw new HttpError(501, "not_supported", "Monthly giving is not available yet.");
       }
       if (!paystack) {
         console.error("[donations] enabled but PAYSTACK_SECRET_KEY is not set");
-        return c.json(fail("unavailable", "Online giving is not available right now."), 503);
+        throw new HttpError(503, "unavailable", "Online giving is not available right now.");
       }
-      const ip = requestClientIp(c, trustedProxyHops);
-      if (!ip)
-        console.warn("[donations] no client IP available; rate limit skipped for this request");
-      if (ip && (await overLimit(db, `donations:${ip}`, DONATION_RATE_LIMIT))) {
-        console.warn(`[donations] rate limit exceeded (ip: ${ip})`);
-        return c.json(
-          fail("rate_limited", "You have tried too many times. Please try again later."),
+      const { ip, limited } = await overLimitByIp(
+        db,
+        c,
+        trustedProxyHops,
+        "donations",
+        DONATION_RATE_LIMIT,
+      );
+      if (limited) {
+        throw new HttpError(
           429,
+          "rate_limited",
+          "You have tried too many times. Please try again later.",
         );
       }
       if (botCheck && !(await botCheck({ token: botToken, ip }))) {
         console.warn("[donations] bot check failed");
-        return c.json(
-          fail("verification_failed", "We could not verify that you are human. Please try again."),
+        throw new HttpError(
           400,
+          "verification_failed",
+          "We could not verify that you are human. Please try again.",
         );
       }
 
@@ -127,10 +135,38 @@ export const donationRoutes = (
         if (!(err instanceof PaystackError)) throw err;
         console.error("[donations] Paystack initialize failed:", err.message);
         await db.update(donations).set({ status: "failed" }).where(eq(donations.id, row!.id));
-        return c.json(
-          fail("payment_unavailable", "We could not start your gift. Please try again."),
+        throw new HttpError(
           502,
+          "payment_unavailable",
+          "We could not start your gift. Please try again.",
         );
       }
-    },
-  );
+    })
+    /** Status of one gift for the thank-you page to poll. Only fields safe to show the donor. */
+    .get("/:reference", validate("param", referenceParam), async (c) => {
+      const { limited } = await overLimitByIp(
+        db,
+        c,
+        trustedProxyHops,
+        "donation-status",
+        DONATION_STATUS_RATE_LIMIT,
+      );
+      if (limited) {
+        throw new HttpError(429, "rate_limited", "Too many requests. Please try again shortly.");
+      }
+      await abandonStaleDonations(db);
+      const [row] = await db
+        .select({
+          reference: donations.reference,
+          status: donations.status,
+          amountKobo: donations.amountKobo,
+          currency: donations.currency,
+          kind: donations.kind,
+          paidAt: donations.paidAt,
+        })
+        .from(donations)
+        .where(eq(donations.reference, c.req.valid("param").reference));
+      if (!row) throw new HttpError(404, "not_found", "We could not find that gift.");
+      c.header("Cache-Control", "no-store");
+      return c.json(row);
+    });

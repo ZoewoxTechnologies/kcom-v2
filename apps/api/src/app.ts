@@ -15,6 +15,7 @@ import { pageRoutes } from "./routes/pages.js";
 import { contactRoutes, type BotCheck } from "./routes/contact.js";
 import { partnershipRoutes } from "./routes/partnership.js";
 import { donationRoutes } from "./routes/donations.js";
+import { webhookRoutes } from "./routes/webhooks.js";
 import { paystackFromEnv, type PaystackClient } from "./paystack.js";
 import { settingsRoutes } from "./routes/settings.js";
 import { eventRoutes } from "./routes/events.js";
@@ -79,6 +80,8 @@ export function createApp(
     signup = {},
   }: AppOptions = {},
 ) {
+  const donationsEnabled = donations.enabled ?? process.env.DONATIONS_ENABLED === "true";
+  const paystack = donations.paystack ?? paystackFromEnv();
   const origin = corsOriginPolicy(corsOrigins, allowLocalhostOrigins);
   const publicCors = cors({ origin, allowMethods: ["GET", "HEAD", "OPTIONS"] });
   // Auth endpoints take credentialed cross-origin calls from the admin UI only.
@@ -131,13 +134,14 @@ export function createApp(
     .route(
       "/donations",
       donationRoutes(db, {
-        enabled: donations.enabled ?? process.env.DONATIONS_ENABLED === "true",
-        paystack: donations.paystack ?? paystackFromEnv(),
+        enabled: donationsEnabled,
+        paystack,
         trustedProxyHops,
         botCheck: donations.botCheck ?? contactBotCheck,
         siteUrl: signup.webUrl ?? process.env.SITE_URL,
       }),
     )
+    .route("/webhooks", webhookRoutes(db, { enabled: donationsEnabled, paystack }))
     .route("/partnership", partnershipRoutes(db, trustedProxyHops, contactBotCheck, mailer))
     .route(
       "/subscribers",
