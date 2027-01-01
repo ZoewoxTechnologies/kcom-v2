@@ -51,6 +51,12 @@ beforeEach(() => {
           }),
           { status: 400, headers: { "content-type": "application/json" } },
         );
+      // Creating a list item returns that item, as the real API does.
+      if (method === "POST") {
+        const created = { id: `new-${calls.length}`, ...body };
+        state[path.slice(1) as "team"].push(created);
+        return json(created);
+      }
       if (method === "PATCH" && path === "") {
         for (const [g, v] of Object.entries(body)) Object.assign(state[g as "bank"], v);
       }
