@@ -22,9 +22,21 @@ describe("BaseLayout", () => {
     expect(html).toMatch(/class="[^"]*kc-btn kc-btn--primary[^"]*"/);
     expect(html).toContain("page body");
     expect(html).toContain("<footer");
-    expect(html).toContain(`© ${new Date().getFullYear()}`);
     expect(html).toContain(`<title>Test | ${ministryName}</title>`);
   });
+
+  it("shows the copyright years up to the current year in Lagos", async () => {
+    // 23:30 UTC on 31 December is already the new year in Lagos.
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2030-12-31T23:30:00Z") });
+    try {
+      const container = await AstroContainer.create();
+      const html = await container.renderToString(BaseLayout, { props: {} });
+      expect(html).toContain(`© 2013–2031 ${ministryName}`);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("links the search button, offers the Dark theme and omits placeholder contact text", async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(BaseLayout, { props: { title: "Test" } });
