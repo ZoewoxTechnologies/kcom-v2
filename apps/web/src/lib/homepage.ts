@@ -70,24 +70,6 @@ export function sectionsFromQuery(raw: string | null): HomeSection[] | null {
     .map((t) => ({ key: t.replace(/^-/, "") as HomeSectionKey, hidden: t.startsWith("-") }));
 }
 
-export interface HomeBook {
-  slug: string;
-  title: string;
-}
-
-/** Sample books until their data source exists. */
-export const sampleBooks: HomeBook[] = [
-  { slug: "war-words", title: "War Words" },
-  { slug: "vision", title: "Vision for Your Mission" },
-  { slug: "distinction", title: "Designed for Distinction" },
-];
-
-/** Pull quote beside the featured post until posts carry their own. */
-export const featuredQuote: { text: string; ref: string } | null = {
-  text: "For there shall be a performance of those things which were told her from the Lord.",
-  ref: "Luke 1:45",
-};
-
 /**
  * The rows of the "Current series" block: the latest `count` capsules up to today, newest first so
  * today's is at the top. `capsules` must be in series order (Day 1 first); days still to come are left out.
