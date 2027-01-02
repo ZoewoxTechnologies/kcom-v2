@@ -5,19 +5,19 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import HomeSection from "../components/HomeSection.astro";
 import HomeHero from "../components/HomeHero.astro";
 import SeriesCard from "../components/SeriesCard.astro";
+import BookCover from "../components/BookCover.astro";
 import SignupBand from "../components/SignupBand.astro";
 import { data } from "../lib/data";
 import { richTextToPlain } from "../lib/data/client";
 import { capsulePath, seriesPath, sortSeries } from "../lib/archive";
 import { eventDayTime } from "../lib/event-page";
 import { postKicker } from "../lib/blog";
+import { bookPath } from "../lib/books";
 import { todaysCapsule } from "../lib/today";
 import { stripQuotes } from "../lib/verse";
 import {
   defaultSections,
-  featuredQuote,
   recentSeriesRows,
-  sampleBooks,
   sectionsFromApi,
   sectionsFromQuery,
   visibleSections,
@@ -60,7 +60,7 @@ const verse = capsule
   ? stripQuotes(richTextToPlain(capsule.scriptureText) || capsule.bibleMeditation || "")
   : null;
 const events = await data.listEvents("upcoming", 2);
-const books = sampleBooks;
+const books = (await data.listBooks()).slice(0, 3);
 Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
 ---
 
@@ -167,11 +167,6 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
                     Read the message →
                   </a>
                 </div>
-                {featuredQuote && (
-                  <blockquote>
-                    “{featuredQuote.text}”<cite>{featuredQuote.ref}</cite>
-                  </blockquote>
-                )}
               </div>
             ) : (
               <HomeSection title="From the blog" isEmpty empty="No posts yet. Check back soon." />
@@ -216,8 +211,8 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
               <ul class="books">
                 {books.map((b) => (
                   <li>
-                    <a class="book-link" href="/books">
-                      <span class="cover" aria-hidden="true"></span>
+                    <a class="book-link" href={bookPath(b)}>
+                      <BookCover coverUrl={b.coverUrl} />
                       <span class="bt book-title">{b.title}</span>
                     </a>
                   </li>
@@ -354,14 +349,8 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
     color: var(--color-text);
     border-radius: var(--radius);
     padding: 3.5rem;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 3rem;
-    align-items: center;
   }
   .fcopy {
-    flex: 2 1 32.5rem;
-    min-inline-size: 0;
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
@@ -374,21 +363,6 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
   .fcopy p {
     margin: 0;
     max-inline-size: 40rem;
-  }
-  blockquote {
-    flex: 1 1 18.75rem;
-    margin: 0;
-    font: italic 400 1.875rem / 1.3 var(--font-title);
-    border-top: 2px solid var(--color-gold);
-    padding-top: var(--space-4);
-  }
-  cite {
-    display: block;
-    margin-top: var(--space-2);
-    font: normal 700 0.8125rem / 1.3 var(--font-body);
-    letter-spacing: 0.1em;
-    font-variant: small-caps;
-    color: var(--color-gold-text-tint);
   }
   .fcopy .eyebrow {
     color: var(--color-gold-text-tint);
@@ -464,12 +438,6 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-4);
   }
-  .cover {
-    aspect-ratio: 2 / 3;
-    border-radius: 8px;
-    background: var(--color-wash);
-    border: 1px solid var(--color-line);
-  }
   .bt {
     font: 600 1.25rem / 1.2 var(--font-title);
   }
@@ -487,12 +455,6 @@ Astro.response.headers.set("cache-control", "public, max-age=0, s-maxage=300");
     }
     .feature {
       padding: var(--space-5);
-    }
-    blockquote {
-      font-size: 1.5rem;
-    }
-    blockquote {
-      display: none;
     }
     .grid4 > :nth-child(n + 3) {
       display: none;
