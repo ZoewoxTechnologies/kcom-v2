@@ -1,11 +1,12 @@
 ---
 import { ministryNameLines } from "@kcom/brand";
-import { footerColumns, siteName } from "../lib/site";
+import { lagosDate } from "@kcom/content";
+import { copyrightStartYear, footerColumns, siteName } from "../lib/site";
 import { footerContact } from "../lib/footer-contact";
 import { formatPhone, phoneHref } from "../lib/phone";
 // The footer never fails a page: without contact details it shows only the form link.
 const contact = await footerContact.get();
-const year = new Date().getFullYear();
+const year = lagosDate(new Date()).slice(0, 4);
 ---
 
 <footer class="site-footer">
@@ -42,7 +43,7 @@ const year = new Date().getFullYear();
   <div class="base">
     <span class="legal">
       <span>
-        © {year} {siteName}
+        © {copyrightStartYear}–{year} {siteName}
       </span>
       <span class="dot" aria-hidden="true">
         ·
